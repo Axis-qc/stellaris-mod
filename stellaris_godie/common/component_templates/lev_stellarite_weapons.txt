@@ -41,16 +41,31 @@ weapon_component_template = {
 	#命中
 	accuracy = 0.85
 	#追踪
-	tracking = 1
+	tracking = 0.2
 	#武器描述，支持变量引用
 	custom_tooltip = {
 		text = LEV_STELLARITE_BEAM_ON_HIT
 	}
 
 	on_hit = {
-		# THIS = 被击中的船，from = 射击方舰队
-		inline_script = {
-			script = ship_components/lev_sun_scorch_hit
+		# THIS = 被击中的船（root，即范围中心），from = 射击方船
+		# 半径 50 内所有舰船（含星基与友军）各 50% 概率叠 1 层，排除开火的噬星者自身
+		hidden_effect = {
+			solar_system = {
+				every_ship_in_system = {
+					limit = {
+						NOT = { is_same_value = from }
+						distance = {
+							source = root
+							max_distance <= 50
+							same_solar_system = yes
+						}
+					}
+					inline_script = {
+						script = ship_components/lev_sun_scorch_hit
+					}
+				}
+			}
 		}
 
 		# from.ship = {
@@ -120,7 +135,7 @@ weapon_component_template = {
 	missile_retarget_range = 10
 
 	on_hit = {
-		# THIS = 被击中的船，from = 射击方舰队
+		# THIS = 被击中的船，from = 射击方船
 		inline_script = {
 			script = ship_components/lev_sun_scorch_hit
 		}
@@ -166,7 +181,7 @@ weapon_component_template = {
 	tracking = 0.75
 
 	on_hit = {
-		# THIS = 被击中的船，from = 射击方舰队
+		# THIS = 被击中的船，from = 射击方船
 		inline_script = {
 			script = ship_components/lev_sun_scorch_hit
 		}
