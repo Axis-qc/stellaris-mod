@@ -69,15 +69,9 @@ lev_stellarite_spectrum_up = {
 	}
 }
 
-# $VALUE$ 常态值、$VALUE_HUNGRY$ 饥饿态值、$VAR$ 写入的国家变量名
+# $VALUE$ 取值、$VAR$ 写入的国家变量名
 lev_stellarite_shot_prepare = {
-	if = {
-		limit = { owner = { check_variable = { which = lev_stellarite_energy value <= 2 } } }
-		set_variable = { which = lev_stellarite_shot_tmp value = value:$VALUE_HUNGRY$ }
-	}
-	else = {
-		set_variable = { which = lev_stellarite_shot_tmp value = value:$VALUE$ }
-	}
+	set_variable = { which = lev_stellarite_shot_tmp value = value:$VALUE$ }
 	owner = {
 		set_variable = { which = $VAR$ value = prev.lev_stellarite_shot_tmp }
 	}
@@ -100,10 +94,7 @@ lev_stellarite_absorb_apply = {
 	spawn_sun_temperature_effect = yes
 
 	event_target:lev_caster = {
-		if = {
-			limit = { check_variable = { which = lev_stellarite_energy value < 10 } }
-			change_variable = { which = lev_stellarite_energy value = 1 }
-		}
+		lev_growth_grant = { TYPE = stellarite AMOUNT = 30 }
 	}
 
 	# 对他国星系：该星系所有者对我们 -100 观感
@@ -145,10 +136,7 @@ lev_stellarite_ignite_apply = {
 	spawn_sun_temperature_effect = yes
 
 	event_target:lev_caster = {
-		if = {
-			limit = { check_variable = { which = lev_stellarite_energy value > 0 } }
-			change_variable = { which = lev_stellarite_energy value = -1 }
-		}
+		lev_growth_spend = { TYPE = stellarite MULT = 2 }
 	}
 }
 
@@ -207,7 +195,6 @@ lev_stellarite_sunburst_apply = {
 
 	lev_stellarite_shot_prepare = {
 		VALUE = lev_sun_devastation
-		VALUE_HUNGRY = lev_sun_devastation
 		VAR = lev_stellarite_shot_dev
 	}
 
@@ -224,13 +211,7 @@ lev_stellarite_sunburst_apply = {
 	lev_stellarite_sunburst_tick = yes
 
 	event_target:lev_caster = {
-		if = {
-			limit = { check_variable = { which = lev_stellarite_energy value >= 5 } }
-			change_variable = { which = lev_stellarite_energy value = -5 }
-		}
-		else = {
-			set_variable = { which = lev_stellarite_energy value = 0 }
-		}
+		lev_growth_spend = { TYPE = stellarite MULT = 5 }
 	}
 }
 

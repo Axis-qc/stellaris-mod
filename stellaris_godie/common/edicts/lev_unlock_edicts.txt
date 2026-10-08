@@ -45,17 +45,6 @@ lev_test_spawn_stellarite = {
 	effect = {
 		set_country_flag = lev_stellarite_unlocked
 		refresh_auto_generated_ship_designs = yes
-		if = {
-			limit = {
-				NOT = {
-					is_variable_set = lev_stellarite_energy
-				}
-			}
-			set_variable = {
-				which = lev_stellarite_energy
-				value = 0
-			}
-		}
 		# 成长值系统初始化（含成长值 / 等级 / 营养档位 / 阈值 / 各档消耗收益）
 		lev_growth_init = { TYPE = stellarite }
 		country_event = {
@@ -68,7 +57,7 @@ lev_test_spawn_stellarite = {
 	}
 }
 
-# 能量拉满 + 成长等级拉满
+# 成长等级拉到最高档（12 级）
 lev_test_energy_max = {
 	icon = "GFX_edict_type_policy"
 	length = 1
@@ -84,10 +73,6 @@ lev_test_energy_max = {
 		always = yes
 	}
 	effect = {
-		set_variable = {
-			which = lev_stellarite_energy
-			value = 10
-		}
 		# 成长等级直接给到封顶前的最高档（12 级）
 		set_variable = {
 			which = lev_stellarite_growth_level
@@ -104,7 +89,7 @@ lev_test_energy_max = {
 	}
 }
 
-# 能量与成长等级归零
+# 成长等级归零并清空成长值
 lev_test_energy_zero = {
 	icon = "GFX_edict_type_policy"
 	length = 1
@@ -120,10 +105,6 @@ lev_test_energy_zero = {
 		always = yes
 	}
 	effect = {
-		set_variable = {
-			which = lev_stellarite_energy
-			value = 0
-		}
 		set_variable = {
 			which = lev_stellarite_growth_level
 			value = 1

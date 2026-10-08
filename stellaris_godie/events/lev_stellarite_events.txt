@@ -38,10 +38,6 @@ country_event = {
 		# 顺序不能改：先置 flag，否则自动设计里不会有 lev_stellarite
 		set_country_flag = lev_stellarite_unlocked
 		refresh_auto_generated_ship_designs = yes
-		set_variable = {
-			which = lev_stellarite_energy
-			value = 0
-		}
 		# 成长值初始化：每只利维坦独立，TYPE 决定变量名后缀
 		lev_growth_init = { TYPE = stellarite }
 		# 延迟 1 天，给设计生成留结算窗口
@@ -80,20 +76,20 @@ system_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
-		# 跨 20 天结算，event 级目标会随本事件注销，只能用 global；@root 按国家隔离，防多玩家串目标
-		save_global_event_target_as = lev_beam_target@root
+		# 跨 20 天结算，event 级目标会随本事件注销，只能用 global
+		# 慎改：后缀须与 lev.1005（fleet_event，this=舰队）解析到同一对象。本事件是 system_event（this=星系），
+		# 写 @root 会取到星系，与读取端钥匙不符，会让 immediate 整段中断（表现：光束无伤害也不叠层）。
+		save_global_event_target_as = lev_beam_target@from
 	}
 	after = {
-		# 清掉选择器排下的行军令并就地按住（同原版 02_contracts.txt:2434）
-		if = {
-			limit = { from = { is_scope_type = fleet } }
-			from = {
-				clear_fleet_actions = this
-				clear_orders = yes
-				queue_actions = {
-					wait = {
-						duration = 20
-					}
+		# 清掉选择器排下的行军令并就地按住
+		# 本事件由 on_lev_beam_targeted 触发，from 恒为施放舰队，故不加 is_scope_type 守卫
+		from = {
+			clear_fleet_actions = this
+			clear_orders = yes
+			queue_actions = {
+				wait = {
+					duration = 20
 				}
 			}
 		}
@@ -120,7 +116,6 @@ fleet_event = {
 
 		lev_stellarite_shot_prepare = {
 			VALUE = lev_beam_damage
-			VALUE_HUNGRY = lev_beam_damage_hungry
 			VAR = lev_stellarite_shot_damage
 		}
 
@@ -142,7 +137,7 @@ fleet_event = {
 				}
 			}
 
-			# 目标恒星处播放原版焚天神兵爆星特效（同 destroy_star_system，不写 duration，靠实体 state_time 自止）
+			# 目标恒星处播放焚天神兵爆星特效（不写 duration，靠实体 state_time 自止）
 			every_system_planet = {
 				limit = { is_star = yes }
 				create_ambient_object = {
@@ -162,10 +157,7 @@ fleet_event = {
 		}
 
 		event_target:lev_caster = {
-			if = {
-				limit = { check_variable = { which = lev_stellarite_energy value > 0 } }
-				change_variable = { which = lev_stellarite_energy value = -1 }
-			}
+			lev_growth_spend = { TYPE = stellarite MULT = 2 }
 		}
 
 		remove_fleet_flag = lev_beam_charging
@@ -180,7 +172,7 @@ fleet_event = {
 	}
 }
 
-# 灭星武器命中：THIS = 被开火的恒星，from = 施放舰队（照原版 planet_destruction.100 用 carrier_event）
+# 灭星武器命中：THIS = 被开火的恒星，from = 施放舰队（用 carrier_event 派发）
 carrier_event = {
 	id = lev.1002
 	hide_window = yes
@@ -222,8 +214,11 @@ ship_event = {
 			clear_variable = lev_scorch_dot_tmp
 		}
 		# 衰减 50%：乘 0.5 后 floor 收整数（1 层时 0.5 截成 0，链正常收尾）
-		multiply_variable = { which = lev_scorch_tmp value = 0.5 }
-		floor_variable = lev_scorch_tmp
+		if = {
+			limit = { check_variable = { which = lev_scorch_tmp value > 0 } }
+			multiply_variable = { which = lev_scorch_tmp value = 0.5 }
+			floor_variable = lev_scorch_tmp
+		}
 		if = {
 			limit = { check_variable = { which = lev_scorch_tmp value > 0 } }
 			inline_script = {

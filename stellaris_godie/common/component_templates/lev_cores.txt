@@ -22,21 +22,31 @@ utility_component_template = {
         }
         mult = owner.lev_stellarite_growth_level
     }
-    # 饱食：能量充盈，代谢旺盛
+    # 饱食：营养供到中档以上，代谢旺盛
     triggered_ship_modifier = {
         potential = {
             exists = owner
-            owner = { check_variable = { which = lev_stellarite_energy value >= 6 } }
+            owner = { check_variable = { which = lev_stellarite_feed_level value >= 2 } }
         }
         ship_hull_regen_add_perc = 0.01
     }
-    # 饥饿：能量见底，修复近乎停摆
+    # 饥饿：停止营养供给，修复近乎停摆（feed_level 0 = 停止，开机即此档）
     triggered_ship_modifier = {
         potential = {
             exists = owner
-            owner = { check_variable = { which = lev_stellarite_energy value <= 2 } }
+            owner = { check_variable = { which = lev_stellarite_feed_level value = 0 } }
         }
         ship_hull_regen_add_perc = -0.005
+    }
+    # 透支：成长值被技能扣成负数，躯体入不敷出
+    triggered_ship_modifier = {
+        potential = {
+            exists = owner
+            owner = { check_variable = { which = lev_stellarite_growth value < 0 } }
+        }
+        ship_weapon_damage = -0.20
+        ship_shield_mult = -0.25
+        ship_hull_regen_add_perc = -0.01
     }
     scripted_action = {
         br_dominator_level_panel        # 打开等级界面（技能栏第 1 位）

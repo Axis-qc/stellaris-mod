@@ -258,12 +258,33 @@ lev_growth_apply_combat = {
 }
 
 
+# ── 技能消耗成长值 ──
+# 用法：lev_growth_spend = { TYPE = stellarite MULT = 5 }
+# 扣费 = 成长等级 × MULT（MULT 传正数，负号在效果内固定）。
+# 慎改：不要调用 lev_growth_check_level——它只用于入账。允许扣成负数（透支），
+# 由 LEV_<TYPE>_CORE 读 _growth < 0 给衰败 debuff。
+lev_growth_spend = {
+    set_variable = { which = lev_$TYPE$_skill_cost value = lev_$TYPE$_growth_level }
+    multiply_variable = { which = lev_$TYPE$_skill_cost value = $MULT$ }
+    multiply_variable = { which = lev_$TYPE$_skill_cost value = -1 }
+    change_variable = { which = lev_$TYPE$_growth value = lev_$TYPE$_skill_cost }
+}
+
+
+# ── 吞噬恒星入账 ──
+# 用法：lev_growth_grant = { TYPE = stellarite AMOUNT = 30 }
+lev_growth_grant = {
+    change_variable = { which = lev_$TYPE$_growth value = $AMOUNT$ }
+    lev_growth_check_level = { TYPE = $TYPE$ }
+}
+
+
 # ── 单只利维坦的营养月度结算 ──
 # 营养资源按利维坦定制：噬星者吃能量币。其它利维坦以后在此加分支或换资源。
 # 按 _feed_level 扣资源换成长：
 # 低档扣 等级 × 5 得 4 点，中档扣 等级 × 10 得 8 点，高档扣 等级 × 20 得 16 点。
 # 资源不足时当月中止：不涨成长、不降档、不提示。
-# 成长只增不减：吞噬恒星只加能量、重燃恒星只扣能量，成长不被扣回。
+# 成长可被技能扣成负数（见 lev_growth_spend）；负数时营养照常入账，爬回非负即解除衰败。
 lev_feed_settle = {
     lev_feed_recalc = { TYPE = $TYPE$ }
 
