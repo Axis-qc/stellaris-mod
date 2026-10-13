@@ -1,0 +1,142 @@
+﻿l_simp_chinese:
+  # ── 标题与模式 ──
+  GFM_TITLE:0 "银河自由市场"
+  GFM_MODE_DOMESTIC:0 "国内市场"
+  GFM_MODE_GALACTIC:0 "泛星系贸易市场"
+
+  # ── 资源选择区（静态名称）──
+  GFM_RES_ENERGY:0 "能源"
+  GFM_RES_MINERALS:0 "矿物"
+  GFM_RES_FOOD:0 "食物"
+  GFM_RES_CG:0 "消费品"
+  GFM_RES_ALLOYS:0 "合金"
+
+  # ── 资源表格表头 ──
+  GFM_HDR_ICON:0 "资源"
+  GFM_HDR_PRICE:0 "价格 国内/泛星系"
+  GFM_HDR_RESERVE:0 "市场存量"
+  GFM_HDR_INJECT:0 "每月净增"
+  GFM_HDR_GAL_RESERVE:0 "泛星系存量"
+  GFM_HDR_GAL_INJECT:0 "泛星系新增"
+
+  # ── 表格数值列 ──
+  # 价格合并为一格：国内价 / 泛星系价（后者未实现，先显示 —）。
+  # 存量与月增读 gfm_disp_* 副本（脚本里已取整到 0.01，故不显 5 位小数）。
+  # 价格用贸易额图标（价格是以贸易额计的，不是资源本身）。
+  # 注意：方括号命令不支持 |N 格式符（那是 $码$ 的语法），精度靠脚本取整控制。
+  GFM_COL_PRICE_ENERGY:0 "£trade£ [from.gfm_price_energy] §g/§! §g—§!"
+  GFM_COL_PRICE_MINERALS:0 "£trade£ [from.gfm_price_minerals] §g/§! §g—§!"
+  GFM_COL_PRICE_FOOD:0 "£trade£ [from.gfm_price_food] §g/§! §g—§!"
+  GFM_COL_PRICE_CG:0 "£trade£ [from.gfm_price_consumer_goods] §g/§! §g—§!"
+  GFM_COL_PRICE_ALLOYS:0 "£trade£ [from.gfm_price_alloys] §g/§! §g—§!"
+
+  GFM_COL_RESERVE_ENERGY:0 "[from.gfm_disp_reserve_energy]"
+  GFM_COL_RESERVE_MINERALS:0 "[from.gfm_disp_reserve_minerals]"
+  GFM_COL_RESERVE_FOOD:0 "[from.gfm_disp_reserve_food]"
+  GFM_COL_RESERVE_CG:0 "[from.gfm_disp_reserve_consumer_goods]"
+  GFM_COL_RESERVE_ALLOYS:0 "[from.gfm_disp_reserve_alloys]"
+
+  # 「每月新增」= 池子每月净变化（毛产出 − 维护消耗），可为负。
+  # 故这里不能写死 "+"：负数会渲染成 "+-5"。变量里已带符号（脚本按 0.01 取整），
+  # 配色也随之改为中性，正负都能看清。
+  GFM_COL_INJECT_ENERGY:0 "[from.gfm_disp_inject_energy]"
+  GFM_COL_INJECT_MINERALS:0 "[from.gfm_disp_inject_minerals]"
+  GFM_COL_INJECT_FOOD:0 "[from.gfm_disp_inject_food]"
+  GFM_COL_INJECT_CG:0 "[from.gfm_disp_inject_consumer_goods]"
+  GFM_COL_INJECT_ALLOYS:0 "[from.gfm_disp_inject_alloys]"
+
+  # 泛星系市场尚未实现，先占位
+  GFM_PLACEHOLDER:0 "§g—§!"
+
+  # ── 买入单价：照原版 RESOURCE_UNIT_PRICE 格式（资源图标）1（贸易额图标）价格 ──
+  GFM_PRICE_BUY_ENERGY:0 "£energy£ §Y1§! £trade£ [from.gfm_disp_price_buy]"
+  GFM_PRICE_BUY_MINERALS:0 "£minerals£ §Y1§! £trade£ [from.gfm_disp_price_buy]"
+  GFM_PRICE_BUY_FOOD:0 "£food£ §Y1§! £trade£ [from.gfm_disp_price_buy]"
+  GFM_PRICE_BUY_CG:0 "£consumer_goods£ §Y1§! £trade£ [from.gfm_disp_price_buy]"
+  GFM_PRICE_BUY_ALLOYS:0 "£alloys£ §Y1§! £trade£ [from.gfm_disp_price_buy]"
+
+  # ── 卖出单价 ──
+  GFM_PRICE_SELL_ENERGY:0 "£energy£ §Y1§! £trade£ [from.gfm_disp_price_sell]"
+  GFM_PRICE_SELL_MINERALS:0 "£minerals£ §Y1§! £trade£ [from.gfm_disp_price_sell]"
+  GFM_PRICE_SELL_FOOD:0 "£food£ §Y1§! £trade£ [from.gfm_disp_price_sell]"
+  GFM_PRICE_SELL_CG:0 "£consumer_goods£ §Y1§! £trade£ [from.gfm_disp_price_sell]"
+  GFM_PRICE_SELL_ALLOYS:0 "£alloys£ §Y1§! £trade£ [from.gfm_disp_price_sell]"
+
+  # ── 各档位总价（照原版 GAIN_RESOURCE / LOSE_RESOURCE 格式：贸易额图标 数值）──
+  GFM_COST_100:0 "£trade£ [from.gfm_disp_cost_100]"
+  GFM_COST_500:0 "£trade£ [from.gfm_disp_cost_500]"
+  GFM_COST_1000:0 "£trade£ [from.gfm_disp_cost_1000]"
+  GFM_COST_5000:0 "£trade£ [from.gfm_disp_cost_5000]"
+  GFM_COST_10000:0 "£trade£ [from.gfm_disp_cost_10000]"
+
+  GFM_GAIN_100:0 "£trade£ [from.gfm_disp_gain_100]"
+  GFM_GAIN_500:0 "£trade£ [from.gfm_disp_gain_500]"
+  GFM_GAIN_1000:0 "£trade£ [from.gfm_disp_gain_1000]"
+  GFM_GAIN_5000:0 "£trade£ [from.gfm_disp_gain_5000]"
+  GFM_GAIN_10000:0 "£trade£ [from.gfm_disp_gain_10000]"
+
+  # ── 购买总额：照原版 MARKET_TOTAL_BOUGHT 格式（购买<资源名>的总额：贸易额图标 数值）──
+  GFM_TOTAL_BUY_ENERGY:0 "购买能源的总额：£energy£ [from.gfm_disp_total_cost]"
+  GFM_TOTAL_BUY_MINERALS:0 "购买矿物的总额：£minerals£ [from.gfm_disp_total_cost]"
+  GFM_TOTAL_BUY_FOOD:0 "购买食物的总额：£food£ [from.gfm_disp_total_cost]"
+  GFM_TOTAL_BUY_CG:0 "购买消费品的总额：£consumer_goods£ [from.gfm_disp_total_cost]"
+  GFM_TOTAL_BUY_ALLOYS:0 "购买合金的总额：£alloys£ [from.gfm_disp_total_cost]"
+
+  # ── 出售总额 ──
+  GFM_TOTAL_SELL_ENERGY:0 "出售能源的总额：£energy£ [from.gfm_disp_total_gain]"
+  GFM_TOTAL_SELL_MINERALS:0 "出售矿物的总额：£minerals£ [from.gfm_disp_total_gain]"
+  GFM_TOTAL_SELL_FOOD:0 "出售食物的总额：£food£ [from.gfm_disp_total_gain]"
+  GFM_TOTAL_SELL_CG:0 "出售消费品的总额：£consumer_goods£ [from.gfm_disp_total_gain]"
+  GFM_TOTAL_SELL_ALLOYS:0 "出售合金的总额：£alloys£ [from.gfm_disp_total_gain]"
+
+  # ── 按钮与提示 ──
+  GFM_TT_DISPLAY:0 "市场行情"
+  GFM_TT_BUY:0 "按当前市价买入所选资源"
+  GFM_TT_SELL:0 "按当前市价卖出所选资源"
+  GFM_TT_NOT_ENOUGH_TRADE:0 "§R贸易额不足§!"
+  GFM_TT_NOT_ENOUGH_RESOURCE:0 "§R库存不足§!"
+  GFM_TT_NOT_ENOUGH_RESERVE:0 "§R市场存量不足，该资源已断货§!"
+  GFM_TT_SEL_ENERGY:0 "切换交易资源：能源"
+  GFM_TT_SEL_MINERALS:0 "切换交易资源：矿物"
+  GFM_TT_SEL_FOOD:0 "切换交易资源：食物"
+  GFM_TT_SEL_CG:0 "切换交易资源：消费品"
+  GFM_TT_SEL_ALLOYS:0 "切换交易资源：合金"
+
+  # ── 民间市场建筑 ──
+  building_gfm_market:0 "民间市场交易所"
+  building_gfm_market_desc:0 "民间自发形成的交易集散地。交易所本身不生产货物，而是为民间从业者提供经营场所：能源商、矿工、农户、工匠与冶金师在此各自劳作，产出汇入市场池，供本国买卖。\n\n§g市场规模随行情自动扩缩——价格走高且有闲置人口时扩张，价格走低时收缩。§!"
+
+  # ── 民间岗位名称 ──
+  # _plural：引擎在建筑 tooltip、岗位汇总等多处会读复数键，缺了会显示成裸键名。
+  # 依据原版 megacorp_l_simp_chinese.yml:1197（job_technician / job_technician_plural）。
+  job_gfm_market_energy:0 "民间能源商"
+  job_gfm_market_energy_plural:0 "民间能源商"
+  job_gfm_market_energy_desc:0 "经营能源生意的民间从业者，产出汇入国内市场的能源池。"
+  job_gfm_market_minerals:0 "民间矿工"
+  job_gfm_market_minerals_plural:0 "民间矿工"
+  job_gfm_market_minerals_desc:0 "开采矿物的民间从业者，产出汇入国内市场的矿物池。"
+  job_gfm_market_food:0 "民间农户"
+  job_gfm_market_food_plural:0 "民间农户"
+  job_gfm_market_food_desc:0 "从事农业生产的民间从业者，产出汇入国内市场的食物池。"
+  job_gfm_market_consumer_goods:0 "民间工匠"
+  job_gfm_market_consumer_goods_plural:0 "民间工匠"
+  job_gfm_market_consumer_goods_desc:0 "加工消费品的民间从业者，消耗矿物并产出消费品。"
+  job_gfm_market_alloys:0 "民间冶金师"
+  job_gfm_market_alloys_plural:0 "民间冶金师"
+  job_gfm_market_alloys_desc:0 "冶炼合金的民间从业者，消耗矿物并产出合金。"
+
+  # ── 岗位 modifier 名称 ──
+  # 建筑 tooltip 的「行星修正」段会列出 job_*_add 修正，缺键就显示裸名。
+  # 依据原版 megacorp_l_simp_chinese.yml:1203（mod_job_technician_add）。
+  mod_job_gfm_market_energy_add:0 "[gfm_market_energy.GetName]岗位"
+  mod_job_gfm_market_minerals_add:0 "[gfm_market_minerals.GetName]岗位"
+  mod_job_gfm_market_food_add:0 "[gfm_market_food.GetName]岗位"
+  mod_job_gfm_market_consumer_goods_add:0 "[gfm_market_consumer_goods.GetName]岗位"
+  mod_job_gfm_market_alloys_add:0 "[gfm_market_alloys.GetName]岗位"
+
+  # ── 市场池资源（对玩家隐藏，仅为消除校验警告）──
+  gfm_pool_energy:0 "民间能源池"
+  gfm_pool_minerals:0 "民间矿物池"
+  gfm_pool_food:0 "民间食物池"
+  gfm_pool_consumer_goods:0 "民间消费品池"
+  gfm_pool_alloys:0 "民间合金池"

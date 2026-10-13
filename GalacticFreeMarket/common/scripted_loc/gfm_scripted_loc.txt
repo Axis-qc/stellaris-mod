@@ -1,0 +1,23 @@
+# 银河自由市场 — 动态本地化
+#
+# 双轨市场（国内/泛星系）的标题文本。
+#
+# 价格与总额不在这里做：它们需要「图标 + 资源名 + 动态数值」同段渲染，
+# 做法是在 .gui 里对每种资源各放一个 effectButtonType，buttonText 指向静态本地化键
+# （键内写 £图标码£ 与 [from.变量]），再用 button_effects 的 potential 只显示选中的那个。
+# 先例：stellaris_godie/interface/br_level_view.gui:444 + br_level_ui_l_simp_chinese.yml:59。
+# 图标不能写进 buttonText：全库 .gui 的 buttonText 里 £ 出现 0 次。
+
+defined_text = {
+	name = GetGfmMarketMode
+	random = no
+	text = {
+		localization_key = GFM_MODE_DOMESTIC
+		trigger = { NOT = { has_country_flag = gfm_galactic_unlocked } }
+	}
+	text = {
+		localization_key = GFM_MODE_GALACTIC
+		trigger = { has_country_flag = gfm_galactic_unlocked }
+	}
+	default = GFM_MODE_DOMESTIC
+}

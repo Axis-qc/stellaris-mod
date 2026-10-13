@@ -1,0 +1,60 @@
+# 银河自由市场 — 可调常数
+#
+# 脚本变量是 64 位定点、5 位小数，超出范围会静默回绕，大数相乘前先截断。
+
+# ── 基准价（trade / 单位）──
+# 与原版 00_strategic_resources.txt 的 market_price 一致（100 → 1.0）。
+@gfm_base_energy = 1.0
+@gfm_base_minerals = 1.0
+@gfm_base_food = 1.0
+@gfm_base_consumer_goods = 2.0
+@gfm_base_alloys = 4.0
+
+# ── 参考月数 ──
+# 存量 = 参考月数 × 月产出 时，价格正好等于基准价。
+@gfm_ref_months = 3
+# 标度倍数 = 参考月数 + 1（见 gfm_market_values 的价格公式）。
+@gfm_scale_months = 4
+
+# ── 买卖价差 ──
+# 脚本不支持 value = 1 + @常量，故系数分开写死。
+@gfm_fee = 0.1
+@gfm_fee_buy = 1.1
+@gfm_fee_sell = 0.9
+
+# ── 价格上下限（相对基准价的倍数）──
+@gfm_price_min = 0.2
+@gfm_price_max = 5.0
+
+# ── 数值上限（防溢出）──
+@gfm_var_cap = 1000000
+
+# ── 民间岗位 ──
+# 每座建筑给每种资源的基础岗位数；实际岗位 = 本值 × 规模倍率。
+# 1 人口 = 1 岗位（官方 Dev Diary #372）。
+@gfm_market_jobs_base = 100
+
+# 每 100 岗位的月产出：仅作参考与人工核对，公式不引用。
+# 原版 produces 的值按「每 100 人口」计（produces = 6 指 100 岗位共 6，非每人口 6）。
+# 实机验证：400 技工岗位 → tooltip「每100人口的预估：生产 8.55」→ 4 × 8.55 = 34.2。
+# 实际月产出已在 gfm_market_values 直接读引擎结算（resource_revenue_compare），
+# 自带填充人口与全部修正，不要自己乘。
+@gfm_yield_energy = 6
+@gfm_yield_minerals = 4
+@gfm_yield_food = 6
+@gfm_yield_consumer_goods = 6
+@gfm_yield_alloys = 3
+
+# ── 建筑层消耗（每 1 点规模倍率）──
+@gfm_bldg_alloys_coeff = 0.1
+@gfm_bldg_minerals_coeff = 0.2
+
+# ── 扩缩阈值（相对基准价的倍数）──
+@gfm_expand_high = 1.1
+@gfm_expand_low = 0.9
+
+# ── 规模倍率 ──
+# 初值 1 = 100 个岗位。不设上限：闲余人口归零后自然扩不动。
+@gfm_scale_init = 1
+@gfm_scale_min = 1
+@gfm_expand_step = 1

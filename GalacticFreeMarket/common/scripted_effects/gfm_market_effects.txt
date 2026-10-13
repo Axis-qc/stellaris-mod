@@ -1,0 +1,529 @@
+# 银河自由市场 — 民间市场效果
+#
+# 经济模型：建筑（每星球 1 座）提供 5 类民间岗位 → 岗位产货进 5 个隐藏池资源 →
+# 玩家在 market_view 买卖直接增减池子 → 池子水位决定价格 → 价格决定岗位扩缩。
+#
+# 公式（产量/供给/价格/阈值）全在 common/script_values/gfm_market_values.txt，
+# 本文件只做「读结果 → 比较 → 改规模 → 搬进显示变量」。
+#
+# 池子用真实资源而非脚本变量：存量由引擎累加，买卖用 add_resource 正负号，
+# 断货用 resource_stockpile_compare 判定。
+#
+# 国家作用域变量：
+#   gfm_selected         当前选中资源 1能源 2矿物 3食物 4消费品 5合金
+#   gfm_scale_<res>      规模倍率（1 = @gfm_market_jobs_base 个岗位）
+#   gfm_pool_<res>_amt   池子存量（显示副本）
+#   gfm_output_<res>_amt 月净增（显示副本，可负）
+#   gfm_price_<res>      买入单价（含税）
+#   gfm_sell_<res>       卖出单价（扣税）
+#   gfm_amount           本次交易量
+#   gfm_disp_*           跟随 gfm_selected 的显示值
+#
+# 注意：脚本不支持 value = -@常量，负号须写进常量本身。
+
+# 把 $VAR$ 限制在 [$MIN$, $MAX$]。
+gfm_clamp = {
+	if = {
+		limit = { check_variable = { which = $VAR$ value > $MAX$ } }
+		set_variable = { which = $VAR$ value = $MAX$ }
+	}
+	if = {
+		limit = { check_variable = { which = $VAR$ value < $MIN$ } }
+		set_variable = { which = $VAR$ value = $MIN$ }
+	}
+}
+
+# 档位数量设置（界面 5 个买入/卖出槽位调用）。
+gfm_set_amount_100 = {
+	set_variable = { which = gfm_amount value = 100 }
+}
+gfm_set_amount_500 = {
+	set_variable = { which = gfm_amount value = 500 }
+}
+gfm_set_amount_1000 = {
+	set_variable = { which = gfm_amount value = 1000 }
+}
+gfm_set_amount_5000 = {
+	set_variable = { which = gfm_amount value = 5000 }
+}
+gfm_set_amount_10000 = {
+	set_variable = { which = gfm_amount value = 10000 }
+}
+
+# 把当前交易资源设为 $ID$，随后全量重算。
+gfm_select_res = {
+	set_variable = { which = gfm_selected value = $ID$ }
+	gfm_recalc_all = yes
+}
+
+# ───────────────────────────────────────────────────────────
+# 读值：把 script_values 结果搬进国家变量
+# ───────────────────────────────────────────────────────────
+# 依据原版 infernals_effects.txt:337（effect 可用 value:<script_value> 作右值）。
+gfm_sync_values = {
+	# 池子存量（真实库存，引擎累加）
+	set_variable = { which = gfm_pool_energy_amt value = value:gfm_pool_energy_value }
+	set_variable = { which = gfm_pool_minerals_amt value = value:gfm_pool_minerals_value }
+	set_variable = { which = gfm_pool_food_amt value = value:gfm_pool_food_value }
+	set_variable = { which = gfm_pool_consumer_goods_amt value = value:gfm_pool_consumer_goods_value }
+	set_variable = { which = gfm_pool_alloys_amt value = value:gfm_pool_alloys_value }
+
+	# 月净增（毛产出 − 维护），界面「每月净增」显示的就是这个。
+	set_variable = { which = gfm_output_energy_amt value = value:gfm_net_energy_value }
+	set_variable = { which = gfm_output_minerals_amt value = value:gfm_net_minerals_value }
+	set_variable = { which = gfm_output_food_amt value = value:gfm_net_food_value }
+	set_variable = { which = gfm_output_consumer_goods_amt value = value:gfm_net_consumer_goods_value }
+	set_variable = { which = gfm_output_alloys_amt value = value:gfm_net_alloys_value }
+
+	# 毛产出副本：仅用于「市场是否已开张」（净额可能为负，不能当开张依据）。
+	set_variable = { which = gfm_gross_energy value = value:gfm_output_energy_value }
+
+	# 买卖单价，取整到 0.01（界面直接读这些变量显示）。
+	set_variable = { which = gfm_price_energy value = value:gfm_price_energy_value }
+	round_variable_to_closest = { which = gfm_price_energy value = 0.01 }
+	set_variable = { which = gfm_price_minerals value = value:gfm_price_minerals_value }
+	round_variable_to_closest = { which = gfm_price_minerals value = 0.01 }
+	set_variable = { which = gfm_price_food value = value:gfm_price_food_value }
+	round_variable_to_closest = { which = gfm_price_food value = 0.01 }
+	set_variable = { which = gfm_price_consumer_goods value = value:gfm_price_consumer_goods_value }
+	round_variable_to_closest = { which = gfm_price_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_price_alloys value = value:gfm_price_alloys_value }
+	round_variable_to_closest = { which = gfm_price_alloys value = 0.01 }
+
+	set_variable = { which = gfm_sell_energy value = value:gfm_sell_energy_value }
+	round_variable_to_closest = { which = gfm_sell_energy value = 0.01 }
+	set_variable = { which = gfm_sell_minerals value = value:gfm_sell_minerals_value }
+	round_variable_to_closest = { which = gfm_sell_minerals value = 0.01 }
+	set_variable = { which = gfm_sell_food value = value:gfm_sell_food_value }
+	round_variable_to_closest = { which = gfm_sell_food value = 0.01 }
+	set_variable = { which = gfm_sell_consumer_goods value = value:gfm_sell_consumer_goods_value }
+	round_variable_to_closest = { which = gfm_sell_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_sell_alloys value = value:gfm_sell_alloys_value }
+	round_variable_to_closest = { which = gfm_sell_alloys value = 0.01 }
+
+	# 不含税基础价，仅用于扩缩判定。
+	# 不能用含税买入价：它是基础价 × 1.1，而扩张阈值也是 1.1 × 基准价，
+	# 标准水位下就会命中 >= 而无限扩张。
+	set_variable = { which = gfm_fund_energy value = value:gfm_buy_energy_pre }
+	set_variable = { which = gfm_fund_minerals value = value:gfm_buy_minerals_pre }
+	set_variable = { which = gfm_fund_food value = value:gfm_buy_food_pre }
+	set_variable = { which = gfm_fund_consumer_goods value = value:gfm_buy_consumer_goods_pre }
+	set_variable = { which = gfm_fund_alloys value = value:gfm_buy_alloys_pre }
+}
+
+# 池子与月净增的显示副本（0.01 精度）；界面只读 gfm_disp_*。
+gfm_sync_reserve_disp = {
+	set_variable = { which = gfm_disp_reserve_energy value = gfm_pool_energy_amt }
+	round_variable_to_closest = { which = gfm_disp_reserve_energy value = 0.01 }
+	set_variable = { which = gfm_disp_reserve_minerals value = gfm_pool_minerals_amt }
+	round_variable_to_closest = { which = gfm_disp_reserve_minerals value = 0.01 }
+	set_variable = { which = gfm_disp_reserve_food value = gfm_pool_food_amt }
+	round_variable_to_closest = { which = gfm_disp_reserve_food value = 0.01 }
+	set_variable = { which = gfm_disp_reserve_consumer_goods value = gfm_pool_consumer_goods_amt }
+	round_variable_to_closest = { which = gfm_disp_reserve_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_disp_reserve_alloys value = gfm_pool_alloys_amt }
+	round_variable_to_closest = { which = gfm_disp_reserve_alloys value = 0.01 }
+
+	set_variable = { which = gfm_disp_inject_energy value = gfm_output_energy_amt }
+	round_variable_to_closest = { which = gfm_disp_inject_energy value = 0.01 }
+	set_variable = { which = gfm_disp_inject_minerals value = gfm_output_minerals_amt }
+	round_variable_to_closest = { which = gfm_disp_inject_minerals value = 0.01 }
+	set_variable = { which = gfm_disp_inject_food value = gfm_output_food_amt }
+	round_variable_to_closest = { which = gfm_disp_inject_food value = 0.01 }
+	set_variable = { which = gfm_disp_inject_consumer_goods value = gfm_output_consumer_goods_amt }
+	round_variable_to_closest = { which = gfm_disp_inject_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_disp_inject_alloys value = gfm_output_alloys_amt }
+	round_variable_to_closest = { which = gfm_disp_inject_alloys value = 0.01 }
+}
+
+# ───────────────────────────────────────────────────────────
+# 显示值（顶部单价行与档位总额跟随 gfm_selected）
+# ───────────────────────────────────────────────────────────
+gfm_sync_display = {
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 1 } }
+		set_variable = { which = gfm_disp_price_buy value = gfm_price_energy }
+		set_variable = { which = gfm_disp_price_sell value = gfm_sell_energy }
+		set_variable = { which = gfm_disp_reserve value = gfm_pool_energy_amt }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 2 } }
+		set_variable = { which = gfm_disp_price_buy value = gfm_price_minerals }
+		set_variable = { which = gfm_disp_price_sell value = gfm_sell_minerals }
+		set_variable = { which = gfm_disp_reserve value = gfm_pool_minerals_amt }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 3 } }
+		set_variable = { which = gfm_disp_price_buy value = gfm_price_food }
+		set_variable = { which = gfm_disp_price_sell value = gfm_sell_food }
+		set_variable = { which = gfm_disp_reserve value = gfm_pool_food_amt }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 4 } }
+		set_variable = { which = gfm_disp_price_buy value = gfm_price_consumer_goods }
+		set_variable = { which = gfm_disp_price_sell value = gfm_sell_consumer_goods }
+		set_variable = { which = gfm_disp_reserve value = gfm_pool_consumer_goods_amt }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 5 } }
+		set_variable = { which = gfm_disp_price_buy value = gfm_price_alloys }
+		set_variable = { which = gfm_disp_price_sell value = gfm_sell_alloys }
+		set_variable = { which = gfm_disp_reserve value = gfm_pool_alloys_amt }
+	}
+}
+
+# 由显示单价算第 $N$ 档（数量 $AMT$）的总价与总收益。
+gfm_disp_tier = {
+	set_variable = { which = gfm_disp_cost_$N$ value = gfm_disp_price_buy }
+	multiply_variable = { which = gfm_disp_cost_$N$ value = $AMT$ }
+	gfm_clamp = { VAR = gfm_disp_cost_$N$ MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_disp_cost_$N$ value = 1 }
+
+	set_variable = { which = gfm_disp_gain_$N$ value = gfm_disp_price_sell }
+	multiply_variable = { which = gfm_disp_gain_$N$ value = $AMT$ }
+	gfm_clamp = { VAR = gfm_disp_gain_$N$ MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_disp_gain_$N$ value = 1 }
+}
+
+# 当前选中量的总额（界面底部两行）。
+gfm_disp_totals = {
+	set_variable = { which = gfm_disp_total_cost value = gfm_disp_price_buy }
+	multiply_variable = { which = gfm_disp_total_cost value = gfm_amount }
+	gfm_clamp = { VAR = gfm_disp_total_cost MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_disp_total_cost value = 1 }
+
+	set_variable = { which = gfm_disp_total_gain value = gfm_disp_price_sell }
+	multiply_variable = { which = gfm_disp_total_gain value = gfm_amount }
+	gfm_clamp = { VAR = gfm_disp_total_gain MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_disp_total_gain value = 1 }
+}
+
+# ───────────────────────────────────────────────────────────
+# 初始化
+# ───────────────────────────────────────────────────────────
+# 规模倍率兜底。读档国家没有这些变量（on_game_start 不为存档重跑）。
+gfm_ensure_scale = {
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_scale_energy value >= @gfm_scale_min } } }
+		set_variable = { which = gfm_scale_energy value = @gfm_scale_init }
+	}
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_scale_minerals value >= @gfm_scale_min } } }
+		set_variable = { which = gfm_scale_minerals value = @gfm_scale_init }
+	}
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_scale_food value >= @gfm_scale_min } } }
+		set_variable = { which = gfm_scale_food value = @gfm_scale_init }
+	}
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_scale_consumer_goods value >= @gfm_scale_min } } }
+		set_variable = { which = gfm_scale_consumer_goods value = @gfm_scale_init }
+	}
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_scale_alloys value >= @gfm_scale_min } } }
+		set_variable = { which = gfm_scale_alloys value = @gfm_scale_init }
+	}
+}
+
+# 市场开张时一次性投入初始存货 = @gfm_ref_months 个月毛产出，
+# 使池子落在参考水位 → 价格正好等于基准价（标准价开张）。
+#
+# 为什么等毛产出 > 0 才播：开局时玩家还没造交易所，产出为 0，
+# 若此时播种会把池子播成 0 并永久置上 gfm_seeded，此后价格直接从封顶价起步。
+# 判定用毛产出（gfm_gross_energy）：界面副本 gfm_output_energy_amt 存的是净额，可能为负。
+gfm_seed_pools = {
+	if = {
+		limit = {
+			NOT = { check_variable = { which = gfm_seeded value = 1 } }
+			check_variable = { which = gfm_gross_energy value > 0 }
+		}
+
+		set_variable = { which = gfm_t_seed value = value:gfm_output_energy_value }
+		multiply_variable = { which = gfm_t_seed value = @gfm_ref_months }
+		add_resource = { gfm_pool_energy = 1 mult = gfm_t_seed }
+
+		set_variable = { which = gfm_t_seed value = value:gfm_output_minerals_value }
+		multiply_variable = { which = gfm_t_seed value = @gfm_ref_months }
+		add_resource = { gfm_pool_minerals = 1 mult = gfm_t_seed }
+
+		set_variable = { which = gfm_t_seed value = value:gfm_output_food_value }
+		multiply_variable = { which = gfm_t_seed value = @gfm_ref_months }
+		add_resource = { gfm_pool_food = 1 mult = gfm_t_seed }
+
+		set_variable = { which = gfm_t_seed value = value:gfm_output_consumer_goods_value }
+		multiply_variable = { which = gfm_t_seed value = @gfm_ref_months }
+		add_resource = { gfm_pool_consumer_goods = 1 mult = gfm_t_seed }
+
+		set_variable = { which = gfm_t_seed value = value:gfm_output_alloys_value }
+		multiply_variable = { which = gfm_t_seed value = @gfm_ref_months }
+		add_resource = { gfm_pool_alloys = 1 mult = gfm_t_seed }
+
+		set_variable = { which = gfm_seeded value = 1 }
+	}
+}
+
+# 池子下限兜底。allow_deficit 据原版注释「只对科技资源实现」，
+# 对自定义资源是否生效待实机验证；若不生效，维护会把池子扣成负数，故月度清零。
+gfm_clamp_pools = {
+	if = {
+		limit = { resource_stockpile_compare = { resource = gfm_pool_energy value < 0 } }
+		set_resource = { resource = gfm_pool_energy value = 0 }
+	}
+	if = {
+		limit = { resource_stockpile_compare = { resource = gfm_pool_minerals value < 0 } }
+		set_resource = { resource = gfm_pool_minerals value = 0 }
+	}
+	if = {
+		limit = { resource_stockpile_compare = { resource = gfm_pool_food value < 0 } }
+		set_resource = { resource = gfm_pool_food value = 0 }
+	}
+	if = {
+		limit = { resource_stockpile_compare = { resource = gfm_pool_consumer_goods value < 0 } }
+		set_resource = { resource = gfm_pool_consumer_goods value = 0 }
+	}
+	if = {
+		limit = { resource_stockpile_compare = { resource = gfm_pool_alloys value < 0 } }
+		set_resource = { resource = gfm_pool_alloys value = 0 }
+	}
+}
+
+# 界面状态默认值。gfm_selected / gfm_amount 未初始化时，
+# gfm_sync_display 的 5 个 if 全部不命中，显示变量会保持未定义并刷 "is not set" 日志。
+gfm_ensure_defaults = {
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_selected value >= 1 } } }
+		set_variable = { which = gfm_selected value = 1 }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value > 5 } }
+		set_variable = { which = gfm_selected value = 1 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_amount value >= 1 } } }
+		set_variable = { which = gfm_amount value = 100 }
+	}
+}
+
+# 全量重算（读值 → 显示）。
+gfm_recalc_all = {
+	gfm_ensure_scale = yes
+	gfm_ensure_defaults = yes
+	gfm_sync_values = yes
+	gfm_sync_display = yes
+	gfm_disp_tier = { N = 100 AMT = 100 }
+	gfm_disp_tier = { N = 500 AMT = 500 }
+	gfm_disp_tier = { N = 1000 AMT = 1000 }
+	gfm_disp_tier = { N = 5000 AMT = 5000 }
+	gfm_disp_tier = { N = 10000 AMT = 10000 }
+	gfm_disp_totals = yes
+	gfm_sync_reserve_disp = yes
+}
+
+# 界面兜底刷新。
+gfm_refresh = {
+	gfm_recalc_all = yes
+}
+
+# 开局初始化（兜底规模、读值；播种留到有产出后的月度）。
+gfm_init = {
+	gfm_ensure_scale = yes
+	gfm_sync_values = yes
+	gfm_recalc_all = yes
+}
+
+# ───────────────────────────────────────────────────────────
+# 月度扩缩（价格为主、闲余人口为辅）
+# ───────────────────────────────────────────────────────────
+# 基础价 >= 基准价 × @gfm_expand_high 且本国任一星球有闲余人口 → 扩张
+# 基础价 <= 基准价 × @gfm_expand_low                        → 收缩
+# 不设上限：闲余人口归零后自然扩不动。
+#
+# 用「平民数」而非 num_unemployed：4.x 里闲置人口会被自动安排成平民岗位
+# （pop_categories/02_other_categories.txt 的 civilian 带 is_civilian_job = yes），
+# num_unemployed 基本恒为 0，拿它当条件会导致扩张永不触发。
+# 口径取自原版 decisions/15_nomads_dlc_decisions.txt:145。
+# 用 gfm_fund_*（不含税）而非 gfm_price_*（含税），否则标准水位就误判为高价。
+gfm_expand_check = {
+	# 能源
+	if = {
+		limit = {
+			check_variable = { which = gfm_fund_energy value >= value:gfm_hi_energy_value }
+			any_owned_planet = { num_assigned_jobs = { job = civilian value > 0 } }
+		}
+		change_variable = { which = gfm_scale_energy value = @gfm_expand_step }
+	}
+	else_if = {
+		limit = { check_variable = { which = gfm_fund_energy value <= value:gfm_lo_energy_value } }
+		subtract_variable = { which = gfm_scale_energy value = @gfm_expand_step }
+		if = {
+			limit = { check_variable = { which = gfm_scale_energy value < @gfm_scale_min } }
+			set_variable = { which = gfm_scale_energy value = @gfm_scale_min }
+		}
+	}
+
+	# 矿产
+	if = {
+		limit = {
+			check_variable = { which = gfm_fund_minerals value >= value:gfm_hi_minerals_value }
+			any_owned_planet = { num_assigned_jobs = { job = civilian value > 0 } }
+		}
+		change_variable = { which = gfm_scale_minerals value = @gfm_expand_step }
+	}
+	else_if = {
+		limit = { check_variable = { which = gfm_fund_minerals value <= value:gfm_lo_minerals_value } }
+		subtract_variable = { which = gfm_scale_minerals value = @gfm_expand_step }
+		if = {
+			limit = { check_variable = { which = gfm_scale_minerals value < @gfm_scale_min } }
+			set_variable = { which = gfm_scale_minerals value = @gfm_scale_min }
+		}
+	}
+
+	# 食物
+	if = {
+		limit = {
+			check_variable = { which = gfm_fund_food value >= value:gfm_hi_food_value }
+			any_owned_planet = { num_assigned_jobs = { job = civilian value > 0 } }
+		}
+		change_variable = { which = gfm_scale_food value = @gfm_expand_step }
+	}
+	else_if = {
+		limit = { check_variable = { which = gfm_fund_food value <= value:gfm_lo_food_value } }
+		subtract_variable = { which = gfm_scale_food value = @gfm_expand_step }
+		if = {
+			limit = { check_variable = { which = gfm_scale_food value < @gfm_scale_min } }
+			set_variable = { which = gfm_scale_food value = @gfm_scale_min }
+		}
+	}
+
+	# 消费品
+	if = {
+		limit = {
+			check_variable = { which = gfm_fund_consumer_goods value >= value:gfm_hi_consumer_goods_value }
+			any_owned_planet = { num_assigned_jobs = { job = civilian value > 0 } }
+		}
+		change_variable = { which = gfm_scale_consumer_goods value = @gfm_expand_step }
+	}
+	else_if = {
+		limit = { check_variable = { which = gfm_fund_consumer_goods value <= value:gfm_lo_consumer_goods_value } }
+		subtract_variable = { which = gfm_scale_consumer_goods value = @gfm_expand_step }
+		if = {
+			limit = { check_variable = { which = gfm_scale_consumer_goods value < @gfm_scale_min } }
+			set_variable = { which = gfm_scale_consumer_goods value = @gfm_scale_min }
+		}
+	}
+
+	# 合金
+	if = {
+		limit = {
+			check_variable = { which = gfm_fund_alloys value >= value:gfm_hi_alloys_value }
+			any_owned_planet = { num_assigned_jobs = { job = civilian value > 0 } }
+		}
+		change_variable = { which = gfm_scale_alloys value = @gfm_expand_step }
+	}
+	else_if = {
+		limit = { check_variable = { which = gfm_fund_alloys value <= value:gfm_lo_alloys_value } }
+		subtract_variable = { which = gfm_scale_alloys value = @gfm_expand_step }
+		if = {
+			limit = { check_variable = { which = gfm_scale_alloys value < @gfm_scale_min } }
+			set_variable = { which = gfm_scale_alloys value = @gfm_scale_min }
+		}
+	}
+}
+
+# 国家作用域：月度推进。
+# 顺序：兜底规模 → 读值（价格/池子/产出）→ 市场开张播种 → 扩缩判定 → 池子钳制 → 再读值 → 显示副本。
+gfm_monthly = {
+	gfm_ensure_scale = yes
+	gfm_sync_values = yes
+	# 惰性播种：玩家建好交易所、产出 > 0 后的第一个月投入开张存货
+	gfm_seed_pools = yes
+	gfm_expand_check = yes
+	gfm_clamp_pools = yes
+	gfm_sync_values = yes
+	gfm_sync_display = yes
+	gfm_disp_tier = { N = 100 AMT = 100 }
+	gfm_disp_tier = { N = 500 AMT = 500 }
+	gfm_disp_tier = { N = 1000 AMT = 1000 }
+	gfm_disp_tier = { N = 5000 AMT = 5000 }
+	gfm_disp_tier = { N = 10000 AMT = 10000 }
+	gfm_disp_totals = yes
+	gfm_sync_reserve_disp = yes
+}
+
+# ───────────────────────────────────────────────────────────
+# 成交
+# ───────────────────────────────────────────────────────────
+# 按 gfm_amount 对当前选中资源买入：玩家得货，池子出货。
+# 买空即断货由按钮 allow 里的库存判定拦住。
+gfm_do_buy = {
+	set_variable = { which = gfm_t_cost value = gfm_disp_price_buy }
+	multiply_variable = { which = gfm_t_cost value = gfm_amount }
+	gfm_clamp = { VAR = gfm_t_cost MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_t_cost value = 1 }
+	add_resource = { trade = -1 mult = gfm_t_cost }
+
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 1 } }
+		add_resource = { energy = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_energy = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 2 } }
+		add_resource = { minerals = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_minerals = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 3 } }
+		add_resource = { food = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_food = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 4 } }
+		add_resource = { consumer_goods = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_consumer_goods = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 5 } }
+		add_resource = { alloys = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_alloys = -1 mult = gfm_amount }
+	}
+
+	gfm_recalc_all = yes
+}
+
+# 按 gfm_amount 对当前选中资源卖出：玩家出货，池子收货。
+gfm_do_sell = {
+	set_variable = { which = gfm_t_gain value = gfm_disp_price_sell }
+	multiply_variable = { which = gfm_t_gain value = gfm_amount }
+	gfm_clamp = { VAR = gfm_t_gain MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_t_gain value = 1 }
+
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 1 } }
+		add_resource = { energy = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_energy = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 2 } }
+		add_resource = { minerals = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_minerals = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 3 } }
+		add_resource = { food = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_food = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 4 } }
+		add_resource = { consumer_goods = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_consumer_goods = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 5 } }
+		add_resource = { alloys = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_alloys = 1 mult = gfm_amount }
+	}
+
+	add_resource = { trade = 1 mult = gfm_t_gain }
+	gfm_recalc_all = yes
+}

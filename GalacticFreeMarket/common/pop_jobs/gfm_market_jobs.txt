@@ -1,0 +1,225 @@
+# 银河自由市场 — 民间市场岗位
+#
+# 5 个岗位产货进 5 个池资源（common/strategic_resources/gfm_pool_resources.txt），
+# 玩家只在市场边界买卖。岗位数由建筑决定（@gfm_market_jobs_base × 规模倍率）。
+#
+# 配方照抄原版：
+#   能源 产 6          ← technician
+#   矿产 产 4          ← miner
+#   食物 产 6          ← farmer
+#   消费品 产 6 耗矿 6  ← artisan
+#   合金 产 3 耗矿 6    ← foundry
+# 不再另加人口维持：这些人口已由玩家经济付过能源/食物/消费品，
+# 在池子里再扣一遍等于双重收费。
+# produces 的值按「每 100 人口」计，不是每人口（详见 gfm_variables.txt）。
+#
+# tags 只能用原版 job_tag 枚举值（自定义值报 enum[job_tag] 解析错误），
+# 故直接复用各资源的原版 tag。
+
+gfm_market_energy = {
+	category = worker
+
+	swappable_data = {
+		default = {
+			condition_string = WORKER_JOB_TRIGGER
+			building_icon = building_energy_grid
+		}
+	}
+
+	tags = { energy }
+
+	possible_pre_triggers = {
+		has_owner = yes
+		is_being_purged = no
+		is_being_assimilated = no
+		is_sapient = yes
+	}
+
+	possible_precalc = can_fill_worker_job
+	possible = {
+		hidden_trigger = { exists = owner }
+		owner = {
+			is_ai = no
+			is_gestalt = no
+		}
+	}
+
+	resources = {
+		category = planet_gfm_market
+		produces = {
+			gfm_pool_energy = 6
+		}
+	}
+
+	weight = {
+		weight = @worker_job_weight
+	}
+}
+
+gfm_market_minerals = {
+	category = worker
+
+	swappable_data = {
+		default = {
+			condition_string = WORKER_JOB_TRIGGER
+			building_icon = building_mineral_purification_plant
+		}
+	}
+
+	tags = { minerals }
+
+	possible_pre_triggers = {
+		has_owner = yes
+		is_being_purged = no
+		is_being_assimilated = no
+		is_sapient = yes
+	}
+
+	possible_precalc = can_fill_worker_job
+	possible = {
+		hidden_trigger = { exists = owner }
+		owner = {
+			is_ai = no
+			is_gestalt = no
+		}
+	}
+
+	resources = {
+		category = planet_gfm_market
+		produces = {
+			gfm_pool_minerals = 4
+		}
+	}
+
+	weight = {
+		weight = @worker_job_weight
+	}
+}
+
+gfm_market_food = {
+	category = worker
+
+	swappable_data = {
+		default = {
+			condition_string = WORKER_JOB_TRIGGER
+			building_icon = building_food_processing_facility
+		}
+	}
+
+	tags = { food }
+
+	possible_pre_triggers = {
+		has_owner = yes
+		is_being_purged = no
+		is_being_assimilated = no
+		is_sapient = yes
+	}
+
+	possible_precalc = can_fill_worker_job
+	possible = {
+		hidden_trigger = { exists = owner }
+		owner = {
+			is_ai = no
+			is_gestalt = no
+		}
+	}
+
+	resources = {
+		category = planet_gfm_market
+		produces = {
+			gfm_pool_food = 6
+		}
+	}
+
+	weight = {
+		weight = @worker_job_weight
+	}
+}
+
+gfm_market_consumer_goods = {
+	category = specialist
+
+	swappable_data = {
+		default = {
+			condition_string = SPECIALIST_JOB_TRIGGER
+			building_icon = building_factory_1
+		}
+	}
+
+	tags = { consumer_goods }
+
+	possible_pre_triggers = {
+		has_owner = yes
+		is_being_purged = no
+		is_being_assimilated = no
+		is_sapient = yes
+	}
+
+	possible_precalc = can_fill_specialist_job
+	possible = {
+		hidden_trigger = { exists = owner }
+		owner = {
+			is_ai = no
+			is_gestalt = no
+		}
+	}
+
+	resources = {
+		category = planet_gfm_market
+		produces = {
+			gfm_pool_consumer_goods = 6
+		}
+		# 原版工匠配方：6 矿产 → 6 消费品
+		upkeep = {
+			gfm_pool_minerals = 6
+		}
+	}
+
+	weight = {
+		weight = @specialist_job_weight
+	}
+}
+
+gfm_market_alloys = {
+	category = specialist
+
+	swappable_data = {
+		default = {
+			condition_string = SPECIALIST_JOB_TRIGGER
+			building_icon = building_foundry_1
+		}
+	}
+
+	tags = { alloys }
+
+	possible_pre_triggers = {
+		has_owner = yes
+		is_being_purged = no
+		is_being_assimilated = no
+		is_sapient = yes
+	}
+
+	possible_precalc = can_fill_specialist_job
+	possible = {
+		hidden_trigger = { exists = owner }
+		owner = {
+			is_ai = no
+			is_gestalt = no
+		}
+	}
+
+	resources = {
+		category = planet_gfm_market
+		produces = {
+			gfm_pool_alloys = 3
+		}
+		# 原版冶金配方：6 矿产 → 3 合金
+		upkeep = {
+			gfm_pool_minerals = 6
+		}
+	}
+
+	weight = {
+		weight = @specialist_job_weight
+	}
+}

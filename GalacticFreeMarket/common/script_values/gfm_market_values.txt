@@ -1,0 +1,443 @@
+# 银河自由市场 — 民间市场数值计算
+#
+# 公式集中在本文件，effect 只做「读结果 → 比较 → 改规模」。
+# 命名：池资源 gfm_pool_<res>，规模倍率国家变量 gfm_scale_<res>（1 = 100 个岗位）。
+# 后缀：energy / minerals / food / consumer_goods / alloys
+
+# ═══════════════════════════════════════════════════════════
+# 一、池子存量
+# ═══════════════════════════════════════════════════════════
+# 依据原版 07_script_values_shroud.txt:597 get_resource_value。
+gfm_pool_energy_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_energy }
+		mode = add
+	}
+}
+
+gfm_pool_minerals_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_minerals }
+		mode = add
+	}
+}
+
+gfm_pool_food_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_food }
+		mode = add
+	}
+}
+
+gfm_pool_consumer_goods_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_consumer_goods }
+		mode = add
+	}
+}
+
+gfm_pool_alloys_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_alloys }
+		mode = add
+	}
+}
+
+# ═══════════════════════════════════════════════════════════
+# 二、规模倍率（供建筑的 mult 使用，求值作用域 = 行星）
+# ═══════════════════════════════════════════════════════════
+# 建筑作用域是行星，故用 owner. 读国家变量。
+# 两条 modifier 互斥：变量已定义取变量，未定义（新国家/读档）回落下限。
+# 写法依据原版 AG ag_ancient_ship_values.txt:33。
+gfm_scale_energy_value = {
+	base = 0
+	modifier = {
+		add = owner.gfm_scale_energy
+		owner = { is_variable_set = gfm_scale_energy }
+	}
+	modifier = {
+		add = @gfm_scale_min
+		NOT = { owner = { is_variable_set = gfm_scale_energy } }
+	}
+}
+
+gfm_scale_minerals_value = {
+	base = 0
+	modifier = {
+		add = owner.gfm_scale_minerals
+		owner = { is_variable_set = gfm_scale_minerals }
+	}
+	modifier = {
+		add = @gfm_scale_min
+		NOT = { owner = { is_variable_set = gfm_scale_minerals } }
+	}
+}
+
+gfm_scale_food_value = {
+	base = 0
+	modifier = {
+		add = owner.gfm_scale_food
+		owner = { is_variable_set = gfm_scale_food }
+	}
+	modifier = {
+		add = @gfm_scale_min
+		NOT = { owner = { is_variable_set = gfm_scale_food } }
+	}
+}
+
+gfm_scale_consumer_goods_value = {
+	base = 0
+	modifier = {
+		add = owner.gfm_scale_consumer_goods
+		owner = { is_variable_set = gfm_scale_consumer_goods }
+	}
+	modifier = {
+		add = @gfm_scale_min
+		NOT = { owner = { is_variable_set = gfm_scale_consumer_goods } }
+	}
+}
+
+gfm_scale_alloys_value = {
+	base = 0
+	modifier = {
+		add = owner.gfm_scale_alloys
+		owner = { is_variable_set = gfm_scale_alloys }
+	}
+	modifier = {
+		add = @gfm_scale_min
+		NOT = { owner = { is_variable_set = gfm_scale_alloys } }
+	}
+}
+
+# ═══════════════════════════════════════════════════════════
+# 三、月毛产出（定价与开张播种用）
+# ═══════════════════════════════════════════════════════════
+# 直接读引擎结算（原版 08_script_values_nomads.txt:903），自动包含实际填充人口、
+# 全部产出修正、多星球汇总、岗位中间投入，不要自己用「岗位数 × 单产」推算。
+#
+# 定价用毛收入（不含维护）：净额可能为负（矿物池即可为负），代入标度会算出负价再被
+# 夹到下限，方向反了。净额见下方 gfm_net_*_value，仅供界面显示。
+gfm_output_energy_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_energy }
+		mode = add
+	}
+}
+
+gfm_output_minerals_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_minerals }
+		mode = add
+	}
+}
+
+gfm_output_food_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_food }
+		mode = add
+	}
+}
+
+gfm_output_consumer_goods_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_consumer_goods }
+		mode = add
+	}
+}
+
+gfm_output_alloys_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_alloys }
+		mode = add
+	}
+}
+
+# ═══════════════════════════════════════════════════════════
+# 四、月净增（毛产出 − 维护消耗，界面「每月净增」用）
+# ═══════════════════════════════════════════════════════════
+# = 岗位产入 − （中间投入 + 建筑维护）。人口自身开销由玩家经济付，池子不再扣。
+# 不夹 min = 0：净额可为负，那正是价格该上涨的信号，界面应如实显示。
+# 依据原版 08_script_values_nomads.txt:890-914（revenue 用 add、expenses 用 subtract）。
+gfm_net_energy_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_energy }
+		mode = add
+	}
+	complex_trigger_modifier = {
+		trigger = resource_expenses_compare
+		parameters = { resource = gfm_pool_energy }
+		mode = subtract
+	}
+}
+
+gfm_net_minerals_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_minerals }
+		mode = add
+	}
+	complex_trigger_modifier = {
+		trigger = resource_expenses_compare
+		parameters = { resource = gfm_pool_minerals }
+		mode = subtract
+	}
+}
+
+gfm_net_food_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_food }
+		mode = add
+	}
+	complex_trigger_modifier = {
+		trigger = resource_expenses_compare
+		parameters = { resource = gfm_pool_food }
+		mode = subtract
+	}
+}
+
+gfm_net_consumer_goods_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_consumer_goods }
+		mode = add
+	}
+	complex_trigger_modifier = {
+		trigger = resource_expenses_compare
+		parameters = { resource = gfm_pool_consumer_goods }
+		mode = subtract
+	}
+}
+
+gfm_net_alloys_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = gfm_pool_alloys }
+		mode = add
+	}
+	complex_trigger_modifier = {
+		trigger = resource_expenses_compare
+		parameters = { resource = gfm_pool_alloys }
+		mode = subtract
+	}
+}
+
+# ═══════════════════════════════════════════════════════════
+# 五、供给与标度（定价用，基于毛产出）
+# ═══════════════════════════════════════════════════════════
+# 供给 = 池子 + 月毛产出（下限 1 防除零）
+gfm_supply_energy_value = {
+	add = value:gfm_pool_energy_value
+	add = value:gfm_output_energy_value
+	min = 1
+}
+
+gfm_supply_minerals_value = {
+	add = value:gfm_pool_minerals_value
+	add = value:gfm_output_minerals_value
+	min = 1
+}
+
+gfm_supply_food_value = {
+	add = value:gfm_pool_food_value
+	add = value:gfm_output_food_value
+	min = 1
+}
+
+gfm_supply_consumer_goods_value = {
+	add = value:gfm_pool_consumer_goods_value
+	add = value:gfm_output_consumer_goods_value
+	min = 1
+}
+
+gfm_supply_alloys_value = {
+	add = value:gfm_pool_alloys_value
+	add = value:gfm_output_alloys_value
+	min = 1
+}
+
+# 标度 = 月毛产出 × @gfm_scale_months；池子 = @gfm_ref_months × 产出时标度 = 供给。
+gfm_scaleof_energy_value = {
+	add = value:gfm_output_energy_value
+	multiply = @gfm_scale_months
+}
+
+gfm_scaleof_minerals_value = {
+	add = value:gfm_output_minerals_value
+	multiply = @gfm_scale_months
+}
+
+gfm_scaleof_food_value = {
+	add = value:gfm_output_food_value
+	multiply = @gfm_scale_months
+}
+
+gfm_scaleof_consumer_goods_value = {
+	add = value:gfm_output_consumer_goods_value
+	multiply = @gfm_scale_months
+}
+
+gfm_scaleof_alloys_value = {
+	add = value:gfm_output_alloys_value
+	multiply = @gfm_scale_months
+}
+
+# ═══════════════════════════════════════════════════════════
+# 六、买入价 / 卖出价
+# ═══════════════════════════════════════════════════════════
+# 价格 = 基准价 × 标度 ÷ 供给，再乘税并夹到 [min, max]。
+gfm_buy_energy_pre = {
+	add = @gfm_base_energy
+	multiply = value:gfm_scaleof_energy_value
+	divide = value:gfm_supply_energy_value
+}
+
+gfm_buy_minerals_pre = {
+	add = @gfm_base_minerals
+	multiply = value:gfm_scaleof_minerals_value
+	divide = value:gfm_supply_minerals_value
+}
+
+gfm_buy_food_pre = {
+	add = @gfm_base_food
+	multiply = value:gfm_scaleof_food_value
+	divide = value:gfm_supply_food_value
+}
+
+gfm_buy_consumer_goods_pre = {
+	add = @gfm_base_consumer_goods
+	multiply = value:gfm_scaleof_consumer_goods_value
+	divide = value:gfm_supply_consumer_goods_value
+}
+
+gfm_buy_alloys_pre = {
+	add = @gfm_base_alloys
+	multiply = value:gfm_scaleof_alloys_value
+	divide = value:gfm_supply_alloys_value
+}
+
+gfm_price_energy_value = {
+	add = value:gfm_buy_energy_pre
+	multiply = @gfm_fee_buy
+	min = @gfm_price_min
+	max = @gfm_price_max
+}
+
+gfm_price_minerals_value = {
+	add = value:gfm_buy_minerals_pre
+	multiply = @gfm_fee_buy
+	min = @gfm_price_min
+	max = @gfm_price_max
+}
+
+gfm_price_food_value = {
+	add = value:gfm_buy_food_pre
+	multiply = @gfm_fee_buy
+	min = @gfm_price_min
+	max = @gfm_price_max
+}
+
+gfm_price_consumer_goods_value = {
+	add = value:gfm_buy_consumer_goods_pre
+	multiply = @gfm_fee_buy
+	min = @gfm_price_min
+	max = @gfm_price_max
+}
+
+gfm_price_alloys_value = {
+	add = value:gfm_buy_alloys_pre
+	multiply = @gfm_fee_buy
+	min = @gfm_price_min
+	max = @gfm_price_max
+}
+
+gfm_sell_energy_value = {
+	add = value:gfm_buy_energy_pre
+	multiply = @gfm_fee_sell
+	min = 0
+	max = @gfm_price_max
+}
+
+gfm_sell_minerals_value = {
+	add = value:gfm_buy_minerals_pre
+	multiply = @gfm_fee_sell
+	min = 0
+	max = @gfm_price_max
+}
+
+gfm_sell_food_value = {
+	add = value:gfm_buy_food_pre
+	multiply = @gfm_fee_sell
+	min = 0
+	max = @gfm_price_max
+}
+
+gfm_sell_consumer_goods_value = {
+	add = value:gfm_buy_consumer_goods_pre
+	multiply = @gfm_fee_sell
+	min = 0
+	max = @gfm_price_max
+}
+
+gfm_sell_alloys_value = {
+	add = value:gfm_buy_alloys_pre
+	multiply = @gfm_fee_sell
+	min = 0
+	max = @gfm_price_max
+}
+
+# ═══════════════════════════════════════════════════════════
+# 七、建筑层消耗（按规模倍率的系数）
+# ═══════════════════════════════════════════════════════════
+# 规模倍率 1 = 100 岗位 = 每月 6 单位产出，故 scale=1 时耗 0.2 矿 / 0.1 合金是
+# 合理的场地开销。若按「0.2 × 100 岗位 = 20」计会远超矿物自身产出（4/月）。
+# 作为建筑 upkeep 的 multiplier，依据原版 02_government_buildings.txt:981。
+gfm_bldg_minerals_value = {
+	base = @gfm_bldg_minerals_coeff
+	multiply = owner.gfm_scale_minerals
+}
+
+gfm_bldg_alloys_value = {
+	base = @gfm_bldg_alloys_coeff
+	multiply = owner.gfm_scale_alloys
+}
+
+# ═══════════════════════════════════════════════════════════
+# 八、扩缩阈值（基准价 × 上下限倍数）
+# ═══════════════════════════════════════════════════════════
+gfm_hi_energy_value = { add = @gfm_base_energy multiply = @gfm_expand_high }
+gfm_lo_energy_value = { add = @gfm_base_energy multiply = @gfm_expand_low }
+gfm_hi_minerals_value = { add = @gfm_base_minerals multiply = @gfm_expand_high }
+gfm_lo_minerals_value = { add = @gfm_base_minerals multiply = @gfm_expand_low }
+gfm_hi_food_value = { add = @gfm_base_food multiply = @gfm_expand_high }
+gfm_lo_food_value = { add = @gfm_base_food multiply = @gfm_expand_low }
+gfm_hi_consumer_goods_value = { add = @gfm_base_consumer_goods multiply = @gfm_expand_high }
+gfm_lo_consumer_goods_value = { add = @gfm_base_consumer_goods multiply = @gfm_expand_low }
+gfm_hi_alloys_value = { add = @gfm_base_alloys multiply = @gfm_expand_high }
+gfm_lo_alloys_value = { add = @gfm_base_alloys multiply = @gfm_expand_low }
