@@ -1,15 +1,4 @@
 # 银河自由市场 — 民间市场建筑
-#
-# 每星球 1 座，无科技门槛。建筑不产货，只为 5 类民间岗位提供就业位。
-#
-# 两层消耗：
-#   ① 岗位层：按原版配方（见 common/pop_jobs/gfm_market_jobs.txt）
-#   ② 建筑层：随规模倍率消耗 矿产 与 合金（@gfm_bldg_*_coeff）
-#
-# 人口自身的能源/食物/消费品开销由玩家经济照常支付，池子不再重复扣一遍。
-#
-# 岗位数 = @gfm_market_jobs_base × value:gfm_scale_<res>_value，
-# 写法依据原版 05_research_buildings.txt:1729。
 
 building_gfm_market = {
 	base_buildtime = @b1_time
@@ -36,31 +25,21 @@ building_gfm_market = {
 		}
 	}
 
-	# 5 类民间岗位
+	# ── 消费岗 ──
 	triggered_planet_modifier = {
 		potential = { exists = owner  owner = { is_ai = no } }
-		job_gfm_market_energy_add = @gfm_market_jobs_base
-		mult = value:gfm_scale_energy_value
+		job_gfm_market_living_add = @gfm_market_jobs_base
+		mult = value:gfm_cscale_living_value
 	}
 	triggered_planet_modifier = {
 		potential = { exists = owner  owner = { is_ai = no } }
-		job_gfm_market_minerals_add = @gfm_market_jobs_base
-		mult = value:gfm_scale_minerals_value
+		job_gfm_market_admin_add = @gfm_market_jobs_base
+		mult = value:gfm_cscale_admin_value
 	}
 	triggered_planet_modifier = {
 		potential = { exists = owner  owner = { is_ai = no } }
-		job_gfm_market_food_add = @gfm_market_jobs_base
-		mult = value:gfm_scale_food_value
-	}
-	triggered_planet_modifier = {
-		potential = { exists = owner  owner = { is_ai = no } }
-		job_gfm_market_consumer_goods_add = @gfm_market_jobs_base
-		mult = value:gfm_scale_consumer_goods_value
-	}
-	triggered_planet_modifier = {
-		potential = { exists = owner  owner = { is_ai = no } }
-		job_gfm_market_alloys_add = @gfm_market_jobs_base
-		mult = value:gfm_scale_alloys_value
+		job_gfm_market_welfare_add = @gfm_market_jobs_base
+		mult = value:gfm_cscale_welfare_value
 	}
 
 	resources = {
@@ -68,16 +47,16 @@ building_gfm_market = {
 		cost = {
 			minerals = @b1_minerals
 		}
-		# 建筑层消耗，multiplier 依据原版 02_government_buildings.txt:981
+		# 建筑层的运营开销走玩家真实库存，持续消耗本国物资。
 		upkeep = {
 			energy = @b1_upkeep
 		}
 		upkeep = {
-			gfm_pool_minerals = 1
+			minerals = 1
 			multiplier = value:gfm_bldg_minerals_value
 		}
 		upkeep = {
-			gfm_pool_alloys = 1
+			alloys = 1
 			multiplier = value:gfm_bldg_alloys_value
 		}
 	}

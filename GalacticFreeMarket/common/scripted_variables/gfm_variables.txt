@@ -1,9 +1,6 @@
 # 银河自由市场 — 可调常数
-#
-# 脚本变量是 64 位定点、5 位小数，超出范围会静默回绕，大数相乘前先截断。
 
 # ── 基准价（trade / 单位）──
-# 与原版 00_strategic_resources.txt 的 market_price 一致（100 → 1.0）。
 @gfm_base_energy = 1.0
 @gfm_base_minerals = 1.0
 @gfm_base_food = 1.0
@@ -11,13 +8,9 @@
 @gfm_base_alloys = 4.0
 
 # ── 参考月数 ──
-# 存量 = 参考月数 × 月产出 时，价格正好等于基准价。
 @gfm_ref_months = 3
-# 标度倍数 = 参考月数 + 1（见 gfm_market_values 的价格公式）。
-@gfm_scale_months = 4
 
 # ── 买卖价差 ──
-# 脚本不支持 value = 1 + @常量，故系数分开写死。
 @gfm_fee = 0.1
 @gfm_fee_buy = 1.1
 @gfm_fee_sell = 0.9
@@ -30,22 +23,19 @@
 @gfm_var_cap = 1000000
 
 # ── 民间岗位 ──
-# 每座建筑给每种资源的基础岗位数；实际岗位 = 本值 × 规模倍率。
-# 1 人口 = 1 岗位（官方 Dev Diary #372）。
 @gfm_market_jobs_base = 100
 
 # 每 100 岗位的月产出：仅作参考与人工核对，公式不引用。
-# 原版 produces 的值按「每 100 人口」计（produces = 6 指 100 岗位共 6，非每人口 6）。
-# 实机验证：400 技工岗位 → tooltip「每100人口的预估：生产 8.55」→ 4 × 8.55 = 34.2。
-# 实际月产出已在 gfm_market_values 直接读引擎结算（resource_revenue_compare），
-# 自带填充人口与全部修正，不要自己乘。
 @gfm_yield_energy = 6
 @gfm_yield_minerals = 4
 @gfm_yield_food = 6
 @gfm_yield_consumer_goods = 6
 @gfm_yield_alloys = 3
 
-# ── 建筑层消耗（每 1 点规模倍率）──
+# ── 池子填充（民间利润）──
+@gfm_pool_fill_ratio = 0.2
+
+# ── 建筑层消耗（每 1 点消费岗规模之和）──
 @gfm_bldg_alloys_coeff = 0.1
 @gfm_bldg_minerals_coeff = 0.2
 
@@ -53,8 +43,58 @@
 @gfm_expand_high = 1.1
 @gfm_expand_low = 0.9
 
-# ── 规模倍率 ──
-# 初值 1 = 100 个岗位。不设上限：闲余人口归零后自然扩不动。
-@gfm_scale_init = 1
-@gfm_scale_min = 1
+# ── 扩缩步长 ──
 @gfm_expand_step = 1
+
+# ── 民间消费岗 ──
+@gfm_cscale_init = 1
+@gfm_cscale_min = 0
+
+# 每 100 岗位的 upkeep（改吃玩家真实库存：食物/消费品/能源）。
+@gfm_cons_living_food = 3
+@gfm_cons_living_cg = 3
+@gfm_cons_admin_cg = 2
+@gfm_cons_admin_energy = 3
+@gfm_cons_welfare_food = 2
+@gfm_cons_welfare_energy = 2
+
+# 每 100 岗位的舒适度/稳定度/幸福度产出。
+@gfm_cons_living_amenities = 200
+@gfm_cons_admin_stability = 0.5
+@gfm_cons_welfare_happiness = 0.05
+@gfm_cons_welfare_amenities = 100
+
+# 消费价格指数用的基准价之和（分母）。
+@gfm_cprice_living_base = 3.0
+@gfm_cprice_admin_base = 3.0
+@gfm_cprice_welfare_base = 2.0
+
+# ── 民间采购补偿 ──
+@gfm_comp_living = 9
+@gfm_comp_admin = 7
+@gfm_comp_welfare = 4
+
+# 上表 ÷ 100，供 gfm_civ_payroll_value 的 complex_trigger_modifier 直接乘用。
+@gfm_comp_living_rate = 0.09
+@gfm_comp_admin_rate = 0.07
+@gfm_comp_welfare_rate = 0.04
+
+# ── 民间钱袋（gfm_civ_trade）──
+@gfm_skim_ratio = 0.5
+
+# 每次规模 +1 的扩张费（= 新增 @gfm_market_jobs_base 个消费岗的开设成本）。
+@gfm_expand_cost = 100
+
+# ── 民间开发（刷矿藏 + 铺开采站）──
+@gfm_dev_cost = 100
+
+# ── 定价修正 ──
+@gfm_poolref_floor = 100
+# 两个修正各自的夹取范围，防止极端值把价格顶穿上下限。
+@gfm_flow_min = 0.1
+@gfm_flow_max = 10
+@gfm_stock_min = 0.4
+@gfm_stock_max = 2.5
+
+# ── 民间税收 ──
+@gfm_tax_rate = 0.3

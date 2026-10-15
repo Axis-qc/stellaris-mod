@@ -1,32 +1,18 @@
 # 银河自由市场 — 民间市场岗位
-#
-# 5 个岗位产货进 5 个池资源（common/strategic_resources/gfm_pool_resources.txt），
-# 玩家只在市场边界买卖。岗位数由建筑决定（@gfm_market_jobs_base × 规模倍率）。
-#
-# 配方照抄原版：
-#   能源 产 6          ← technician
-#   矿产 产 4          ← miner
-#   食物 产 6          ← farmer
-#   消费品 产 6 耗矿 6  ← artisan
-#   合金 产 3 耗矿 6    ← foundry
-# 不再另加人口维持：这些人口已由玩家经济付过能源/食物/消费品，
-# 在池子里再扣一遍等于双重收费。
-# produces 的值按「每 100 人口」计，不是每人口（详见 gfm_variables.txt）。
-#
-# tags 只能用原版 job_tag 枚举值（自定义值报 enum[job_tag] 解析错误），
-# 故直接复用各资源的原版 tag。
 
-gfm_market_energy = {
+# 民间消费岗（3 个）
+
+gfm_market_living = {
 	category = worker
 
 	swappable_data = {
 		default = {
 			condition_string = WORKER_JOB_TRIGGER
-			building_icon = building_energy_grid
+			building_icon = building_residence
 		}
 	}
 
-	tags = { energy }
+	tags = { amenities }
 
 	possible_pre_triggers = {
 		has_owner = yes
@@ -46,9 +32,17 @@ gfm_market_energy = {
 
 	resources = {
 		category = planet_gfm_market
-		produces = {
-			gfm_pool_energy = 6
+		# 民生消耗取自玩家真实库存。原材料费见月度 gfm_civ_pay。
+		upkeep = {
+			food = @gfm_cons_living_food
+			consumer_goods = @gfm_cons_living_cg
 		}
+	}
+
+	# 不加 mult：triggered_planet_modifier 的数值已由引擎按「填充岗位 ÷ 100」
+	triggered_planet_modifier = {
+		potential = { exists = owner  owner = { is_ai = no } }
+		planet_amenities_add = @gfm_cons_living_amenities
 	}
 
 	weight = {
@@ -56,97 +50,17 @@ gfm_market_energy = {
 	}
 }
 
-gfm_market_minerals = {
-	category = worker
-
-	swappable_data = {
-		default = {
-			condition_string = WORKER_JOB_TRIGGER
-			building_icon = building_mineral_purification_plant
-		}
-	}
-
-	tags = { minerals }
-
-	possible_pre_triggers = {
-		has_owner = yes
-		is_being_purged = no
-		is_being_assimilated = no
-		is_sapient = yes
-	}
-
-	possible_precalc = can_fill_worker_job
-	possible = {
-		hidden_trigger = { exists = owner }
-		owner = {
-			is_ai = no
-			is_gestalt = no
-		}
-	}
-
-	resources = {
-		category = planet_gfm_market
-		produces = {
-			gfm_pool_minerals = 4
-		}
-	}
-
-	weight = {
-		weight = @worker_job_weight
-	}
-}
-
-gfm_market_food = {
-	category = worker
-
-	swappable_data = {
-		default = {
-			condition_string = WORKER_JOB_TRIGGER
-			building_icon = building_food_processing_facility
-		}
-	}
-
-	tags = { food }
-
-	possible_pre_triggers = {
-		has_owner = yes
-		is_being_purged = no
-		is_being_assimilated = no
-		is_sapient = yes
-	}
-
-	possible_precalc = can_fill_worker_job
-	possible = {
-		hidden_trigger = { exists = owner }
-		owner = {
-			is_ai = no
-			is_gestalt = no
-		}
-	}
-
-	resources = {
-		category = planet_gfm_market
-		produces = {
-			gfm_pool_food = 6
-		}
-	}
-
-	weight = {
-		weight = @worker_job_weight
-	}
-}
-
-gfm_market_consumer_goods = {
+gfm_market_admin = {
 	category = specialist
 
 	swappable_data = {
 		default = {
 			condition_string = SPECIALIST_JOB_TRIGGER
-			building_icon = building_factory_1
+			building_icon = building_bureaucratic_1
 		}
 	}
 
-	tags = { consumer_goods }
+	tags = { happiness }
 
 	possible_pre_triggers = {
 		has_owner = yes
@@ -166,13 +80,17 @@ gfm_market_consumer_goods = {
 
 	resources = {
 		category = planet_gfm_market
-		produces = {
-			gfm_pool_consumer_goods = 6
-		}
-		# 原版工匠配方：6 矿产 → 6 消费品
+		# 行政消耗取自玩家真实库存。原材料费见月度 gfm_civ_pay。
 		upkeep = {
-			gfm_pool_minerals = 6
+			consumer_goods = @gfm_cons_admin_cg
+			energy = @gfm_cons_admin_energy
 		}
+	}
+
+	# 同民生岗：不写 mult，避免规模被引擎与脚本乘两遍。
+	triggered_planet_modifier = {
+		potential = { exists = owner  owner = { is_ai = no } }
+		planet_stability_add = @gfm_cons_admin_stability
 	}
 
 	weight = {
@@ -180,17 +98,17 @@ gfm_market_consumer_goods = {
 	}
 }
 
-gfm_market_alloys = {
+gfm_market_welfare = {
 	category = specialist
 
 	swappable_data = {
 		default = {
 			condition_string = SPECIALIST_JOB_TRIGGER
-			building_icon = building_foundry_1
+			building_icon = building_medical_2
 		}
 	}
 
-	tags = { alloys }
+	tags = { happiness amenities }
 
 	possible_pre_triggers = {
 		has_owner = yes
@@ -210,13 +128,18 @@ gfm_market_alloys = {
 
 	resources = {
 		category = planet_gfm_market
-		produces = {
-			gfm_pool_alloys = 3
-		}
-		# 原版冶金配方：6 矿产 → 3 合金
+		# 福利消耗取自玩家真实库存。原材料费见月度 gfm_civ_pay。
 		upkeep = {
-			gfm_pool_minerals = 6
+			food = @gfm_cons_welfare_food
+			energy = @gfm_cons_welfare_energy
 		}
+	}
+
+	# 福利岗同时产幸福度与舒适度：前者是体感指标，后者是供给指标。
+	triggered_planet_modifier = {
+		potential = { exists = owner  owner = { is_ai = no } }
+		pop_happiness = @gfm_cons_welfare_happiness
+		planet_amenities_add = @gfm_cons_welfare_amenities
 	}
 
 	weight = {
