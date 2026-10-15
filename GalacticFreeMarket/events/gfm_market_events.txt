@@ -32,3 +32,58 @@ country_event = {
 		gfm_monthly = yes
 	}
 }
+# 月度（AI）：非 interesting 国家每 3 个月算一次 GDP，按 gfm_stats_phase 轮转分片。
+country_event = {
+	id = gfm.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = yes
+	}
+
+	immediate = {
+		# 读档兜底：phase 未定义视为 0。
+		if = {
+			limit = { NOT = { is_variable_set = gfm_stats_phase } }
+			set_variable = { which = gfm_stats_phase value = 0 }
+		}
+		# phase 自增 mod 3：0→1→2→0。
+		change_variable = { which = gfm_stats_phase value = 1 }
+		if = {
+			limit = { check_variable = { which = gfm_stats_phase value > 2 } }
+			set_variable = { which = gfm_stats_phase value = 0 }
+		}
+		# 本月轮到 phase 0 的国家算 GDP。
+		if = {
+			limit = { check_variable = { which = gfm_stats_phase value = 0 } }
+			gfm_stats_calc = yes
+		}
+	}
+}
+
+# 打开经济统计窗口（custom_gui 事件窗口，GSM 式）。
+# 触发：market_view 国内市场说明框「经济统计」按钮（gfm_tab_stats_click）。
+# 关闭：option 的 custom_gui = "close" 绑定 GUI 右上角 X 元素，
+# default_hide_option = yes 使窗口随选项关闭。
+# 注意：事件 ID 只能是 namespace.数字（gfm.4），写成 gfm_ui.1 会报 invalid ID。
+country_event = {
+	id = gfm.4
+	title = GFM_STATS_TITLE
+	desc = GFM_STATS_DESC
+	diplomatic = yes
+	custom_gui = "gfm_stats_view"
+	is_triggered_only = yes
+	force_open = yes
+
+	immediate = {
+		gfm_stats_open = yes
+	}
+
+	option = {
+		name = GFM_STATS_CLOSE_X
+		custom_gui = "close"
+		default_hide_option = yes
+		ai_chance = { factor = 1 }
+	}
+}

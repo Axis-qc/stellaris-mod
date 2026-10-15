@@ -130,28 +130,42 @@ gfm_sync_display = {
 }
 
 # 由显示单价算第 $N$ 档（数量 $AMT$）的总价与总收益。
+# 注意：clamp 必须内联——本效果处于月度链第 4 层，再调 gfm_clamp 即第 5 层触顶闪退。
 gfm_disp_tier = {
 	set_variable = { which = gfm_disp_cost_$N$ value = gfm_disp_price_buy }
 	multiply_variable = { which = gfm_disp_cost_$N$ value = $AMT$ }
-	gfm_clamp = { VAR = gfm_disp_cost_$N$ MIN = 0 MAX = 1000000 }
+	if = {
+		limit = { check_variable = { which = gfm_disp_cost_$N$ value > 1000000 } }
+		set_variable = { which = gfm_disp_cost_$N$ value = 1000000 }
+	}
 	round_variable_to_closest = { which = gfm_disp_cost_$N$ value = 1 }
 
 	set_variable = { which = gfm_disp_gain_$N$ value = gfm_disp_price_sell }
 	multiply_variable = { which = gfm_disp_gain_$N$ value = $AMT$ }
-	gfm_clamp = { VAR = gfm_disp_gain_$N$ MIN = 0 MAX = 1000000 }
+	if = {
+		limit = { check_variable = { which = gfm_disp_gain_$N$ value > 1000000 } }
+		set_variable = { which = gfm_disp_gain_$N$ value = 1000000 }
+	}
 	round_variable_to_closest = { which = gfm_disp_gain_$N$ value = 1 }
 }
 
 # 当前选中量的总额（界面底部两行）。
+# 注意：clamp 内联原因同 gfm_disp_tier。
 gfm_disp_totals = {
 	set_variable = { which = gfm_disp_total_cost value = gfm_disp_price_buy }
 	multiply_variable = { which = gfm_disp_total_cost value = gfm_amount }
-	gfm_clamp = { VAR = gfm_disp_total_cost MIN = 0 MAX = 1000000 }
+	if = {
+		limit = { check_variable = { which = gfm_disp_total_cost value > 1000000 } }
+		set_variable = { which = gfm_disp_total_cost value = 1000000 }
+	}
 	round_variable_to_closest = { which = gfm_disp_total_cost value = 1 }
 
 	set_variable = { which = gfm_disp_total_gain value = gfm_disp_price_sell }
 	multiply_variable = { which = gfm_disp_total_gain value = gfm_amount }
-	gfm_clamp = { VAR = gfm_disp_total_gain MIN = 0 MAX = 1000000 }
+	if = {
+		limit = { check_variable = { which = gfm_disp_total_gain value > 1000000 } }
+		set_variable = { which = gfm_disp_total_gain value = 1000000 }
+	}
 	round_variable_to_closest = { which = gfm_disp_total_gain value = 1 }
 }
 
@@ -263,8 +277,6 @@ gfm_init = {
 	# 扩张闸门兜底：读档/新国家时这些变量未定义，会让 gfm_monthly 的
 	set_variable = { which = gfm_expand_ok value = 0 }
 	set_variable = { which = gfm_expanded value = 0 }
-	# 统计页显隐兜底：读档国家变量未定义时按钮 potential 行为不可靠。
-	set_variable = { which = gfm_stats_tab value = 0 }
 	gfm_sync_values = yes
 	gfm_recalc_all = yes
 }
@@ -1088,7 +1100,12 @@ gfm_ed_refresh = {
 	}
 	set_variable = { which = gfm_ed_total value = gfm_ed_price_disp }
 	multiply_variable = { which = gfm_ed_total value = gfm_ed_amt }
-	gfm_clamp = { VAR = gfm_ed_total MIN = 0 MAX = 1000000 }
+	# clamp 内联：本效果处于按钮链第 4 层（button → from → hidden → amt_up → 本效果），
+	# 再调 gfm_clamp 即第 5 层触顶。
+	if = {
+		limit = { check_variable = { which = gfm_ed_total value > 1000000 } }
+		set_variable = { which = gfm_ed_total value = 1000000 }
+	}
 	round_variable_to_closest = { which = gfm_ed_total value = 1 }
 	round_variable_to_closest = { which = gfm_ed_price value = 0.01 }
 }
@@ -1591,7 +1608,11 @@ gfm_settle_one = {
 		}
 		set_variable = { which = gfm_ord_cost value = gfm_price_$RES$ }
 		multiply_variable = { which = gfm_ord_cost value = gfm_ord_$N$_amt }
-		gfm_clamp = { VAR = gfm_ord_cost MIN = 0 MAX = 1000000 }
+		# 内联封顶（MIN 恒 0 不需下限）：gfm_settle_one 已在第 4 层，再调 gfm_clamp 即 5 层触顶闪退。
+		if = {
+			limit = { check_variable = { which = gfm_ord_cost value > 1000000 } }
+			set_variable = { which = gfm_ord_cost value = 1000000 }
+		}
 		round_variable_to_closest = { which = gfm_ord_cost value = 1 }
 		add_resource = { trade = -1 mult = gfm_ord_cost }
 		# 与手动买入一致：玩家付的钱进民间钱袋，否则自动订单会凭空销毁货币。
@@ -1608,7 +1629,11 @@ gfm_settle_one = {
 		}
 		set_variable = { which = gfm_ord_gain value = gfm_sell_$RES$ }
 		multiply_variable = { which = gfm_ord_gain value = gfm_ord_$N$_amt }
-		gfm_clamp = { VAR = gfm_ord_gain MIN = 0 MAX = 1000000 }
+		# 内联封顶（同 gfm_ord_cost，避免第 5 层）。
+		if = {
+			limit = { check_variable = { which = gfm_ord_gain value > 1000000 } }
+			set_variable = { which = gfm_ord_gain value = 1000000 }
+		}
 		round_variable_to_closest = { which = gfm_ord_gain value = 1 }
 		add_resource = { $RES$ = -1 mult = gfm_ord_$N$_amt }
 		add_resource = { gfm_pool_$RES$ = 1 mult = gfm_ord_$N$_amt }
@@ -1748,9 +1773,9 @@ gfm_stats_fill_rank = {
 	gfm_stats_rank_slot = { N = 50 }
 }
 
-# 点经济统计页签：置显隐变量 → 算玩家 GDP → 填排行。
-gfm_tab_stats_click = {
-	set_variable = { which = gfm_stats_tab value = 1 }
+# 打开统计窗口的数据准备（由 gfm_ui.1 immediate 调用）：算玩家 GDP → 填排行。
+# 打开事件窗口本身由 button_effects 的 gfm_tab_stats_click 完成。
+gfm_stats_open = {
 	gfm_stats_calc = yes
 	gfm_stats_fill_rank = yes
 }

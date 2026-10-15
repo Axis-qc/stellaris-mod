@@ -2605,22 +2605,23 @@ gfm_ed_cancel = {
 
 
 # ── 经济统计面板按钮 ──
+# 统计窗口为 custom_gui 事件窗口（gfm_ui.1），引擎承载开关，无需显隐变量。
 
-# 纯展示元素共用（potential 判统计页可见）。
+# 纯展示元素共用（事件窗口内无显隐需求）。
 gfm_stats_noop = {
-	potential = { from = { check_variable = { which = gfm_stats_tab value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { }
 }
 
-# 点经济统计页签：置显隐变量并刷新数据。
+# 点「经济统计」按钮：打开统计事件窗口并刷新数据。
 gfm_tab_stats_click = {
 	potential = { exists = from }
 	allow = { always = yes }
 	effect = {
 		from = {
 			custom_tooltip = GFM_TT_STATS_OPEN
-			hidden_effect = { gfm_tab_stats_click = yes }
+			hidden_effect = { country_event = { id = gfm.4 } }
 		}
 	}
 }
@@ -2632,35 +2633,9 @@ gfm_galactic_noop = {
 	effect = { }
 }
 
-# active 页签（effect 空，仅显隐）。
-gfm_tab_stats_active_noop = {
-	potential = { from = { check_variable = { which = gfm_stats_tab value = 1 } } }
-	allow = { always = yes }
-	effect = { }
-}
-
-# 排行 50 行共用（potential 判统计页可见）。
+# 排行 50 行共用。
 gfm_stats_row_noop = {
-	potential = { from = { check_variable = { which = gfm_stats_tab value = 1 } } }
-	allow = { always = yes }
-	effect = { }
-}
-
-# 透明覆盖按钮（叠在原版 tab_market / tab_slave_market 按钮上）：切回原版页签时关闭统计页。
-gfm_stats_close_hook = {
-	potential = { from = { check_variable = { which = gfm_stats_tab value = 1 } } }
-	allow = { always = yes }
-	effect = {
-		from = {
-			custom_tooltip = GFM_TT_STATS_CLOSE
-			hidden_effect = { set_variable = { which = gfm_stats_tab value = 0 } }
-		}
-	}
-}
-
-# 统计面板内假页签「经济统计」高亮态（当前页，无副作用）。
-gfm_stats_active_noop = {
-	potential = { from = { check_variable = { which = gfm_stats_tab value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { }
 }
