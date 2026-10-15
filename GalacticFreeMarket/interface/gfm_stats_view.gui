@@ -1,0 +1,731 @@
+guiTypes = {
+  # 银河自由市场 — 经济统计独立窗口
+  # 由 market_view 的 market_info_window 内「打开经济统计」按钮触发（gfm_tab_stats_click
+  # 置 gfm_stats_tab = 1），所有元素（含实底背景）均 effectButtonType + potential 判
+  # gfm_stats_tab = 1，关闭按钮置 0 时整页消失，不遮挡任何界面。
+  # 背景用 GFX_tile_large_bg（archaeology_view 等全屏窗口主背景，实底不透明）。
+  containerWindowType = {
+    name = "gfm_stats_view"
+    size = { width = 950 height = 940 }
+    show_position = { x = 35 y = 50 }
+    hide_position = { x = -100% y = 50 }
+    origo = upper_left
+    effectButtonType = {
+      name = "gfm_stats_fullbg"
+      quadTextureSprite = "GFX_tile_large_bg"
+      position = { x = 0 y = 0 }
+      size = { x = 950 y = 940 }
+      effect = gfm_stats_noop
+    }
+    # 标题
+    effectButtonType = {
+      name = "gfm_stats_title"
+      position = { x = 20 y = 8 }
+      size = { x = 400 y = 30 }
+      buttonText = "GFM_STATS_TITLE"
+      buttonFont = "font_header_20"
+      format = left
+      effect = gfm_stats_noop
+    }
+    # 右上角关闭按钮
+    effectButtonType = {
+      name = "gfm_stats_close"
+      quadTextureSprite = "GFX_close"
+      position = { x = -45 y = 16 }
+      orientation = upper_right
+      no_clicksound = yes
+      effect = gfm_stats_close_hook
+    }
+    # ── B1 本国概览 ──
+    containerWindowType = {
+      name = "gfm_stats_overview_box"
+      size = { width = 300 height = 300 }
+      position = { x = 10 y = 50 }
+      effectButtonType = {
+        name = "gfm_stats_overview_bg"
+        quadTextureSprite = "GFX_tiles_dark_area_cut_8"
+        position = { x = 0 y = 0 }
+        size = { x = 300 y = 300 }
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_gdp_nominal"
+        position = { x = 6 y = 6 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_GDP_NOMINAL"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_gdp_real"
+        position = { x = 6 y = 40 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_GDP_REAL"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_cpi"
+        position = { x = 6 y = 74 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_CPI"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_out_energy"
+        position = { x = 6 y = 108 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_OUT_ENERGY"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_out_minerals"
+        position = { x = 6 y = 142 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_OUT_MINERALS"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_out_food"
+        position = { x = 6 y = 176 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_OUT_FOOD"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_out_consumer_goods"
+        position = { x = 6 y = 210 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_OUT_CONSUMER_GOODS"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_out_alloys"
+        position = { x = 6 y = 244 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_OUT_ALLOYS"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+    }
+    # ── B2 银河排行（可滚动 50 行）──
+    containerWindowType = {
+      name = "gfm_stats_rank_box"
+      size = { width = 300 height = 730 }
+      position = { x = 320 y = 50 }
+      verticalScrollbar = "right_vertical_slider_thick_small"
+      smooth_scrolling = yes
+      effectButtonType = {
+        name = "gfm_stats_rank_bg"
+        quadTextureSprite = "GFX_tiles_dark_area_cut_8"
+        position = { x = 0 y = 0 }
+        size = { x = 300 y = 730 }
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_01"
+        position = { x = 0 y = 0 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_01"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_02"
+        position = { x = 0 y = 26 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_02"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_03"
+        position = { x = 0 y = 52 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_03"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_04"
+        position = { x = 0 y = 78 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_04"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_05"
+        position = { x = 0 y = 104 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_05"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_06"
+        position = { x = 0 y = 130 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_06"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_07"
+        position = { x = 0 y = 156 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_07"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_08"
+        position = { x = 0 y = 182 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_08"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_09"
+        position = { x = 0 y = 208 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_09"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_10"
+        position = { x = 0 y = 234 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_10"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_11"
+        position = { x = 0 y = 260 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_11"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_12"
+        position = { x = 0 y = 286 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_12"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_13"
+        position = { x = 0 y = 312 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_13"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_14"
+        position = { x = 0 y = 338 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_14"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_15"
+        position = { x = 0 y = 364 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_15"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_16"
+        position = { x = 0 y = 390 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_16"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_17"
+        position = { x = 0 y = 416 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_17"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_18"
+        position = { x = 0 y = 442 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_18"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_19"
+        position = { x = 0 y = 468 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_19"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_20"
+        position = { x = 0 y = 494 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_20"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_21"
+        position = { x = 0 y = 520 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_21"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_22"
+        position = { x = 0 y = 546 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_22"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_23"
+        position = { x = 0 y = 572 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_23"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_24"
+        position = { x = 0 y = 598 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_24"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_25"
+        position = { x = 0 y = 624 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_25"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_26"
+        position = { x = 0 y = 650 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_26"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_27"
+        position = { x = 0 y = 676 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_27"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_28"
+        position = { x = 0 y = 702 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_28"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_29"
+        position = { x = 0 y = 728 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_29"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_30"
+        position = { x = 0 y = 754 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_30"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_31"
+        position = { x = 0 y = 780 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_31"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_32"
+        position = { x = 0 y = 806 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_32"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_33"
+        position = { x = 0 y = 832 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_33"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_34"
+        position = { x = 0 y = 858 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_34"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_35"
+        position = { x = 0 y = 884 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_35"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_36"
+        position = { x = 0 y = 910 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_36"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_37"
+        position = { x = 0 y = 936 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_37"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_38"
+        position = { x = 0 y = 962 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_38"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_39"
+        position = { x = 0 y = 988 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_39"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_40"
+        position = { x = 0 y = 1014 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_40"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_41"
+        position = { x = 0 y = 1040 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_41"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_42"
+        position = { x = 0 y = 1066 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_42"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_43"
+        position = { x = 0 y = 1092 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_43"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_44"
+        position = { x = 0 y = 1118 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_44"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_45"
+        position = { x = 0 y = 1144 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_45"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_46"
+        position = { x = 0 y = 1170 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_46"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_47"
+        position = { x = 0 y = 1196 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_47"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_48"
+        position = { x = 0 y = 1222 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_48"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_49"
+        position = { x = 0 y = 1248 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_49"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_row_50"
+        position = { x = 0 y = 1274 }
+        size = { x = 270 y = 26 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_ROW_50"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_row_noop
+      }
+    }
+    # ── B3 民间市场月度明细 ──
+    containerWindowType = {
+      name = "gfm_stats_civ_box"
+      size = { width = 300 height = 300 }
+      position = { x = 630 y = 50 }
+      effectButtonType = {
+        name = "gfm_stats_civ_bg"
+        quadTextureSprite = "GFX_tiles_dark_area_cut_8"
+        position = { x = 0 y = 0 }
+        size = { x = 300 y = 300 }
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_civ_reserve_energy"
+        position = { x = 6 y = 6 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_RESERVE_ENERGY"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_civ_reserve_minerals"
+        position = { x = 6 y = 40 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_RESERVE_MINERALS"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_civ_reserve_food"
+        position = { x = 6 y = 74 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_RESERVE_FOOD"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_civ_reserve_consumer_goods"
+        position = { x = 6 y = 108 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_RESERVE_CONSUMER_GOODS"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_civ_reserve_alloys"
+        position = { x = 6 y = 142 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_RESERVE_ALLOYS"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_civ_tax"
+        position = { x = 6 y = 176 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_TAX_TOTAL"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+      effectButtonType = {
+        name = "gfm_stats_civ_purse"
+        position = { x = 6 y = 210 }
+        size = { x = 288 y = 30 }
+        quadTextureSprite = "GFX_galactic_object_button"
+        buttonText = "GFM_STATS_CIV_PURSE"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+      }
+    }
+  }
+}
