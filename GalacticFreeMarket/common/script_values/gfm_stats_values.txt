@@ -1,0 +1,118 @@
+# 银河自由市场 — 经济统计面板数值计算（GDP / CPI / 产出分解）
+# 求值作用域：国家（resource_revenue_compare / resource_expenses_compare 均为国家 trigger）。
+# 口径：GDP = Σ 各资源月净流量 × 折算价，单位 trade。
+
+# 一、各资源月净流量（产出 − 消耗）
+gfm_stats_net_energy_value = {
+	add = value:gfm_pout_energy_value
+	subtract = value:gfm_pcon_energy_value
+}
+
+gfm_stats_net_minerals_value = {
+	add = value:gfm_pout_minerals_value
+	subtract = value:gfm_pcon_minerals_value
+}
+
+gfm_stats_net_food_value = {
+	add = value:gfm_pout_food_value
+	subtract = value:gfm_pcon_food_value
+}
+
+gfm_stats_net_consumer_goods_value = {
+	add = value:gfm_pout_consumer_goods_value
+	subtract = value:gfm_pcon_consumer_goods_value
+}
+
+gfm_stats_net_alloys_value = {
+	add = value:gfm_pout_alloys_value
+	subtract = value:gfm_pcon_alloys_value
+}
+
+# 二、月产出折价（实际 GDP 分解展示用：产出 × 基准价）
+gfm_vout_energy_value = {
+	add = value:gfm_pout_energy_value
+	multiply = @gfm_base_energy
+}
+
+gfm_vout_minerals_value = {
+	add = value:gfm_pout_minerals_value
+	multiply = @gfm_base_minerals
+}
+
+gfm_vout_food_value = {
+	add = value:gfm_pout_food_value
+	multiply = @gfm_base_food
+}
+
+gfm_vout_consumer_goods_value = {
+	add = value:gfm_pout_consumer_goods_value
+	multiply = @gfm_base_consumer_goods
+}
+
+gfm_vout_alloys_value = {
+	add = value:gfm_pout_alloys_value
+	multiply = @gfm_base_alloys
+}
+
+# 三、unity（第一版简单常数：unity 月产出 × @gfm_base_energy）
+# TODO 成本法：unity 月产出 × (其生产消耗折价 ÷ unity 产出量)。
+gfm_stats_unity_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_revenue_compare
+		parameters = { resource = unity }
+		mode = add
+	}
+	multiply = @gfm_base_energy
+}
+
+# 四、实际 GDP（基准价折 trade）
+gfm_stats_gdp_real_value = {
+	add = value:gfm_stats_net_energy_value
+	multiply = @gfm_base_energy
+	add = value:gfm_stats_net_minerals_value
+	multiply = @gfm_base_minerals
+	add = value:gfm_stats_net_food_value
+	multiply = @gfm_base_food
+	add = value:gfm_stats_net_consumer_goods_value
+	multiply = @gfm_base_consumer_goods
+	add = value:gfm_stats_net_alloys_value
+	multiply = @gfm_base_alloys
+	add = value:gfm_stats_unity_value
+}
+
+# 五、名义 GDP（GFM 市场浮动买价折 trade，买价 script_value 与本值同为国家作用域）
+gfm_stats_gdp_nominal_value = {
+	add = value:gfm_stats_net_energy_value
+	multiply = value:gfm_buy_energy_pre
+	add = value:gfm_stats_net_minerals_value
+	multiply = value:gfm_buy_minerals_pre
+	add = value:gfm_stats_net_food_value
+	multiply = value:gfm_buy_food_pre
+	add = value:gfm_stats_net_consumer_goods_value
+	multiply = value:gfm_buy_consumer_goods_pre
+	add = value:gfm_stats_net_alloys_value
+	multiply = value:gfm_buy_alloys_pre
+	add = value:gfm_stats_unity_value
+}
+
+# 实际 GDP 下限 1（防 CPI 除零）。
+gfm_stats_gdp_real_floor_value = {
+	add = value:gfm_stats_gdp_real_value
+	min = 1
+}
+
+# CPI = 名义 ÷ 实际 × 100（乘法实现除法：×100 ÷ real）。
+gfm_cpi_value = {
+	add = value:gfm_stats_gdp_nominal_value
+	multiply = 100
+	divide = value:gfm_stats_gdp_real_floor_value
+	min = 0
+	max = @gfm_var_cap
+}
+
+# 六、排行排序值（包一层读国家变量 gfm_gdp_real，供 order_by 使用）
+gfm_gdp_real_order_value = {
+	add = gfm_gdp_real
+	min = 0
+}

@@ -1,12 +1,4 @@
 # 银河自由市场 — 动态本地化
-#
-# 双轨市场（国内/泛星系）的标题文本。
-#
-# 价格与总额不在这里做：它们需要「图标 + 资源名 + 动态数值」同段渲染，
-# 做法是在 .gui 里对每种资源各放一个 effectButtonType，buttonText 指向静态本地化键
-# （键内写 £图标码£ 与 [from.变量]），再用 button_effects 的 potential 只显示选中的那个。
-# 先例：stellaris_godie/interface/br_level_view.gui:444 + br_level_ui_l_simp_chinese.yml:59。
-# 图标不能写进 buttonText：全库 .gui 的 buttonText 里 £ 出现 0 次。
 
 defined_text = {
 	name = GetGfmMarketMode
@@ -20,4 +12,2002 @@ defined_text = {
 		trigger = { has_country_flag = gfm_galactic_unlocked }
 	}
 	default = GFM_MODE_DOMESTIC
+}
+
+# 民间钱袋余额的显示：已改用「变量 + loc 内联」方式，不再走 scripted_loc。
+
+
+# 每月贸易订单行文本（每槽 10 条：5 资源 × 2 方向）
+
+# ── 槽 01 ──
+defined_text = {
+	name = GetGfmOrd01Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 1 }
+			check_variable = { which = gfm_ord_01_dir value = 0 }
+		}
+		localization_key = GFM_ORD_01_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 1 }
+			check_variable = { which = gfm_ord_01_dir value = 1 }
+		}
+		localization_key = GFM_ORD_01_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 2 }
+			check_variable = { which = gfm_ord_01_dir value = 0 }
+		}
+		localization_key = GFM_ORD_01_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 2 }
+			check_variable = { which = gfm_ord_01_dir value = 1 }
+		}
+		localization_key = GFM_ORD_01_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 3 }
+			check_variable = { which = gfm_ord_01_dir value = 0 }
+		}
+		localization_key = GFM_ORD_01_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 3 }
+			check_variable = { which = gfm_ord_01_dir value = 1 }
+		}
+		localization_key = GFM_ORD_01_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 4 }
+			check_variable = { which = gfm_ord_01_dir value = 0 }
+		}
+		localization_key = GFM_ORD_01_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 4 }
+			check_variable = { which = gfm_ord_01_dir value = 1 }
+		}
+		localization_key = GFM_ORD_01_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 5 }
+			check_variable = { which = gfm_ord_01_dir value = 0 }
+		}
+		localization_key = GFM_ORD_01_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_01_res value = 5 }
+			check_variable = { which = gfm_ord_01_dir value = 1 }
+		}
+		localization_key = GFM_ORD_01_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 02 ──
+defined_text = {
+	name = GetGfmOrd02Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 1 }
+			check_variable = { which = gfm_ord_02_dir value = 0 }
+		}
+		localization_key = GFM_ORD_02_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 1 }
+			check_variable = { which = gfm_ord_02_dir value = 1 }
+		}
+		localization_key = GFM_ORD_02_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 2 }
+			check_variable = { which = gfm_ord_02_dir value = 0 }
+		}
+		localization_key = GFM_ORD_02_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 2 }
+			check_variable = { which = gfm_ord_02_dir value = 1 }
+		}
+		localization_key = GFM_ORD_02_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 3 }
+			check_variable = { which = gfm_ord_02_dir value = 0 }
+		}
+		localization_key = GFM_ORD_02_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 3 }
+			check_variable = { which = gfm_ord_02_dir value = 1 }
+		}
+		localization_key = GFM_ORD_02_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 4 }
+			check_variable = { which = gfm_ord_02_dir value = 0 }
+		}
+		localization_key = GFM_ORD_02_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 4 }
+			check_variable = { which = gfm_ord_02_dir value = 1 }
+		}
+		localization_key = GFM_ORD_02_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 5 }
+			check_variable = { which = gfm_ord_02_dir value = 0 }
+		}
+		localization_key = GFM_ORD_02_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_02_res value = 5 }
+			check_variable = { which = gfm_ord_02_dir value = 1 }
+		}
+		localization_key = GFM_ORD_02_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 03 ──
+defined_text = {
+	name = GetGfmOrd03Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 1 }
+			check_variable = { which = gfm_ord_03_dir value = 0 }
+		}
+		localization_key = GFM_ORD_03_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 1 }
+			check_variable = { which = gfm_ord_03_dir value = 1 }
+		}
+		localization_key = GFM_ORD_03_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 2 }
+			check_variable = { which = gfm_ord_03_dir value = 0 }
+		}
+		localization_key = GFM_ORD_03_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 2 }
+			check_variable = { which = gfm_ord_03_dir value = 1 }
+		}
+		localization_key = GFM_ORD_03_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 3 }
+			check_variable = { which = gfm_ord_03_dir value = 0 }
+		}
+		localization_key = GFM_ORD_03_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 3 }
+			check_variable = { which = gfm_ord_03_dir value = 1 }
+		}
+		localization_key = GFM_ORD_03_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 4 }
+			check_variable = { which = gfm_ord_03_dir value = 0 }
+		}
+		localization_key = GFM_ORD_03_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 4 }
+			check_variable = { which = gfm_ord_03_dir value = 1 }
+		}
+		localization_key = GFM_ORD_03_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 5 }
+			check_variable = { which = gfm_ord_03_dir value = 0 }
+		}
+		localization_key = GFM_ORD_03_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_03_res value = 5 }
+			check_variable = { which = gfm_ord_03_dir value = 1 }
+		}
+		localization_key = GFM_ORD_03_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 04 ──
+defined_text = {
+	name = GetGfmOrd04Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 1 }
+			check_variable = { which = gfm_ord_04_dir value = 0 }
+		}
+		localization_key = GFM_ORD_04_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 1 }
+			check_variable = { which = gfm_ord_04_dir value = 1 }
+		}
+		localization_key = GFM_ORD_04_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 2 }
+			check_variable = { which = gfm_ord_04_dir value = 0 }
+		}
+		localization_key = GFM_ORD_04_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 2 }
+			check_variable = { which = gfm_ord_04_dir value = 1 }
+		}
+		localization_key = GFM_ORD_04_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 3 }
+			check_variable = { which = gfm_ord_04_dir value = 0 }
+		}
+		localization_key = GFM_ORD_04_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 3 }
+			check_variable = { which = gfm_ord_04_dir value = 1 }
+		}
+		localization_key = GFM_ORD_04_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 4 }
+			check_variable = { which = gfm_ord_04_dir value = 0 }
+		}
+		localization_key = GFM_ORD_04_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 4 }
+			check_variable = { which = gfm_ord_04_dir value = 1 }
+		}
+		localization_key = GFM_ORD_04_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 5 }
+			check_variable = { which = gfm_ord_04_dir value = 0 }
+		}
+		localization_key = GFM_ORD_04_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_04_res value = 5 }
+			check_variable = { which = gfm_ord_04_dir value = 1 }
+		}
+		localization_key = GFM_ORD_04_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 05 ──
+defined_text = {
+	name = GetGfmOrd05Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 1 }
+			check_variable = { which = gfm_ord_05_dir value = 0 }
+		}
+		localization_key = GFM_ORD_05_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 1 }
+			check_variable = { which = gfm_ord_05_dir value = 1 }
+		}
+		localization_key = GFM_ORD_05_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 2 }
+			check_variable = { which = gfm_ord_05_dir value = 0 }
+		}
+		localization_key = GFM_ORD_05_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 2 }
+			check_variable = { which = gfm_ord_05_dir value = 1 }
+		}
+		localization_key = GFM_ORD_05_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 3 }
+			check_variable = { which = gfm_ord_05_dir value = 0 }
+		}
+		localization_key = GFM_ORD_05_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 3 }
+			check_variable = { which = gfm_ord_05_dir value = 1 }
+		}
+		localization_key = GFM_ORD_05_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 4 }
+			check_variable = { which = gfm_ord_05_dir value = 0 }
+		}
+		localization_key = GFM_ORD_05_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 4 }
+			check_variable = { which = gfm_ord_05_dir value = 1 }
+		}
+		localization_key = GFM_ORD_05_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 5 }
+			check_variable = { which = gfm_ord_05_dir value = 0 }
+		}
+		localization_key = GFM_ORD_05_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_05_res value = 5 }
+			check_variable = { which = gfm_ord_05_dir value = 1 }
+		}
+		localization_key = GFM_ORD_05_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 06 ──
+defined_text = {
+	name = GetGfmOrd06Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 1 }
+			check_variable = { which = gfm_ord_06_dir value = 0 }
+		}
+		localization_key = GFM_ORD_06_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 1 }
+			check_variable = { which = gfm_ord_06_dir value = 1 }
+		}
+		localization_key = GFM_ORD_06_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 2 }
+			check_variable = { which = gfm_ord_06_dir value = 0 }
+		}
+		localization_key = GFM_ORD_06_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 2 }
+			check_variable = { which = gfm_ord_06_dir value = 1 }
+		}
+		localization_key = GFM_ORD_06_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 3 }
+			check_variable = { which = gfm_ord_06_dir value = 0 }
+		}
+		localization_key = GFM_ORD_06_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 3 }
+			check_variable = { which = gfm_ord_06_dir value = 1 }
+		}
+		localization_key = GFM_ORD_06_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 4 }
+			check_variable = { which = gfm_ord_06_dir value = 0 }
+		}
+		localization_key = GFM_ORD_06_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 4 }
+			check_variable = { which = gfm_ord_06_dir value = 1 }
+		}
+		localization_key = GFM_ORD_06_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 5 }
+			check_variable = { which = gfm_ord_06_dir value = 0 }
+		}
+		localization_key = GFM_ORD_06_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_06_res value = 5 }
+			check_variable = { which = gfm_ord_06_dir value = 1 }
+		}
+		localization_key = GFM_ORD_06_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 07 ──
+defined_text = {
+	name = GetGfmOrd07Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 1 }
+			check_variable = { which = gfm_ord_07_dir value = 0 }
+		}
+		localization_key = GFM_ORD_07_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 1 }
+			check_variable = { which = gfm_ord_07_dir value = 1 }
+		}
+		localization_key = GFM_ORD_07_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 2 }
+			check_variable = { which = gfm_ord_07_dir value = 0 }
+		}
+		localization_key = GFM_ORD_07_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 2 }
+			check_variable = { which = gfm_ord_07_dir value = 1 }
+		}
+		localization_key = GFM_ORD_07_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 3 }
+			check_variable = { which = gfm_ord_07_dir value = 0 }
+		}
+		localization_key = GFM_ORD_07_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 3 }
+			check_variable = { which = gfm_ord_07_dir value = 1 }
+		}
+		localization_key = GFM_ORD_07_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 4 }
+			check_variable = { which = gfm_ord_07_dir value = 0 }
+		}
+		localization_key = GFM_ORD_07_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 4 }
+			check_variable = { which = gfm_ord_07_dir value = 1 }
+		}
+		localization_key = GFM_ORD_07_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 5 }
+			check_variable = { which = gfm_ord_07_dir value = 0 }
+		}
+		localization_key = GFM_ORD_07_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_07_res value = 5 }
+			check_variable = { which = gfm_ord_07_dir value = 1 }
+		}
+		localization_key = GFM_ORD_07_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 08 ──
+defined_text = {
+	name = GetGfmOrd08Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 1 }
+			check_variable = { which = gfm_ord_08_dir value = 0 }
+		}
+		localization_key = GFM_ORD_08_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 1 }
+			check_variable = { which = gfm_ord_08_dir value = 1 }
+		}
+		localization_key = GFM_ORD_08_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 2 }
+			check_variable = { which = gfm_ord_08_dir value = 0 }
+		}
+		localization_key = GFM_ORD_08_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 2 }
+			check_variable = { which = gfm_ord_08_dir value = 1 }
+		}
+		localization_key = GFM_ORD_08_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 3 }
+			check_variable = { which = gfm_ord_08_dir value = 0 }
+		}
+		localization_key = GFM_ORD_08_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 3 }
+			check_variable = { which = gfm_ord_08_dir value = 1 }
+		}
+		localization_key = GFM_ORD_08_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 4 }
+			check_variable = { which = gfm_ord_08_dir value = 0 }
+		}
+		localization_key = GFM_ORD_08_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 4 }
+			check_variable = { which = gfm_ord_08_dir value = 1 }
+		}
+		localization_key = GFM_ORD_08_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 5 }
+			check_variable = { which = gfm_ord_08_dir value = 0 }
+		}
+		localization_key = GFM_ORD_08_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_08_res value = 5 }
+			check_variable = { which = gfm_ord_08_dir value = 1 }
+		}
+		localization_key = GFM_ORD_08_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 09 ──
+defined_text = {
+	name = GetGfmOrd09Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 1 }
+			check_variable = { which = gfm_ord_09_dir value = 0 }
+		}
+		localization_key = GFM_ORD_09_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 1 }
+			check_variable = { which = gfm_ord_09_dir value = 1 }
+		}
+		localization_key = GFM_ORD_09_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 2 }
+			check_variable = { which = gfm_ord_09_dir value = 0 }
+		}
+		localization_key = GFM_ORD_09_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 2 }
+			check_variable = { which = gfm_ord_09_dir value = 1 }
+		}
+		localization_key = GFM_ORD_09_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 3 }
+			check_variable = { which = gfm_ord_09_dir value = 0 }
+		}
+		localization_key = GFM_ORD_09_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 3 }
+			check_variable = { which = gfm_ord_09_dir value = 1 }
+		}
+		localization_key = GFM_ORD_09_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 4 }
+			check_variable = { which = gfm_ord_09_dir value = 0 }
+		}
+		localization_key = GFM_ORD_09_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 4 }
+			check_variable = { which = gfm_ord_09_dir value = 1 }
+		}
+		localization_key = GFM_ORD_09_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 5 }
+			check_variable = { which = gfm_ord_09_dir value = 0 }
+		}
+		localization_key = GFM_ORD_09_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_09_res value = 5 }
+			check_variable = { which = gfm_ord_09_dir value = 1 }
+		}
+		localization_key = GFM_ORD_09_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 10 ──
+defined_text = {
+	name = GetGfmOrd10Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 1 }
+			check_variable = { which = gfm_ord_10_dir value = 0 }
+		}
+		localization_key = GFM_ORD_10_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 1 }
+			check_variable = { which = gfm_ord_10_dir value = 1 }
+		}
+		localization_key = GFM_ORD_10_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 2 }
+			check_variable = { which = gfm_ord_10_dir value = 0 }
+		}
+		localization_key = GFM_ORD_10_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 2 }
+			check_variable = { which = gfm_ord_10_dir value = 1 }
+		}
+		localization_key = GFM_ORD_10_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 3 }
+			check_variable = { which = gfm_ord_10_dir value = 0 }
+		}
+		localization_key = GFM_ORD_10_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 3 }
+			check_variable = { which = gfm_ord_10_dir value = 1 }
+		}
+		localization_key = GFM_ORD_10_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 4 }
+			check_variable = { which = gfm_ord_10_dir value = 0 }
+		}
+		localization_key = GFM_ORD_10_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 4 }
+			check_variable = { which = gfm_ord_10_dir value = 1 }
+		}
+		localization_key = GFM_ORD_10_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 5 }
+			check_variable = { which = gfm_ord_10_dir value = 0 }
+		}
+		localization_key = GFM_ORD_10_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_10_res value = 5 }
+			check_variable = { which = gfm_ord_10_dir value = 1 }
+		}
+		localization_key = GFM_ORD_10_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 11 ──
+defined_text = {
+	name = GetGfmOrd11Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 1 }
+			check_variable = { which = gfm_ord_11_dir value = 0 }
+		}
+		localization_key = GFM_ORD_11_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 1 }
+			check_variable = { which = gfm_ord_11_dir value = 1 }
+		}
+		localization_key = GFM_ORD_11_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 2 }
+			check_variable = { which = gfm_ord_11_dir value = 0 }
+		}
+		localization_key = GFM_ORD_11_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 2 }
+			check_variable = { which = gfm_ord_11_dir value = 1 }
+		}
+		localization_key = GFM_ORD_11_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 3 }
+			check_variable = { which = gfm_ord_11_dir value = 0 }
+		}
+		localization_key = GFM_ORD_11_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 3 }
+			check_variable = { which = gfm_ord_11_dir value = 1 }
+		}
+		localization_key = GFM_ORD_11_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 4 }
+			check_variable = { which = gfm_ord_11_dir value = 0 }
+		}
+		localization_key = GFM_ORD_11_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 4 }
+			check_variable = { which = gfm_ord_11_dir value = 1 }
+		}
+		localization_key = GFM_ORD_11_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 5 }
+			check_variable = { which = gfm_ord_11_dir value = 0 }
+		}
+		localization_key = GFM_ORD_11_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_11_res value = 5 }
+			check_variable = { which = gfm_ord_11_dir value = 1 }
+		}
+		localization_key = GFM_ORD_11_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 12 ──
+defined_text = {
+	name = GetGfmOrd12Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 1 }
+			check_variable = { which = gfm_ord_12_dir value = 0 }
+		}
+		localization_key = GFM_ORD_12_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 1 }
+			check_variable = { which = gfm_ord_12_dir value = 1 }
+		}
+		localization_key = GFM_ORD_12_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 2 }
+			check_variable = { which = gfm_ord_12_dir value = 0 }
+		}
+		localization_key = GFM_ORD_12_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 2 }
+			check_variable = { which = gfm_ord_12_dir value = 1 }
+		}
+		localization_key = GFM_ORD_12_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 3 }
+			check_variable = { which = gfm_ord_12_dir value = 0 }
+		}
+		localization_key = GFM_ORD_12_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 3 }
+			check_variable = { which = gfm_ord_12_dir value = 1 }
+		}
+		localization_key = GFM_ORD_12_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 4 }
+			check_variable = { which = gfm_ord_12_dir value = 0 }
+		}
+		localization_key = GFM_ORD_12_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 4 }
+			check_variable = { which = gfm_ord_12_dir value = 1 }
+		}
+		localization_key = GFM_ORD_12_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 5 }
+			check_variable = { which = gfm_ord_12_dir value = 0 }
+		}
+		localization_key = GFM_ORD_12_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_12_res value = 5 }
+			check_variable = { which = gfm_ord_12_dir value = 1 }
+		}
+		localization_key = GFM_ORD_12_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 13 ──
+defined_text = {
+	name = GetGfmOrd13Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 1 }
+			check_variable = { which = gfm_ord_13_dir value = 0 }
+		}
+		localization_key = GFM_ORD_13_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 1 }
+			check_variable = { which = gfm_ord_13_dir value = 1 }
+		}
+		localization_key = GFM_ORD_13_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 2 }
+			check_variable = { which = gfm_ord_13_dir value = 0 }
+		}
+		localization_key = GFM_ORD_13_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 2 }
+			check_variable = { which = gfm_ord_13_dir value = 1 }
+		}
+		localization_key = GFM_ORD_13_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 3 }
+			check_variable = { which = gfm_ord_13_dir value = 0 }
+		}
+		localization_key = GFM_ORD_13_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 3 }
+			check_variable = { which = gfm_ord_13_dir value = 1 }
+		}
+		localization_key = GFM_ORD_13_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 4 }
+			check_variable = { which = gfm_ord_13_dir value = 0 }
+		}
+		localization_key = GFM_ORD_13_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 4 }
+			check_variable = { which = gfm_ord_13_dir value = 1 }
+		}
+		localization_key = GFM_ORD_13_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 5 }
+			check_variable = { which = gfm_ord_13_dir value = 0 }
+		}
+		localization_key = GFM_ORD_13_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_13_res value = 5 }
+			check_variable = { which = gfm_ord_13_dir value = 1 }
+		}
+		localization_key = GFM_ORD_13_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 14 ──
+defined_text = {
+	name = GetGfmOrd14Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 1 }
+			check_variable = { which = gfm_ord_14_dir value = 0 }
+		}
+		localization_key = GFM_ORD_14_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 1 }
+			check_variable = { which = gfm_ord_14_dir value = 1 }
+		}
+		localization_key = GFM_ORD_14_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 2 }
+			check_variable = { which = gfm_ord_14_dir value = 0 }
+		}
+		localization_key = GFM_ORD_14_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 2 }
+			check_variable = { which = gfm_ord_14_dir value = 1 }
+		}
+		localization_key = GFM_ORD_14_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 3 }
+			check_variable = { which = gfm_ord_14_dir value = 0 }
+		}
+		localization_key = GFM_ORD_14_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 3 }
+			check_variable = { which = gfm_ord_14_dir value = 1 }
+		}
+		localization_key = GFM_ORD_14_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 4 }
+			check_variable = { which = gfm_ord_14_dir value = 0 }
+		}
+		localization_key = GFM_ORD_14_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 4 }
+			check_variable = { which = gfm_ord_14_dir value = 1 }
+		}
+		localization_key = GFM_ORD_14_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 5 }
+			check_variable = { which = gfm_ord_14_dir value = 0 }
+		}
+		localization_key = GFM_ORD_14_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_14_res value = 5 }
+			check_variable = { which = gfm_ord_14_dir value = 1 }
+		}
+		localization_key = GFM_ORD_14_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 15 ──
+defined_text = {
+	name = GetGfmOrd15Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 1 }
+			check_variable = { which = gfm_ord_15_dir value = 0 }
+		}
+		localization_key = GFM_ORD_15_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 1 }
+			check_variable = { which = gfm_ord_15_dir value = 1 }
+		}
+		localization_key = GFM_ORD_15_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 2 }
+			check_variable = { which = gfm_ord_15_dir value = 0 }
+		}
+		localization_key = GFM_ORD_15_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 2 }
+			check_variable = { which = gfm_ord_15_dir value = 1 }
+		}
+		localization_key = GFM_ORD_15_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 3 }
+			check_variable = { which = gfm_ord_15_dir value = 0 }
+		}
+		localization_key = GFM_ORD_15_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 3 }
+			check_variable = { which = gfm_ord_15_dir value = 1 }
+		}
+		localization_key = GFM_ORD_15_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 4 }
+			check_variable = { which = gfm_ord_15_dir value = 0 }
+		}
+		localization_key = GFM_ORD_15_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 4 }
+			check_variable = { which = gfm_ord_15_dir value = 1 }
+		}
+		localization_key = GFM_ORD_15_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 5 }
+			check_variable = { which = gfm_ord_15_dir value = 0 }
+		}
+		localization_key = GFM_ORD_15_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_15_res value = 5 }
+			check_variable = { which = gfm_ord_15_dir value = 1 }
+		}
+		localization_key = GFM_ORD_15_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 16 ──
+defined_text = {
+	name = GetGfmOrd16Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 1 }
+			check_variable = { which = gfm_ord_16_dir value = 0 }
+		}
+		localization_key = GFM_ORD_16_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 1 }
+			check_variable = { which = gfm_ord_16_dir value = 1 }
+		}
+		localization_key = GFM_ORD_16_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 2 }
+			check_variable = { which = gfm_ord_16_dir value = 0 }
+		}
+		localization_key = GFM_ORD_16_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 2 }
+			check_variable = { which = gfm_ord_16_dir value = 1 }
+		}
+		localization_key = GFM_ORD_16_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 3 }
+			check_variable = { which = gfm_ord_16_dir value = 0 }
+		}
+		localization_key = GFM_ORD_16_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 3 }
+			check_variable = { which = gfm_ord_16_dir value = 1 }
+		}
+		localization_key = GFM_ORD_16_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 4 }
+			check_variable = { which = gfm_ord_16_dir value = 0 }
+		}
+		localization_key = GFM_ORD_16_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 4 }
+			check_variable = { which = gfm_ord_16_dir value = 1 }
+		}
+		localization_key = GFM_ORD_16_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 5 }
+			check_variable = { which = gfm_ord_16_dir value = 0 }
+		}
+		localization_key = GFM_ORD_16_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_16_res value = 5 }
+			check_variable = { which = gfm_ord_16_dir value = 1 }
+		}
+		localization_key = GFM_ORD_16_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 17 ──
+defined_text = {
+	name = GetGfmOrd17Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 1 }
+			check_variable = { which = gfm_ord_17_dir value = 0 }
+		}
+		localization_key = GFM_ORD_17_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 1 }
+			check_variable = { which = gfm_ord_17_dir value = 1 }
+		}
+		localization_key = GFM_ORD_17_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 2 }
+			check_variable = { which = gfm_ord_17_dir value = 0 }
+		}
+		localization_key = GFM_ORD_17_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 2 }
+			check_variable = { which = gfm_ord_17_dir value = 1 }
+		}
+		localization_key = GFM_ORD_17_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 3 }
+			check_variable = { which = gfm_ord_17_dir value = 0 }
+		}
+		localization_key = GFM_ORD_17_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 3 }
+			check_variable = { which = gfm_ord_17_dir value = 1 }
+		}
+		localization_key = GFM_ORD_17_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 4 }
+			check_variable = { which = gfm_ord_17_dir value = 0 }
+		}
+		localization_key = GFM_ORD_17_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 4 }
+			check_variable = { which = gfm_ord_17_dir value = 1 }
+		}
+		localization_key = GFM_ORD_17_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 5 }
+			check_variable = { which = gfm_ord_17_dir value = 0 }
+		}
+		localization_key = GFM_ORD_17_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_17_res value = 5 }
+			check_variable = { which = gfm_ord_17_dir value = 1 }
+		}
+		localization_key = GFM_ORD_17_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 18 ──
+defined_text = {
+	name = GetGfmOrd18Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 1 }
+			check_variable = { which = gfm_ord_18_dir value = 0 }
+		}
+		localization_key = GFM_ORD_18_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 1 }
+			check_variable = { which = gfm_ord_18_dir value = 1 }
+		}
+		localization_key = GFM_ORD_18_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 2 }
+			check_variable = { which = gfm_ord_18_dir value = 0 }
+		}
+		localization_key = GFM_ORD_18_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 2 }
+			check_variable = { which = gfm_ord_18_dir value = 1 }
+		}
+		localization_key = GFM_ORD_18_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 3 }
+			check_variable = { which = gfm_ord_18_dir value = 0 }
+		}
+		localization_key = GFM_ORD_18_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 3 }
+			check_variable = { which = gfm_ord_18_dir value = 1 }
+		}
+		localization_key = GFM_ORD_18_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 4 }
+			check_variable = { which = gfm_ord_18_dir value = 0 }
+		}
+		localization_key = GFM_ORD_18_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 4 }
+			check_variable = { which = gfm_ord_18_dir value = 1 }
+		}
+		localization_key = GFM_ORD_18_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 5 }
+			check_variable = { which = gfm_ord_18_dir value = 0 }
+		}
+		localization_key = GFM_ORD_18_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_18_res value = 5 }
+			check_variable = { which = gfm_ord_18_dir value = 1 }
+		}
+		localization_key = GFM_ORD_18_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 19 ──
+defined_text = {
+	name = GetGfmOrd19Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 1 }
+			check_variable = { which = gfm_ord_19_dir value = 0 }
+		}
+		localization_key = GFM_ORD_19_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 1 }
+			check_variable = { which = gfm_ord_19_dir value = 1 }
+		}
+		localization_key = GFM_ORD_19_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 2 }
+			check_variable = { which = gfm_ord_19_dir value = 0 }
+		}
+		localization_key = GFM_ORD_19_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 2 }
+			check_variable = { which = gfm_ord_19_dir value = 1 }
+		}
+		localization_key = GFM_ORD_19_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 3 }
+			check_variable = { which = gfm_ord_19_dir value = 0 }
+		}
+		localization_key = GFM_ORD_19_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 3 }
+			check_variable = { which = gfm_ord_19_dir value = 1 }
+		}
+		localization_key = GFM_ORD_19_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 4 }
+			check_variable = { which = gfm_ord_19_dir value = 0 }
+		}
+		localization_key = GFM_ORD_19_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 4 }
+			check_variable = { which = gfm_ord_19_dir value = 1 }
+		}
+		localization_key = GFM_ORD_19_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 5 }
+			check_variable = { which = gfm_ord_19_dir value = 0 }
+		}
+		localization_key = GFM_ORD_19_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_19_res value = 5 }
+			check_variable = { which = gfm_ord_19_dir value = 1 }
+		}
+		localization_key = GFM_ORD_19_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+# ── 槽 20 ──
+defined_text = {
+	name = GetGfmOrd20Text
+	random = no
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 1 }
+			check_variable = { which = gfm_ord_20_dir value = 0 }
+		}
+		localization_key = GFM_ORD_20_ENERGY_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 1 }
+			check_variable = { which = gfm_ord_20_dir value = 1 }
+		}
+		localization_key = GFM_ORD_20_ENERGY_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 2 }
+			check_variable = { which = gfm_ord_20_dir value = 0 }
+		}
+		localization_key = GFM_ORD_20_MINERALS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 2 }
+			check_variable = { which = gfm_ord_20_dir value = 1 }
+		}
+		localization_key = GFM_ORD_20_MINERALS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 3 }
+			check_variable = { which = gfm_ord_20_dir value = 0 }
+		}
+		localization_key = GFM_ORD_20_FOOD_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 3 }
+			check_variable = { which = gfm_ord_20_dir value = 1 }
+		}
+		localization_key = GFM_ORD_20_FOOD_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 4 }
+			check_variable = { which = gfm_ord_20_dir value = 0 }
+		}
+		localization_key = GFM_ORD_20_CONSUMER_GOODS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 4 }
+			check_variable = { which = gfm_ord_20_dir value = 1 }
+		}
+		localization_key = GFM_ORD_20_CONSUMER_GOODS_SELL
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 5 }
+			check_variable = { which = gfm_ord_20_dir value = 0 }
+		}
+		localization_key = GFM_ORD_20_ALLOYS_BUY
+	}
+	text = {
+		trigger = {
+			check_variable = { which = gfm_ord_20_res value = 5 }
+			check_variable = { which = gfm_ord_20_dir value = 1 }
+		}
+		localization_key = GFM_ORD_20_ALLOYS_SELL
+	}
+	default = GFM_ORD_EMPTY
+}
+
+
+# ── 经济统计面板排行榜行文本（按 gfm_rank_NN event_target 是否存在选 key）──
+defined_text = {
+	name = GetGfmStatsRank01Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_01 }
+		localization_key = GFM_STATS_RANK_01
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank02Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_02 }
+		localization_key = GFM_STATS_RANK_02
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank03Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_03 }
+		localization_key = GFM_STATS_RANK_03
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank04Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_04 }
+		localization_key = GFM_STATS_RANK_04
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank05Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_05 }
+		localization_key = GFM_STATS_RANK_05
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank06Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_06 }
+		localization_key = GFM_STATS_RANK_06
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank07Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_07 }
+		localization_key = GFM_STATS_RANK_07
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank08Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_08 }
+		localization_key = GFM_STATS_RANK_08
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank09Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_09 }
+		localization_key = GFM_STATS_RANK_09
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank10Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_10 }
+		localization_key = GFM_STATS_RANK_10
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank11Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_11 }
+		localization_key = GFM_STATS_RANK_11
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank12Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_12 }
+		localization_key = GFM_STATS_RANK_12
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank13Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_13 }
+		localization_key = GFM_STATS_RANK_13
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank14Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_14 }
+		localization_key = GFM_STATS_RANK_14
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank15Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_15 }
+		localization_key = GFM_STATS_RANK_15
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank16Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_16 }
+		localization_key = GFM_STATS_RANK_16
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank17Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_17 }
+		localization_key = GFM_STATS_RANK_17
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank18Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_18 }
+		localization_key = GFM_STATS_RANK_18
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank19Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_19 }
+		localization_key = GFM_STATS_RANK_19
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank20Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_20 }
+		localization_key = GFM_STATS_RANK_20
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank21Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_21 }
+		localization_key = GFM_STATS_RANK_21
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank22Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_22 }
+		localization_key = GFM_STATS_RANK_22
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank23Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_23 }
+		localization_key = GFM_STATS_RANK_23
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank24Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_24 }
+		localization_key = GFM_STATS_RANK_24
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank25Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_25 }
+		localization_key = GFM_STATS_RANK_25
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank26Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_26 }
+		localization_key = GFM_STATS_RANK_26
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank27Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_27 }
+		localization_key = GFM_STATS_RANK_27
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank28Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_28 }
+		localization_key = GFM_STATS_RANK_28
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank29Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_29 }
+		localization_key = GFM_STATS_RANK_29
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank30Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_30 }
+		localization_key = GFM_STATS_RANK_30
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank31Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_31 }
+		localization_key = GFM_STATS_RANK_31
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank32Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_32 }
+		localization_key = GFM_STATS_RANK_32
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank33Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_33 }
+		localization_key = GFM_STATS_RANK_33
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank34Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_34 }
+		localization_key = GFM_STATS_RANK_34
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank35Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_35 }
+		localization_key = GFM_STATS_RANK_35
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank36Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_36 }
+		localization_key = GFM_STATS_RANK_36
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank37Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_37 }
+		localization_key = GFM_STATS_RANK_37
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank38Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_38 }
+		localization_key = GFM_STATS_RANK_38
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank39Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_39 }
+		localization_key = GFM_STATS_RANK_39
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank40Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_40 }
+		localization_key = GFM_STATS_RANK_40
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank41Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_41 }
+		localization_key = GFM_STATS_RANK_41
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank42Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_42 }
+		localization_key = GFM_STATS_RANK_42
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank43Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_43 }
+		localization_key = GFM_STATS_RANK_43
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank44Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_44 }
+		localization_key = GFM_STATS_RANK_44
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank45Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_45 }
+		localization_key = GFM_STATS_RANK_45
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank46Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_46 }
+		localization_key = GFM_STATS_RANK_46
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank47Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_47 }
+		localization_key = GFM_STATS_RANK_47
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank48Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_48 }
+		localization_key = GFM_STATS_RANK_48
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank49Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_49 }
+		localization_key = GFM_STATS_RANK_49
+	}
+	default = GFM_STATS_RANK_EMPTY
+}
+defined_text = {
+	name = GetGfmStatsRank50Text
+	random = no
+	text = {
+		trigger = { exists = event_target:gfm_rank_50 }
+		localization_key = GFM_STATS_RANK_50
+	}
+	default = GFM_STATS_RANK_EMPTY
 }
