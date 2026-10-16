@@ -204,13 +204,6 @@ gfm_restock_pools = {
 
 	# ── 合金 ──
 	add_resource = { gfm_pool_alloys = 1 mult = value:gfm_fill_alloys_value }
-
-	# 记录本月月末存量，供 gfm_collect_tax 下月算消耗。
-	set_variable = { which = gfm_last_energy value = value:gfm_pool_energy_value }
-	set_variable = { which = gfm_last_minerals value = value:gfm_pool_minerals_value }
-	set_variable = { which = gfm_last_food value = value:gfm_pool_food_value }
-	set_variable = { which = gfm_last_consumer_goods value = value:gfm_pool_consumer_goods_value }
-	set_variable = { which = gfm_last_alloys value = value:gfm_pool_alloys_value }
 }
 
 # 池底（负数）说明：池子是 allow_deficit = no，正常不会为负。
@@ -272,8 +265,6 @@ gfm_init = {
 	gfm_ensure_scale = yes
 	# 订单槽位兜底：保证界面首帧就有 gfm_ord_*/gfm_ed_* 变量可读。
 	gfm_ord_ensure = yes
-	# 税收基准兜底：把 gfm_last_* 初始化为当前存量，首月即视为零消耗。
-	gfm_collect_tax = yes
 	# 扩张闸门兜底：读档/新国家时这些变量未定义，会让 gfm_monthly 的
 	set_variable = { which = gfm_expand_ok value = 0 }
 	set_variable = { which = gfm_expanded value = 0 }
@@ -395,8 +386,6 @@ gfm_monthly = {
 	gfm_settle_orders = yes
 	# ⑤ 民间开发 —— 刷矿藏 + 铺开采站，扩张民间产能（玩家收入随之上升）。
 	gfm_develop = yes
-	# 计税必须在补货之前，否则会把进货量误判成消耗而凭空计税。
-	gfm_collect_tax = yes
 	# 把民间利润【累加】进仓库：每月加 (净收入 × @gfm_pool_fill_ratio)。
 	gfm_restock_pools = yes
 	gfm_sync_values = yes
@@ -629,48 +618,7 @@ gfm_develop = {
 	}
 }
 
-# 民间税收：按玩家本月从池子净买入的价值计征，折算成贸易额入账。
-gfm_collect_tax = {
-	# 兜底：首次运行把「上月存量」记为当前存量，本月即视为零消耗。
-	if = {
-		limit = { NOT = { is_variable_set = gfm_last_energy } }
-		set_variable = { which = gfm_last_energy value = value:gfm_pool_energy_value }
-		set_variable = { which = gfm_last_minerals value = value:gfm_pool_minerals_value }
-		set_variable = { which = gfm_last_food value = value:gfm_pool_food_value }
-		set_variable = { which = gfm_last_consumer_goods value = value:gfm_pool_consumer_goods_value }
-		set_variable = { which = gfm_last_alloys value = value:gfm_pool_alloys_value }
-	}
-
-	# 计税门控：池子里有货（民间已在供货）才可能产生税。
-	if = {
-		limit = {
-			OR = {
-				resource_stockpile_compare = { resource = gfm_pool_energy value >= 1 }
-				resource_stockpile_compare = { resource = gfm_pool_minerals value >= 1 }
-				resource_stockpile_compare = { resource = gfm_pool_food value >= 1 }
-				resource_stockpile_compare = { resource = gfm_pool_consumer_goods value >= 1 }
-				resource_stockpile_compare = { resource = gfm_pool_alloys value >= 1 }
-			}
-		}
-
-		set_variable = { which = gfm_tax_total value = value:gfm_tax_total_value }
-		# trade 只会是整数，故取整到 1。
-		gfm_clamp = { VAR = gfm_tax_total MIN = 0 MAX = 1000000 }
-		round_variable_to_closest = { which = gfm_tax_total value = 1 }
-
-		if = {
-			limit = { check_variable = { which = gfm_tax_total value > 0 } }
-			add_resource = { trade = 1 mult = gfm_tax_total }
-		}
-	}
-
-	# 记录本月月末存量供下月算消耗，必须无条件记录以免基准过期。
-	set_variable = { which = gfm_last_energy value = value:gfm_pool_energy_value }
-	set_variable = { which = gfm_last_minerals value = value:gfm_pool_minerals_value }
-	set_variable = { which = gfm_last_food value = value:gfm_pool_food_value }
-	set_variable = { which = gfm_last_consumer_goods value = value:gfm_pool_consumer_goods_value }
-	set_variable = { which = gfm_last_alloys value = value:gfm_pool_alloys_value }
-}
+# 民间税收已改由矿藏产业税块直接产 trade，不再走脚本结算。
 
 # 成交：按 gfm_amount 买入选中资源，玩家得货、池子出货、付款进民间钱袋。
 gfm_do_buy = {

@@ -589,81 +589,9 @@ gfm_cprice_welfare_value = {
 	divide = @gfm_cprice_welfare_base
 }
 
-# 十一、民间税收（求值作用域 = 国家）
-gfm_consumed_energy_value = {
-	add = gfm_last_energy
-	add = value:gfm_output_energy_value
-	subtract = value:gfm_pool_energy_value
-	min = 0
-}
-
-gfm_consumed_minerals_value = {
-	add = gfm_last_minerals
-	add = value:gfm_output_minerals_value
-	subtract = value:gfm_pool_minerals_value
-	min = 0
-}
-
-gfm_consumed_food_value = {
-	add = gfm_last_food
-	add = value:gfm_output_food_value
-	subtract = value:gfm_pool_food_value
-	min = 0
-}
-
-gfm_consumed_consumer_goods_value = {
-	add = gfm_last_consumer_goods
-	add = value:gfm_output_consumer_goods_value
-	subtract = value:gfm_pool_consumer_goods_value
-	min = 0
-}
-
-gfm_consumed_alloys_value = {
-	add = gfm_last_alloys
-	add = value:gfm_output_alloys_value
-	subtract = value:gfm_pool_alloys_value
-	min = 0
-}
-
-# 单个池子折算的税收 = 消耗量 × 该资源基准价 × 税率。
-gfm_tax_energy_value = {
-	add = value:gfm_consumed_energy_value
-	multiply = @gfm_base_energy
-	multiply = @gfm_tax_rate
-}
-
-gfm_tax_minerals_value = {
-	add = value:gfm_consumed_minerals_value
-	multiply = @gfm_base_minerals
-	multiply = @gfm_tax_rate
-}
-
-gfm_tax_food_value = {
-	add = value:gfm_consumed_food_value
-	multiply = @gfm_base_food
-	multiply = @gfm_tax_rate
-}
-
-gfm_tax_consumer_goods_value = {
-	add = value:gfm_consumed_consumer_goods_value
-	multiply = @gfm_base_consumer_goods
-	multiply = @gfm_tax_rate
-}
-
-gfm_tax_alloys_value = {
-	add = value:gfm_consumed_alloys_value
-	multiply = @gfm_base_alloys
-	multiply = @gfm_tax_rate
-}
-
-# 五个池子的税收合计，即入账的 trade。
-gfm_tax_total_value = {
-	add = value:gfm_tax_energy_value
-	add = value:gfm_tax_minerals_value
-	add = value:gfm_tax_food_value
-	add = value:gfm_tax_consumer_goods_value
-	add = value:gfm_tax_alloys_value
-	max = @gfm_var_cap
+# 产业税率，供矿藏产业税块的 mult 引用。只放常量，不要引用依赖作用域的量。
+gfm_tax_rate_value = {
+	base = @gfm_tax_rate
 }
 
 # 十二、民间钱袋与抽货变现（求值作用域 = 国家）
