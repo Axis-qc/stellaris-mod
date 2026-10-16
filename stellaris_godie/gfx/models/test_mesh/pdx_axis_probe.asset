@@ -1,0 +1,243 @@
+#============================================================
+# Stellaris 粒子字段标定结论  pdx_axis_probe
+#
+#   实测方式：8 行 × 8 列网格，每格只改一个字段，进游戏读数。
+#   挂载：gw.gfx 的 pdxparticle { name = pdx_axis_probe } -> gw.asset 的 gw_entity
+#   贴图：pdx_axis_arrow.dds（白色单箭头指向 +U，背景透明）
+#
+#   基线取值：emitter_type=point、velocity=0、life=2、emission=1、size=4、
+#     rotation=0、rotation_speed=0、particle_yaw/pitch=0、billboard=no、
+#     local_space=no、trail=no、invert=no、hide=no、ParticleAdditive、
+#     贴图 1×1 帧、alpha=255
+#
+#============================================================
+
+# ---------- 朝向 ----------
+# 默认朝向         贴图 U（箭头）→ +X，V → +Y，面片立在 XY 平面、法线 +Z；竖直正立不镜像
+# particle_yaw     绕世界 +Y；+90 使箭头 +X → -Z
+# particle_pitch   绕面片自身长轴自转，不改变箭头指向，只把面片由竖直翻成水平（实为 roll）
+# particle_roll    绕 Z（面片法线）；90 → 箭头 +Y，180 → 箭头 -X
+# rotation         绕 Z 在 XY 平面内；90 → +Y，45 → +X/+Y 斜角
+# rotation_speed   绕 Z 连续转（与 rotation_speed_roll 等效）
+# rotation_speed_roll    绕 Z
+# rotation_speed_yaw     绕 Y
+# rotation_speed_pitch   绕 X
+#   → 三个轴向速度按世界轴平铺（pitch→X、yaw→Y、roll→Z），不是航空 pitch/yaw/roll 语义
+# billboard=yes    恒正面朝镜头；此时 particle_yaw / particle_pitch 完全无效
+#
+#   · 面片朝向与飞行方向解耦：粒子飞向任何方向，箭头都仍指 +X；
+#     要箭头对准飞行方向，必须自己算 particle_yaw / particle_pitch
+#   · billboard=no 时面片朝向是世界空间固定，不随发射器旋转
+
+# ---------- 速度 / 发射方向（与 emitter_* 共用同一套球面角）----------
+# velocity         速度大小（标量）；默认前向 +Z（不是面片的 +X）
+# velocity_pitch   真仰角：0 水平、90 → +Y、-90 → -Y、180 → -Z、45 → +Z/+Y；只抬升，不改水平朝向
+# emitter_pitch    同 velocity_pitch
+# velocity_yaw     绕 +Y 方位角，从 +Z 起算、朝 +X 增大，水平方向 = (-sin yaw, 0, cos yaw)
+#                    0 → +Z     45 → -X+Z    90 → -X    135 → -X-Z
+#                    180 → -Z   225 → +X-Z   270 → +X   315 → +X+Z
+#                  支持负值与 >360 环绕（-90 ≡ 270）
+# emitter_yaw      同 velocity_yaw
+# 完整公式         (-sin yaw·cos pitch, sin pitch, cos yaw·cos pitch)
+#   · 坑：+Z / -Z 正对默认镜头、前后难分，容易把 -Z 读成 +Z；判符号要用带 X 分量的角度
+
+# ---------- 发射器形状 ----------
+# 二元组语义       数值字段 { a b } = 「最终值 = a + b*U」，U 在 0~1 随机
+#                  **不是**「a ± b」。按 ± 算半径会有一半取到负值、被钳到原点
+#                  （实测 DustParticlesOrange 的 { 0 18 } 有 48.5% 堆在原点）
+# sphere_emitter_radius  球半径，取 a ~ a+b；半径 0 时聚成一点
+# sphere_emitter_yaw     发射器**自身**的偏航
+# sphere_emitter_pitch   以及自身的俯仰
+#   球旋转对称，所以这两个字段不影响粒子**出生在哪里**（出生点整球均匀），
+#   但它们是粒子**默认移动方向**的基准：最终方向 = sphere 角 + velocity 角
+#   （velocity_yaw/pitch 全写 0 时，粒子仍沿发射器朝向飞出）
+# box_emitter_x/y/z      三个轴的半边长；半边长 = a + b*U，再在盒内均匀取点
+# invert           球上未见可见差别
+# emitter_type     point / sphere / box
+#   · 球面发射器在**整球**均匀撒点（sin(pitch) 均匀 + yaw 均匀）
+#   · 测形状时绝不能给 velocity——粒子飞出去会把整团拉成长条，看不出形状
+
+# ---------- 向量字段轴序（两套，务必分开）----------
+# 子系统 position     (dx,dy,dz) → 世界 (dz, dy, -dx)
+#                     → 放 world +X 写 position.z；放 world +Z 写 position.x 的负值
+#                       （例：position.x = -20 表示 world +Z 方向 20；position.z = 60 表示 world +X 方向 60）
+#                       position.y = world +Y
+# box_emitter_x/y/z   散开轴：x → world Z、y → world Y、z → world X
+#                     （只验过轴向归属，正负未测）
+# force.direction     (dx,dy,dz) → 世界 (dx, dy, -dz)
+# force.position      (px,py,pz) → 世界 (px, py, -pz)
+# 角度字段            纯标量，不受轴序影响（velocity_pitch/yaw、emitter_*、sphere_emitter_*）
+
+# ---------- force 块 ----------
+# planar       沿 direction 单向推；负 amount = 反向
+# friction     阻尼，粒子基本不动
+# turbulence   随机扰动、四散无固定方向
+# point        指向 position 处的力心；负 amount = 吸引
+# spin         绕 direction 轴公转，能画出完整的圆 ← 要旋转/环绕/涡流效果用它
+# vortex       不是漩涡！只是指向其轴线的径向吸引场：无切向分量、到轴距离 0 时无力、
+#              给切向初速也做不出闭合轨道（一律一条曲线飞走）。
+#              原版拿它当引力井（name 多为 Gravity / Gravity+）。做漩涡会失败，改用 spin
+# position     是实体空间里的绝对点，不随发射器平移
+# 块内字段     name / type / position / direction / local_force / yaw / division / amount
+#              division 原版全为 16（含义未定，照抄即可）；local_force 原版几乎全 yes；
+#              yaw 基本为 0；引用不带引号 —— force = fr_mass
+# 调参         力是累积位移（≈ ½·a·t²）：life=1 时 amount=0.5 只走 0.25 单位、看不出来，
+#              测力场要把 life 拉长；max_amount 要 ≥ emission×life，否则粒子被顶掉
+
+# ---------- 外观 ----------
+# size             面片边长，线性生效（1.5 与 15 差 10 倍）
+# color.alpha      线性生效（50 明显比 255 淡）
+# color.x/y/z      RGB
+# texture.x / .y   贴图集切分：x=2 表示横向切 2 帧、【默认只取第 1 帧】；
+#                  单帧贴图写 x=2 会显示错位半张图（实测箭头右半被切掉）
+# texture.shader   ParticleAdditive 加法发光（越叠越亮）
+#                  ParticleAlphaBlend 按 alpha 混合，更暗、边缘更硬
+#                  （原版还有 ParticlePreAlphaBlend、ParticleAdditiveNoDepth）
+# sort             depth / distance / age；只管重叠粒子的绘制顺序，粒子孤立时看不出差别
+# hide=yes         完全不可见
+
+# ---------- 时序 ----------
+# start            发射器启动延迟（3 → 等 3 秒才开始发射，之前该格为空）
+# duration         发射器自身存活时长（0.5 → 只发 0.5 秒后永久停止；-1 = 永久）
+# life             单颗粒子寿命
+# emission         每轮发射的粒子数
+# max_amount       同时存活上限，超出时新粒子顶掉旧的
+#                  → 稳态存活数 ≈ emission × life，并受 max_amount 封顶
+# emission_pulse_duration / emission_pulse_silence   配对使用，间歇发射（1 + 1 → 发 1 秒停 1 秒）
+# slave_particles  每个主粒子带几个子粒子
+#   · 三个易混：start = 启动延迟、duration = 发射器寿命、life = 粒子寿命
+
+# ---------- 其他 ----------
+# trail=yes        拉出条带拖尾；生效条件是粒子必须在运动（velocity=0 时看不出任何差别）
+# mass             惯性质量：mass 越小飞得越远；mass=0 粒子直接消失（别填 0）
+# local_space      本标定台测不出（宿主静止、且 point 发射器没有朝向）；
+#                  需挂到会移动/会旋转的宿主（如飞船）上才能测
+
+# ---------- 尚未覆盖 ----------
+# animation 块（minValue / maxValue / curve / op / time / repeat）、alias_name、
+# childsystem、spritesheet_animation / spritesheet_animation_loop
+# ---------- 本文件网格（2026-10-12 重排）----------
+# 只保留在测的对照格；已定案格子删掉，避免干扰观察。
+#
+# 现有格子：
+#   A 组 g_a_*          8 格  position.y=20，沿 world X 间距 24
+#                       每两格一组：左 velocity=+10、右 velocity=-10，
+#                       其余相同；四组 e=0/90/180/270
+#   B 组 g_pos_az*      3 格  position.y=0，半径 50，参数全同，
+#                       只有方位不同：az=270/30/150
+#   C 组 g_ball2_velplus 1 格 + g_colossus_ball2 作基准（只差 velocity 符号）
+#   g_colossus_ball1/2/3 3 格  本题对象（球从远处流向原点）
+#   g_mass_*            4 格  world Y=46，头部已记录的 mass 组
+#
+# 列沿 world X（写在 position.z），行沿 world Y（写在 position.y），
+# position.x 全为 0（→ world Z=0 平面）。
+# 方位角 az 从 +Z 起、朝 +X 增大。
+#
+# ---------- 配色图例（2026-10-12）----------
+# 原 15 格全为同一青色 (0,200,255)，无法分辨哪条流属于哪格。现按组配色：
+#   A 组 e=000 红 (255,0,0) / 浅红 (255,90,90)      —— 每对左 +10、右 -10
+#   A 组 e=090 绿 (0,255,0) / 浅绿 (130,255,130)
+#   A 组 e=180 蓝 (0,120,255) / 浅蓝 (120,190,255)
+#   A 组 e=270 黄 (255,255,0) / 浅黄 (255,255,150)
+#   B 组 g_pos_az270 品红 (255,0,255) | az030 青 (0,255,255) | az150 橙 (255,128,0)
+#        —— 三格必须彼此可分：本题「同参数不同位置是否同向」的判读对象
+#   C 组 g_ball2_velplus 白 (255,255,255) | g_colossus_ball2 灰 (128,128,128)
+#   colossus 球 ball1 紫 (190,0,255) | ball3 青绿 (0,200,160)
+# alpha 全部保持 255，未改动任何其它参数。
+#
+# 【变更记录】2026-10-11 建立并分批实机读数；2026-10-12 改为 A/B/C 三组对照
+#============================================================
+
+particle = {
+    name = "pdx_axis_probe_file"
+
+    subsystem = {
+        name = "test_1"
+        max_amount = 2900
+        slave_particles = 0
+        sort = "depth"
+        emitter_type = "sphere"
+        sphere_emitter_radius = { 4.510 0.000 }
+        sphere_emitter_yaw = { 0.000 30.000 }
+        sphere_emitter_pitch = { 0.000 80.000 }
+        invert = no
+        trail = no
+        local_space = yes
+        billboard = yes
+        hide = no
+        texture = {
+            file = "gfx/particles/fire03_des.dds"
+            x = 1
+            y = 1
+            shader = "ParticleAdditive"
+        }
+        color = {
+            x = 50.000
+            y = 150.000
+            z = 255.000
+            alpha = 255.000,fade_in_out
+        }
+        position = {
+            x = 0.000
+            y = 0.000
+            z = 0.000
+        }
+        start = 0.000
+        duration = -1.000
+        emitter_yaw = { 0.000 0.000 }
+        emitter_pitch = { 0.000 0.000 }
+        velocity_pitch = 0
+        velocity_yaw = 0
+        velocity = 0
+        life = { 4.000 2.000 }
+        emission = 700.000
+        size = { 0.240,size_grow 0.160 }
+        rotation = { 0.000 180.000 }
+        rotation_speed = { 0.000 0.000 }
+    }
+
+    subsystem = {
+        name = "test_2"
+        max_amount = 2900
+        slave_particles = 0
+        sort = "depth"
+        emitter_type = "sphere"
+        sphere_emitter_radius = { 4.510 0.000 }
+        sphere_emitter_yaw = { 10.000 20.000 }
+        sphere_emitter_pitch = { 60.000 80.000 }
+        invert = no
+        trail = no
+        local_space = yes
+        billboard = yes
+        hide = no
+        texture = {
+            file = "gfx/particles/fire03_des.dds"
+            x = 1
+            y = 1
+            shader = "ParticleAdditive"
+        }
+        color = {
+            x = 50.000
+            y = 150.000
+            z = 255.000
+            alpha = 255.000,fade_in_out
+        }
+        position = {
+            x = 0.000
+            y = 20.000
+            z = 0.000
+        }
+        start = 0.000
+        duration = -1.000
+        emitter_yaw = { 0.000 0.000 }
+        emitter_pitch = { 0.000 0.000 }
+        velocity_pitch = 0
+        velocity_yaw = 0
+        velocity = 0
+        life = { 4.000 2.000 }
+        emission = 700.000
+        size = { 0.240,size_grow 0.160 }
+        rotation = { 0.000 180.000 }
+        rotation_speed = { 0.000 0.000 }
+    }
+}
