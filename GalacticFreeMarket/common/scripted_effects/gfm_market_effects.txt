@@ -158,7 +158,7 @@ gfm_sync_display = {
 }
 
 # 由显示单价算第 $N$ 档（数量 $AMT$）的总价与总收益。
-# 注意：clamp 必须内联——本效果处于月度链第 4 层，再调 gfm_clamp 即第 5 层触顶闪退。
+# clamp 内联：本效果处于月度链第 4 层，再调 gfm_clamp 即第 5 层触顶。
 gfm_disp_tier = {
 	set_variable = { which = gfm_disp_cost_$N$ value = gfm_disp_price_buy }
 	multiply_variable = { which = gfm_disp_cost_$N$ value = $AMT$ }
@@ -278,7 +278,7 @@ gfm_refresh = {
 
 # 逐星派发行星财富结算事件（事件内 this = 行星，owner = 国家）。
 # every_owned_planet 内必须用 carrier_event：planet_event 的作用域是纯 planet，
-# 引擎在 owned planet 上判为作用域错误且静默不触发（error.log: Wrong scope for effect）。
+# 引擎在 owned planet 上判为作用域错误且静默不触发，必须用 carrier_event。
 gfm_wealth_monthly = {
 	every_owned_planet = {
 		carrier_event = { id = gfm.6 }
@@ -1019,8 +1019,7 @@ gfm_ed_refresh = {
 	}
 	set_variable = { which = gfm_ed_total value = gfm_ed_price_disp }
 	multiply_variable = { which = gfm_ed_total value = gfm_ed_amt }
-	# clamp 内联：本效果处于按钮链第 4 层（button → from → hidden → amt_up → 本效果），
-	# 再调 gfm_clamp 即第 5 层触顶。
+	# clamp 内联：本效果处于按钮链第 4 层，再调 gfm_clamp 即第 5 层触顶。
 	if = {
 		limit = { check_variable = { which = gfm_ed_total value > 1000000 } }
 		set_variable = { which = gfm_ed_total value = 1000000 }
@@ -1551,7 +1550,7 @@ gfm_settle_one = {
 		}
 		set_variable = { which = gfm_ord_cost value = gfm_price_$RES$ }
 		multiply_variable = { which = gfm_ord_cost value = gfm_ord_$N$_amt }
-		# 内联封顶（MIN 恒 0 不需下限）：gfm_settle_one 已在第 4 层，再调 gfm_clamp 即 5 层触顶闪退。
+		# 内联封顶：gfm_settle_one 已在第 4 层，再调 gfm_clamp 即第 5 层触顶。
 		if = {
 			limit = { check_variable = { which = gfm_ord_cost value > 1000000 } }
 			set_variable = { which = gfm_ord_cost value = 1000000 }
@@ -1579,7 +1578,7 @@ gfm_settle_one = {
 		}
 		set_variable = { which = gfm_ord_gain value = gfm_sell_$RES$ }
 		multiply_variable = { which = gfm_ord_gain value = gfm_ord_$N$_amt }
-		# 内联封顶（同 gfm_ord_cost，避免第 5 层）。
+		# 内联封顶，避免第 5 层。
 		if = {
 			limit = { check_variable = { which = gfm_ord_gain value > 1000000 } }
 			set_variable = { which = gfm_ord_gain value = 1000000 }
@@ -1627,7 +1626,6 @@ gfm_settle_orders = {
 }
 
 # 经济统计面板（GDP / CPI / 排行）
-# 嵌套链：gfm_tab_stats_click → gfm_stats_calc = 2 层，安全。
 
 # 国家 GDP 计算：结果存 gfm_gdp_nominal / gfm_gdp_real / gfm_cpi / gfm_vout_*。
 gfm_stats_calc = {
@@ -1655,10 +1653,7 @@ gfm_stats_calc = {
 }
 
 # 数出符合条件的国家总数（GDP>0 且为自己或已建交），供各槽位判断 position 是否越界。
-# 必须数：ordered_* 的 position 越界时引擎行为不可靠——会把同一个国家重复写进多个槽位，
-# 或不创建目标，表现为排行榜里同一个国家重复出现、中间还夹着空行（实测现象）。
-# GSM（gsm_gen_ui_effects.txt 的 gsm_gen_ui_rows）正是先 every_country 数出 gsm_ui_nres，
-# 再用 check_variable = { which = gsm_ui_nres value > N } 守住第 N 个槽位。
+# ordered_* 的 position 越界时引擎会把同一个国家重复写进多个槽位或不创建目标，必须先数。
 gfm_stats_count_rank = {
 	set_variable = { which = gfm_rank_count value = 0 }
 	every_country = {
@@ -1675,20 +1670,11 @@ gfm_stats_count_rank = {
 
 # 单个排行槽 $N$：把第 $N$ 强的国家存成全局事件目标 gfm_rank_$N$，其 GDP 拷到 root 槽位变量。
 # $POS$ 是 position，从 0 起算：position = 0 取第 1 名，故调用方传 POS = N - 1。
-# 关键写法（逐条对应实机 error.log 报错修正，照抄 GSM 的可用范式 gsm_gen_ui_rows）：
-#   1) order_by 接的是【国家变量名】，不是 script_value 名。写成 script_value 名引擎会报
-#      「Variable xxx is not set for scoped country」并退化为不排序。故先按月把排序键写进国家变量
-#      gfm_gdp_real（见 gfm_stats_calc），这里直接 order_by = gfm_gdp_real。
-#   2) 取值用 event_target:xxx.变量（跨作用域读），不要在 root = { } 块里写 prev.xxx——
-#      进 root 作用域后 prev 不再指向被排序国家，日志报「Invalid event target scope 'prev'」。
-#   3) limit 判「已接触」必须把玩家自己 OR 进来：has_communications 是两个不同国家之间的
-#      通信关系，对自己求值为假，单写会把玩家自己一起滤掉。
-#   4) 必须用 save_global_event_target_as 而不是 save_event_target_as：GUI 的 buttonText
-#      在窗口渲染时读不到【局部】事件目标，loc 里写 [gfm_rank_NN.GetName] 会报
-#      「Unknown promotion `gfm_rank_NN`」，然后回退成显示当前作用域的名字（=玩家自己）。
-#      依据：全库 .gui 文本里引用具名事件目标的先例只有全局目标（工坊 ag_eta_gateway_ui.gui:370
-#      的 text = "ag_eta_gateway_wormhole_temporary_current_target"），局部目标零命中。
-#   5) 取之前先判 gfm_rank_count > $POS$（见 gfm_stats_count_rank），不能无条件取。
+# order_by 接国家变量名（gfm_gdp_real，由 gfm_stats_calc 逐月写入），不接 script_value 名。
+# 取值用 event_target:xxx.变量；进 root = {} 块后 prev 不再指向被排序国家，不能写 prev.xxx。
+# limit 判「已接触」必须把玩家自己 OR 进来：has_communications 对自己求值为假。
+# 必须用 save_global_event_target_as：GUI 渲染时读不到局部事件目标。
+# 取之前先判 gfm_rank_count > $POS$，不能无条件取。
 gfm_stats_rank_slot = {
 	# 清掉本槽上次的赋值。全局目标是存档级持久数据，不清会让空槽残留上次那个国家；
 	# 但必须先判 exists，否则目标未定义时引擎报「Trying to remove undefined event target」。
@@ -1727,12 +1713,8 @@ gfm_stats_rank_slot = {
 }
 
 # 排行填充（分页版，每页 10 槽）：打开统计页 / 翻页时调用。
-# 不滚动的实测原因：`.gui` 里声明过的行一律计入容器布局，potential 只管画不画、
-# 不管占不占位（注释掉行后容器立刻变短）。50 行必然溢出、滚动条能滑进空白；
-# 固定 10 行时 10×26=260 < 容器 344，不溢出，压根没有滚动条。
-#
-# position 只能接字面量：全库（原版 + 创意工坊）`position = <变量名>` 零命中，
-# 故不能把页号换算成 position 变量传进去，只能每页一个宏、POS 全部硬编码。
+# 固定 10 行不用滚动条：.gui 里声明过的行一律计入容器布局，potential 只挡渲染不挡占位。
+# position 只能接字面量，不能传变量，故每页一个宏、POS 全部硬编码。
 gfm_stats_fill_rank = {
 	gfm_stats_count_rank = yes
 	# 读档兜底：页号变量未定义视为第 1 页（0 起算）。
@@ -1876,9 +1858,8 @@ gfm_stats_open = {
 
 # 档位棘轮（由 gfm.6 调用，作用域 = 行星，owner = 国家）。
 # 收入够付本月应付、且该资源市价未超阈值就升档，否则降档。
-# 判定必须用流量 gfm_t_pwsurplus（wgain − wtotal），换成存量会在存量充裕时恒升、档位来回震荡。
-# 阈值 $THRESH$ 用字面量（check_variable 右值未见 @常数先例），取值 = 基准价 × 1.5；
-# 基准价调整时须手工同步 gfm.6 的调用参数。
+# 判定用流量 gfm_t_pwsurplus（wgain − wtotal），不用存量。
+# 阈值 $THRESH$ 用字面量，取值 = 基准价 × 1.5；基准价调整时须手工同步 gfm.6 的调用参数。
 gfm_tier_ratchet = {
 	if = {
 		limit = {

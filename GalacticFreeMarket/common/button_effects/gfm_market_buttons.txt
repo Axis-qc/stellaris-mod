@@ -2637,9 +2637,8 @@ gfm_tab_stats_click = {
 }
 
 # 泛星系市场入口（占位：界面未实现）。
-# 按钮恒禁用（灰显不可点）：potential 只判存在，allow 用 always = no 恒失败。
-# 悬停提示走 allow 里的 custom_tooltip fail_text——在 .gui 的 effectButtonType 节点上
-# 直接写 tooltip 键会引发加载崩溃（本项目已验证），故提示文案只能放在这里。
+# 按钮恒禁用：potential 只判存在，allow 用 always = no 恒失败。
+# 悬停提示只能放 allow 的 custom_tooltip fail_text，.gui 节点上写 tooltip 键会加载崩溃。
 gfm_galactic_noop = {
 	potential = { exists = from }
 	allow = {
@@ -2652,10 +2651,9 @@ gfm_galactic_noop = {
 }
 
 # ── 排行槽显隐：分页版，每页固定 10 行（对应 .gui 里 gfm_stats_row_01..10）──
-# potential 为假时整个按钮不渲染（不是灰显），空槽因此整行消失。
+# potential 为假时整个按钮不渲染，空槽整行消失。
 # 判据 gfm_rank_NN_val：由 gfm_stats_rank_slot 写入，空槽置 0。
-# 注意：potential 只挡渲染、不挡布局占位，所以行数必须靠 .gui 写死 10 行来控制，
-# 不能靠 potential 收缩滚动区——这正是弃用滚动条的实测原因。
+# potential 只挡渲染不挡布局占位，行数必须靠 .gui 写死。
 
 gfm_stats_01 = {
 	potential = {

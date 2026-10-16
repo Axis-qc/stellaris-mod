@@ -1,40 +1,19 @@
 guiTypes = {
-  # 银河自由市场 — 经济统计窗口（custom_gui 事件窗口）
-  # 由 country_event gfm.5（custom_gui = "gfm_stats_view"）承载，
-  # 引擎负责开关与全屏遮罩；右上角 close 按钮由事件 option
-  # （default_hide_option = yes，custom_gui = "close"）绑定。
-  #
-  # 视觉风格照抄 UOD（UI Overhaul Dynamic）的事件窗口母版
-  # （workshop 1623423360/interface/diplomacy_event_view.gui，UOD 共 44 个窗口共用此写法）：
-  #   背景  GFX_tile_large_center_bg（UOD 九宫格底，borderSize 330x296，任意尺寸拉伸安全）
-  #   头部  标题两侧 GFX_hex_center_bg 六角装饰 + 居中标题 + GFX_line_center 分隔线
-  #   字体  font_header_20（UOD 面板/分区标题；简中=Chinese_header 20px）
-  #         font_text_14 / font_text_16 / font_text_20（UOD 正文；简中=Chinese_normal）
-  #   分区  GFX_tiles_dark_area_cut_8 深色面板（UOD 同样用它做 leader_details/alien_message 底）
-  #   关闭  GFX_main_close_button 右上角 x=-45 y=16
-  #
-  # 布局（1560×840，1920×1080 下居中），左右边距统一 24；左右分栏：
-  #   y=8    居中标题（两侧 hex 装饰）      y=40   主分隔线 GFX_line_center
-  #   y=58   描述（居中，宽 1512）
-  #   y=91   左「帝国 GDP 排行」/ 右「玩家经济总量」分区标题；y=114 分区线
-  #   y=132  左：排行面板 968×680（10 行，行距 60、行高 34，行块 y=20 起）
-  #          右：玩家经济总量 520×164（3 行，行距 46）
-  #   y=308  右「民间经济明细」分区标题；y=334 分区线
-  #   y=352  右：民间经济明细 520×460（12 行，行距 35）
-  #   y=812  两列内容底（等齐），窗口底边距 28
+  # 银河自由市场 — 经济统计窗口（custom_gui 事件窗口）。
+  # 由 country_event gfm.5（custom_gui = "gfm_stats_view"）承载，引擎负责开关与全屏遮罩。
   containerWindowType = {
     name = "gfm_stats_view"
     orientation = center
     origo = center
     moveable = yes
-    size = { width = 1560 height = 840 }
+    size = { width = 1440 height = 840 }
 
     background = {
       name = "background"
       quadTextureSprite = "GFX_tile_large_center_bg"
     }
 
-    # ── UOD 头部装饰：标题两侧六角 ──
+    # 标题两侧六角装饰
     iconType = {
       name = "hex_bg_left"
       position = { x = -79 y = 22 }
@@ -51,7 +30,7 @@ guiTypes = {
       centerPosition = yes
       alwaysTransparent = yes
     }
-    # 主标题下的分隔线（UOD 用居中 GFX_line_center）。
+    # 主标题下的分隔线
     iconType = {
       name = "header_line"
       position = { x = 0 y = 40 }
@@ -61,9 +40,8 @@ guiTypes = {
       alwaysTransparent = yes
     }
 
-    # 右上角关闭按钮（截图里那个绿 X）。diplomatic 事件窗口引擎按 name = "close" 硬编码绑定它，
-    # 同名元素在整窗口只能有一个：再放一个屏幕外 close 会让引擎报
-    # 「Found duplicate buttonType "close"」（实测日志）。故 ESC 快捷键也挂在它身上。
+    # 关闭按钮：diplomatic 事件窗口按 name = "close" 硬编码绑定，整窗口只能有一个，
+    # ESC 快捷键挂它身上。
     buttonType = {
       name = "close"
       quadTextureSprite = "GFX_main_close_button"
@@ -73,10 +51,8 @@ guiTypes = {
       shortcut = "ESCAPE"
     }
 
-    # ── 引擎必备组件（diplomatic 窗口按名字查找，缺失会访问违例崩溃）──
-    # 全部照抄 stellaris_godie/interface/br_level_view.gui 的成熟案例：
-    # 引擎对 diplomatic 事件窗口按名字硬编码查找一整套控件（原版 DiplomaticEventWindow 的
-    # 全部名字），缺任何一个在读档/打开窗口时崩溃。不需要显示的一律丢屏幕外。
+    # 引擎必备组件：diplomatic 窗口按名字硬编码查找，缺任何一个读档/开窗即崩溃。
+    # 不显示的丢屏幕外。
     instantTextBoxType = {
       name = "heading"
       font = "malgun_goth_24"
@@ -87,11 +63,11 @@ guiTypes = {
       fixedSize = yes
       alwaysTransparent = yes
     }
-    # EVENT_DIPLO：只承载引擎查找用的 action_desc/action_title 与充当关闭 X 的 option_list。
-    # x 必须随窗口宽度走（= 窗口宽 - 57），否则右上角关闭按钮会落在窗口中间。
+    # EVENT_DIPLO：承载引擎查找用的 action_desc/action_title 与关闭 X 的 option_list。
+    # x 必须等于窗口宽 − 57，否则右上角关闭按钮会落在窗口中间。
     containerWindowType = {
       name = "EVENT_DIPLO"
-      position = { x = 1503 y = 2 }
+      position = { x = 1383 y = 2 }
       size = { width = 80 height = 34 }
       moveable = no
 
@@ -115,8 +91,7 @@ guiTypes = {
         alwaysTransparent = yes
       }
 
-      # option_list 仅承载关闭选项，不需要滚动条：写了 scrollbartype 会多出一根滑轨
-      # （原版事件窗口的 option_list 同样不带此键，见 UOD leader_story_event_window.gui:152）。
+      # option_list 不带滚动条：写了 scrollbartype 会多出一根滑轨。
       listboxType = {
         name = "option_list"
         position = { x = 0 y = 0 }
@@ -128,8 +103,7 @@ guiTypes = {
       }
     }
 
-    # 注意：这里不再放第二个 name = "close"。引擎对整窗口内同名元素只认一个，
-    # 重复会让日志报「Found duplicate buttonType "close"」，故 ESC 已挂在上面那个可见 close 上。
+    # 引擎必备占位控件，不参与渲染。
     buttonType = {
       name = "confirm_button"
       quadTextureSprite = "GFX_standard_button_142_34_button"
@@ -224,7 +198,7 @@ guiTypes = {
       }
     }
 
-    # ── 标题与描述（UOD：标题居中，两侧六角装饰）──
+    # 标题与描述
     instantTextBoxType = {
       name = "gfm_stats_heading"
       font = "font_header_20"
@@ -240,17 +214,15 @@ guiTypes = {
       name = "gfm_stats_desc"
       font = "font_text_14"
       text = "GFM_STATS_DESC"
-      position = { x = -756 y = 58 }
+      position = { x = -696 y = 58 }
       orientation = center_up
-      maxWidth = 1512
+      maxWidth = 1392
       maxHeight = 28
       fixedSize = yes
       format = center
     }
 
-    # ── 分区标题（UOD：图标 + font_header_20 标题 + 其下定宽短线）──
-    # 图标用原版资源图标（resources.gfx 的 GFX_resource_*），与 UOD 面板风格同源、零新增素材。
-    # 图标原生 18~20px，左对齐于栏位起点，标题右移 30px 让位。
+    # 分区标题：图标 + 标题 + 定宽短线。iconType 不支持 size，线只能按贴图原宽摆放。
     iconType = {
       name = "gfm_stats_sec_rank_icon"
       quadTextureSprite = "GFX_resource_unity"
@@ -268,10 +240,6 @@ guiTypes = {
       format = left
       text_color_code = "H"
     }
-    # 分区装饰线（照抄 UOD 左对齐区块标题写法，如 market_view.gui:195-216 的 buy_box：
-    # 标题下压一条定宽短线作点缀，而非通栏分割线）。
-    # 用 GFX_line_short（194x17，定义 anomaly_view.gfx:97-100，原版 sprite、UOD 未重定义）；
-    # iconType 不支持 size，线条无法拉伸，故只能定宽左对齐于标题起始处。
     iconType = {
       name = "gfm_stats_sec_rank_line"
       quadTextureSprite = "GFX_line_short"
@@ -281,15 +249,15 @@ guiTypes = {
     iconType = {
       name = "gfm_stats_sec_play_icon"
       quadTextureSprite = "GFX_resource_trade"
-      position = { x = 1016 y = 91 }
+      position = { x = 896 y = 91 }
       alwaysTransparent = yes
     }
     instantTextBoxType = {
       name = "gfm_stats_sec_play"
       font = "font_header_20"
       text = "GFM_STATS_SEC_OVERVIEW"
-      position = { x = 1046 y = 88 }
-      maxWidth = 480
+      position = { x = 926 y = 88 }
+      maxWidth = 460
       maxHeight = 26
       fixedSize = yes
       format = left
@@ -298,21 +266,21 @@ guiTypes = {
     iconType = {
       name = "gfm_stats_sec_play_line"
       quadTextureSprite = "GFX_line_short"
-      position = { x = 1048 y = 114 }
+      position = { x = 928 y = 114 }
       alwaysTransparent = yes
     }
     iconType = {
       name = "gfm_stats_sec_civ_icon"
       quadTextureSprite = "GFX_resource_consumer_goods"
-      position = { x = 1016 y = 311 }
+      position = { x = 896 y = 402 }
       alwaysTransparent = yes
     }
     instantTextBoxType = {
       name = "gfm_stats_sec_civ"
       font = "font_header_20"
       text = "GFM_STATS_SEC_CIV"
-      position = { x = 1046 y = 308 }
-      maxWidth = 480
+      position = { x = 926 y = 399 }
+      maxWidth = 460
       maxHeight = 26
       fixedSize = yes
       format = left
@@ -321,64 +289,137 @@ guiTypes = {
     iconType = {
       name = "gfm_stats_sec_civ_line"
       quadTextureSprite = "GFX_line_short"
-      position = { x = 1048 y = 334 }
+      position = { x = 928 y = 425 }
       alwaysTransparent = yes
     }
 
-    # ── 左列：帝国 GDP 排行（分页：固定 10 行，无滚动条）──
-    # 不滚动的原因：`.gui` 里声明过的行一律计入容器布局，button_effects 的 potential
-    # 只管画不画、不管占不占位（实机验证：注释掉行后容器立刻变短）。
-    # 固定 10 行、行距 60（10×60 = 600），行块 y=20 起、行高 34，容器高 680 不溢出。
-    # 每行拆两段 effectButtonType：左段「第 N 名 + 国名」用 font_text_20 放大，
-    # 右段 GDP 数值用 font_text_16 右对齐——同一行共用一个字体时无法只放大国名。
-    # 行首图标同样用 effectButtonType（不是 iconType）：iconType 没有 effect 插槽，
-    # 空槽时无法跟随行一起隐藏，会在榜尾留下一串孤零零的资源图标（实机截图确认）。
-    # 图标按钮不写 alwaysTransparent：行文字按钮靠它藏底图，图标按钮不需要，写上去等于自废图标。
-    # 页码必须用 effectButtonType：instantTextBoxType 的 text 不解析本地化，
-    # 写 [from.gfm_rank_page_disp] 会原样印在屏幕上（实机验证）。
+    # ── 左列：帝国 GDP 排行（固定 10 行分页，无滚动条）──
+    # .gui 里声明过的行一律计入容器布局，potential 只挡渲染不挡占位，行数只能写死。
+    # 每行：名次 + 国名/性格双行单元格 + 实际GDP + 名义GDP + 税收（占位）。
+    # 行控件全部挂 effect = gfm_stats_NN，空槽随 potential 整行消失。
+    # 页码必须用 effectButtonType：instantTextBoxType 的 text 不解析本地化。
     containerWindowType = {
       name = "gfm_stats_rank_box"
       position = { x = 24 y = 132 }
-      size = { width = 968 height = 680 }
+      size = { width = 848 height = 656 }
       background = {
         name = "gfm_stats_rank_box_bg"
         quadTextureSprite = "GFX_tiles_dark_area_cut_8"
       }
-      effectButtonType = { name = "gfm_stats_rowicon_01" position = { x = 8 y = 27 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_01 }
-      effectButtonType = { name = "gfm_stats_row_01" position = { x = 32 y = 20 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_01" buttonFont = "font_text_20" format = left effect = gfm_stats_01 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_01" position = { x = 744 y = 22 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_01" buttonFont = "font_text_16" format = right effect = gfm_stats_01 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_02" position = { x = 8 y = 87 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_02 }
-      effectButtonType = { name = "gfm_stats_row_02" position = { x = 32 y = 80 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_02" buttonFont = "font_text_20" format = left effect = gfm_stats_02 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_02" position = { x = 744 y = 82 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_02" buttonFont = "font_text_16" format = right effect = gfm_stats_02 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_03" position = { x = 8 y = 147 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_03 }
-      effectButtonType = { name = "gfm_stats_row_03" position = { x = 32 y = 140 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_03" buttonFont = "font_text_20" format = left effect = gfm_stats_03 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_03" position = { x = 744 y = 142 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_03" buttonFont = "font_text_16" format = right effect = gfm_stats_03 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_04" position = { x = 8 y = 207 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_04 }
-      effectButtonType = { name = "gfm_stats_row_04" position = { x = 32 y = 200 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_04" buttonFont = "font_text_20" format = left effect = gfm_stats_04 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_04" position = { x = 744 y = 202 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_04" buttonFont = "font_text_16" format = right effect = gfm_stats_04 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_05" position = { x = 8 y = 267 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_05 }
-      effectButtonType = { name = "gfm_stats_row_05" position = { x = 32 y = 260 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_05" buttonFont = "font_text_20" format = left effect = gfm_stats_05 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_05" position = { x = 744 y = 262 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_05" buttonFont = "font_text_16" format = right effect = gfm_stats_05 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_06" position = { x = 8 y = 327 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_06 }
-      effectButtonType = { name = "gfm_stats_row_06" position = { x = 32 y = 320 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_06" buttonFont = "font_text_20" format = left effect = gfm_stats_06 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_06" position = { x = 744 y = 322 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_06" buttonFont = "font_text_16" format = right effect = gfm_stats_06 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_07" position = { x = 8 y = 387 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_07 }
-      effectButtonType = { name = "gfm_stats_row_07" position = { x = 32 y = 380 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_07" buttonFont = "font_text_20" format = left effect = gfm_stats_07 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_07" position = { x = 744 y = 382 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_07" buttonFont = "font_text_16" format = right effect = gfm_stats_07 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_08" position = { x = 8 y = 447 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_08 }
-      effectButtonType = { name = "gfm_stats_row_08" position = { x = 32 y = 440 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_08" buttonFont = "font_text_20" format = left effect = gfm_stats_08 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_08" position = { x = 744 y = 442 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_08" buttonFont = "font_text_16" format = right effect = gfm_stats_08 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_09" position = { x = 8 y = 507 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_09 }
-      effectButtonType = { name = "gfm_stats_row_09" position = { x = 32 y = 500 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_09" buttonFont = "font_text_20" format = left effect = gfm_stats_09 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_09" position = { x = 744 y = 502 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_09" buttonFont = "font_text_16" format = right effect = gfm_stats_09 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowicon_10" position = { x = 8 y = 567 } size = { x = 20 y = 20 } spriteType = "GFX_resource_trade" effect = gfm_stats_10 }
-      effectButtonType = { name = "gfm_stats_row_10" position = { x = 32 y = 560 } size = { x = 700 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_10" buttonFont = "font_text_20" format = left effect = gfm_stats_10 alwaysTransparent = yes }
-      effectButtonType = { name = "gfm_stats_rowval_10" position = { x = 744 y = 562 } size = { x = 216 y = 34 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_10" buttonFont = "font_text_16" format = right effect = gfm_stats_10 alwaysTransparent = yes }
+      # 银河 GDP 总量（占位）
+      effectButtonType = { name = "gfm_stats_galactic_gdp" position = { x = 16 y = 10 } size = { x = 816 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_GALACTIC_GDP" buttonFont = "font_text_14" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      # 表头行
+      effectButtonType = { name = "gfm_stats_rank_hdr_1" position = { x = 16 y = 36 } size = { x = 56 y = 22 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_COL_RANK" buttonFont = "font_text_14" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rank_hdr_2" position = { x = 76 y = 36 } size = { x = 292 y = 22 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_COL_NAME" buttonFont = "font_text_14" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rank_hdr_3" position = { x = 372 y = 36 } size = { x = 340 y = 22 } spriteType = "GFX_invisible" buttonText = "" buttonFont = "font_text_14" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rank_hdr_4" position = { x = 420 y = 36 } size = { x = 140 y = 22 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_COL_GDP" buttonFont = "font_text_14" format = right effect = gfm_stats_noop alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rank_hdr_5" position = { x = 580 y = 36 } size = { x = 120 y = 22 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_COL_NOMINAL" buttonFont = "font_text_14" format = right effect = gfm_stats_noop alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rank_hdr_6" position = { x = 712 y = 36 } size = { x = 128 y = 22 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_COL_TAX" buttonFont = "font_text_14" format = right effect = gfm_stats_noop alwaysTransparent = yes }
 
-      # 翻页控件（页号从 0 起算，改页号后重调 gfm_stats_fill_rank 重填本页）。
+      # 数据行 01
+      effectButtonType = { name = "gfm_stats_rowbg_01" position = { x = 8 y = 62 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_01 }
+      effectButtonType = { name = "gfm_stats_rowpos_01" position = { x = 16 y = 69 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_01" buttonFont = "font_text_16" format = center effect = gfm_stats_01 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_01" position = { x = 396 y = 77 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_01 }
+      effectButtonType = { name = "gfm_stats_row_01" position = { x = 76 y = 69 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_01" buttonFont = "font_text_16" format = left effect = gfm_stats_01 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_01" position = { x = 76 y = 85 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_01" buttonFont = "font_text_14" format = left effect = gfm_stats_01 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_01" position = { x = 420 y = 70 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_01" buttonFont = "font_text_16" format = right effect = gfm_stats_01 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_01" position = { x = 580 y = 70 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_01 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_01" position = { x = 712 y = 70 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_01 alwaysTransparent = yes }
+
+      # 数据行 02
+      effectButtonType = { name = "gfm_stats_rowbg_02" position = { x = 8 y = 116 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_02 }
+      effectButtonType = { name = "gfm_stats_rowpos_02" position = { x = 16 y = 123 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_02" buttonFont = "font_text_16" format = center effect = gfm_stats_02 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_02" position = { x = 396 y = 131 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_02 }
+      effectButtonType = { name = "gfm_stats_row_02" position = { x = 76 y = 123 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_02" buttonFont = "font_text_16" format = left effect = gfm_stats_02 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_02" position = { x = 76 y = 139 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_02" buttonFont = "font_text_14" format = left effect = gfm_stats_02 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_02" position = { x = 420 y = 124 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_02" buttonFont = "font_text_16" format = right effect = gfm_stats_02 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_02" position = { x = 580 y = 124 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_02 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_02" position = { x = 712 y = 124 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_02 alwaysTransparent = yes }
+
+      # 数据行 03
+      effectButtonType = { name = "gfm_stats_rowbg_03" position = { x = 8 y = 170 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_03 }
+      effectButtonType = { name = "gfm_stats_rowpos_03" position = { x = 16 y = 177 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_03" buttonFont = "font_text_16" format = center effect = gfm_stats_03 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_03" position = { x = 396 y = 185 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_03 }
+      effectButtonType = { name = "gfm_stats_row_03" position = { x = 76 y = 177 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_03" buttonFont = "font_text_16" format = left effect = gfm_stats_03 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_03" position = { x = 76 y = 193 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_03" buttonFont = "font_text_14" format = left effect = gfm_stats_03 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_03" position = { x = 420 y = 178 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_03" buttonFont = "font_text_16" format = right effect = gfm_stats_03 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_03" position = { x = 580 y = 178 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_03 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_03" position = { x = 712 y = 178 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_03 alwaysTransparent = yes }
+
+      # 数据行 04
+      effectButtonType = { name = "gfm_stats_rowbg_04" position = { x = 8 y = 224 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_04 }
+      effectButtonType = { name = "gfm_stats_rowpos_04" position = { x = 16 y = 231 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_04" buttonFont = "font_text_16" format = center effect = gfm_stats_04 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_04" position = { x = 396 y = 239 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_04 }
+      effectButtonType = { name = "gfm_stats_row_04" position = { x = 76 y = 231 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_04" buttonFont = "font_text_16" format = left effect = gfm_stats_04 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_04" position = { x = 76 y = 247 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_04" buttonFont = "font_text_14" format = left effect = gfm_stats_04 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_04" position = { x = 420 y = 232 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_04" buttonFont = "font_text_16" format = right effect = gfm_stats_04 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_04" position = { x = 580 y = 232 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_04 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_04" position = { x = 712 y = 232 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_04 alwaysTransparent = yes }
+
+      # 数据行 05
+      effectButtonType = { name = "gfm_stats_rowbg_05" position = { x = 8 y = 278 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_05 }
+      effectButtonType = { name = "gfm_stats_rowpos_05" position = { x = 16 y = 285 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_05" buttonFont = "font_text_16" format = center effect = gfm_stats_05 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_05" position = { x = 396 y = 293 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_05 }
+      effectButtonType = { name = "gfm_stats_row_05" position = { x = 76 y = 285 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_05" buttonFont = "font_text_16" format = left effect = gfm_stats_05 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_05" position = { x = 76 y = 301 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_05" buttonFont = "font_text_14" format = left effect = gfm_stats_05 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_05" position = { x = 420 y = 286 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_05" buttonFont = "font_text_16" format = right effect = gfm_stats_05 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_05" position = { x = 580 y = 286 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_05 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_05" position = { x = 712 y = 286 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_05 alwaysTransparent = yes }
+
+      # 数据行 06
+      effectButtonType = { name = "gfm_stats_rowbg_06" position = { x = 8 y = 332 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_06 }
+      effectButtonType = { name = "gfm_stats_rowpos_06" position = { x = 16 y = 339 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_06" buttonFont = "font_text_16" format = center effect = gfm_stats_06 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_06" position = { x = 396 y = 347 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_06 }
+      effectButtonType = { name = "gfm_stats_row_06" position = { x = 76 y = 339 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_06" buttonFont = "font_text_16" format = left effect = gfm_stats_06 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_06" position = { x = 76 y = 355 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_06" buttonFont = "font_text_14" format = left effect = gfm_stats_06 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_06" position = { x = 420 y = 340 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_06" buttonFont = "font_text_16" format = right effect = gfm_stats_06 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_06" position = { x = 580 y = 340 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_06 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_06" position = { x = 712 y = 340 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_06 alwaysTransparent = yes }
+
+      # 数据行 07
+      effectButtonType = { name = "gfm_stats_rowbg_07" position = { x = 8 y = 386 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_07 }
+      effectButtonType = { name = "gfm_stats_rowpos_07" position = { x = 16 y = 393 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_07" buttonFont = "font_text_16" format = center effect = gfm_stats_07 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_07" position = { x = 396 y = 401 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_07 }
+      effectButtonType = { name = "gfm_stats_row_07" position = { x = 76 y = 393 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_07" buttonFont = "font_text_16" format = left effect = gfm_stats_07 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_07" position = { x = 76 y = 409 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_07" buttonFont = "font_text_14" format = left effect = gfm_stats_07 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_07" position = { x = 420 y = 394 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_07" buttonFont = "font_text_16" format = right effect = gfm_stats_07 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_07" position = { x = 580 y = 394 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_07 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_07" position = { x = 712 y = 394 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_07 alwaysTransparent = yes }
+
+      # 数据行 08
+      effectButtonType = { name = "gfm_stats_rowbg_08" position = { x = 8 y = 440 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_08 }
+      effectButtonType = { name = "gfm_stats_rowpos_08" position = { x = 16 y = 447 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_08" buttonFont = "font_text_16" format = center effect = gfm_stats_08 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_08" position = { x = 396 y = 455 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_08 }
+      effectButtonType = { name = "gfm_stats_row_08" position = { x = 76 y = 447 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_08" buttonFont = "font_text_16" format = left effect = gfm_stats_08 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_08" position = { x = 76 y = 463 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_08" buttonFont = "font_text_14" format = left effect = gfm_stats_08 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_08" position = { x = 420 y = 448 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_08" buttonFont = "font_text_16" format = right effect = gfm_stats_08 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_08" position = { x = 580 y = 448 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_08 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_08" position = { x = 712 y = 448 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_08 alwaysTransparent = yes }
+
+      # 数据行 09
+      effectButtonType = { name = "gfm_stats_rowbg_09" position = { x = 8 y = 494 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_09 }
+      effectButtonType = { name = "gfm_stats_rowpos_09" position = { x = 16 y = 501 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_09" buttonFont = "font_text_16" format = center effect = gfm_stats_09 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_09" position = { x = 396 y = 509 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_09 }
+      effectButtonType = { name = "gfm_stats_row_09" position = { x = 76 y = 501 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_09" buttonFont = "font_text_16" format = left effect = gfm_stats_09 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_09" position = { x = 76 y = 517 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_09" buttonFont = "font_text_14" format = left effect = gfm_stats_09 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_09" position = { x = 420 y = 502 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_09" buttonFont = "font_text_16" format = right effect = gfm_stats_09 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_09" position = { x = 580 y = 502 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_09 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_09" position = { x = 712 y = 502 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_09 alwaysTransparent = yes }
+
+      # 数据行 10
+      effectButtonType = { name = "gfm_stats_rowbg_10" position = { x = 8 y = 548 } size = { x = 832 y = 44 } spriteType = "GFX_tiles_frame" effect = gfm_stats_10 }
+      effectButtonType = { name = "gfm_stats_rowpos_10" position = { x = 16 y = 555 } size = { x = 52 y = 30 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_POS_10" buttonFont = "font_text_16" format = center effect = gfm_stats_10 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowicon_10" position = { x = 396 y = 563 } size = { x = 16 y = 16 } spriteType = "GFX_resource_trade" effect = gfm_stats_10 }
+      effectButtonType = { name = "gfm_stats_row_10" position = { x = 76 y = 555 } size = { x = 292 y = 18 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROW_10" buttonFont = "font_text_16" format = left effect = gfm_stats_10 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowperson_10" position = { x = 76 y = 571 } size = { x = 292 y = 14 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWPERSON_10" buttonFont = "font_text_14" format = left effect = gfm_stats_10 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowval_10" position = { x = 420 y = 556 } size = { x = 140 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_ROWVAL_10" buttonFont = "font_text_16" format = right effect = gfm_stats_10 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rownom_10" position = { x = 580 y = 556 } size = { x = 120 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_10 alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_rowtax_10" position = { x = 712 y = 556 } size = { x = 128 y = 28 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PLACEHOLDER" buttonFont = "font_text_14" format = right effect = gfm_stats_10 alwaysTransparent = yes }
+
+      # 翻页控件（改页号后重调 gfm_stats_fill_rank 重填本页）
       effectButtonType = {
         name = "gfm_stats_page_prev"
-        position = { x = 8 y = 622 }
+        position = { x = 8 y = 612 }
         size = { x = 142 y = 34 }
         spriteType = "GFX_standard_button_142_34_button"
         buttonText = "GFM_STATS_PAGE_PREV"
@@ -388,7 +429,7 @@ guiTypes = {
       }
       effectButtonType = {
         name = "gfm_stats_page_info"
-        position = { x = 284 y = 628 }
+        position = { x = 224 y = 618 }
         size = { x = 400 y = 26 }
         spriteType = "GFX_invisible"
         buttonText = "GFM_STATS_PAGE_INFO"
@@ -399,7 +440,7 @@ guiTypes = {
       }
       effectButtonType = {
         name = "gfm_stats_page_next"
-        position = { x = 818 y = 622 }
+        position = { x = 698 y = 612 }
         size = { x = 142 y = 34 }
         spriteType = "GFX_standard_button_142_34_button"
         buttonText = "GFM_STATS_PAGE_NEXT"
@@ -409,285 +450,204 @@ guiTypes = {
       }
     }
 
-    # ── 右列上：玩家经济总量（3 行，行距 46）──
-    # 面板底用容器 background（原版 market_view.gui:494-497 的 trade_grid_box 写法），
-    # 不拿 effectButtonType 当背景板——按钮会拦截鼠标事件（见记忆「effectButtonType 叠放拦截鼠标事件」）。
-    # 已删「能源/矿物/食物/消费品/合金 月产出」与「能源/矿物/食物/合金 月净增」共 9 项：
-    # 这些数值顶部资源栏直接可见，列在这里只是重复信息。
+    # ── 右列上：玩家经济数据（宏观指标 + 本国排名两组）──
+    # 面板底用容器 background，不拿 effectButtonType 当背景板——按钮会拦截鼠标事件。
     containerWindowType = {
       name = "gfm_stats_play_box"
-      position = { x = 1016 y = 132 }
-      size = { width = 520 height = 164 }
+      position = { x = 896 y = 132 }
+      size = { width = 496 height = 250 }
       background = {
         name = "gfm_stats_play_bg"
         quadTextureSprite = "GFX_tiles_dark_area_cut_8"
       }
-        iconType = {
-          name = "gfm_stats_gdp_nominal_icon"
-          quadTextureSprite = "GFX_resource_trade"
-          position = { x = 8 y = 26 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_gdp_nominal"
-          position = { x = 32 y = 19 }
-          size = { x = 480 y = 34 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_GDP_NOMINAL"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_gdp_real_icon"
-          quadTextureSprite = "GFX_resource_trade"
-          position = { x = 8 y = 72 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_gdp_real"
-          position = { x = 32 y = 65 }
-          size = { x = 480 y = 34 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_GDP_REAL"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_cpi_icon"
-          quadTextureSprite = "GFX_resource_trade"
-          position = { x = 8 y = 118 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_cpi"
-          position = { x = 32 y = 111 }
-          size = { x = 480 y = 34 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_CPI"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
+      # 分组一小标题
+      effectButtonType = {
+        name = "gfm_stats_play_grp1"
+        position = { x = 16 y = 14 }
+        size = { x = 200 y = 20 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_GRP_MACRO"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      iconType = {
+        name = "gfm_stats_gdp_nominal_icon"
+        quadTextureSprite = "GFX_resource_trade"
+        position = { x = 16 y = 46 }
+        alwaysTransparent = yes
+      }
+      effectButtonType = {
+        name = "gfm_stats_gdp_nominal"
+        position = { x = 40 y = 40 }
+        size = { x = 440 y = 30 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_GDP_NOMINAL"
+        buttonFont = "font_text_20"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      iconType = {
+        name = "gfm_stats_gdp_real_icon"
+        quadTextureSprite = "GFX_resource_trade"
+        position = { x = 16 y = 84 }
+        alwaysTransparent = yes
+      }
+      effectButtonType = {
+        name = "gfm_stats_gdp_real"
+        position = { x = 40 y = 78 }
+        size = { x = 440 y = 30 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_GDP_REAL"
+        buttonFont = "font_text_20"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      iconType = {
+        name = "gfm_stats_cpi_icon"
+        quadTextureSprite = "GFX_resource_trade"
+        position = { x = 16 y = 122 }
+        alwaysTransparent = yes
+      }
+      effectButtonType = {
+        name = "gfm_stats_cpi"
+        position = { x = 40 y = 116 }
+        size = { x = 440 y = 30 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_CPI"
+        buttonFont = "font_text_20"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      # 分组二分隔线 + 小标题
+      iconType = {
+        name = "gfm_stats_play_div"
+        quadTextureSprite = "GFX_line_short"
+        position = { x = 16 y = 152 }
+        alwaysTransparent = yes
+      }
+      effectButtonType = {
+        name = "gfm_stats_play_grp2"
+        position = { x = 16 y = 172 }
+        size = { x = 200 y = 20 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_GRP_RANK"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      iconType = {
+        name = "gfm_stats_myrank_icon"
+        quadTextureSprite = "GFX_resource_unity"
+        position = { x = 16 y = 202 }
+        alwaysTransparent = yes
+      }
+      effectButtonType = {
+        name = "gfm_stats_myrank"
+        position = { x = 40 y = 196 }
+        size = { x = 440 y = 30 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_MYRANK"
+        buttonFont = "font_text_16"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      iconType = {
+        name = "gfm_stats_myshare_icon"
+        quadTextureSprite = "GFX_resource_unity"
+        position = { x = 16 y = 228 }
+        alwaysTransparent = yes
+      }
+      effectButtonType = {
+        name = "gfm_stats_myshare"
+        position = { x = 40 y = 222 }
+        size = { x = 440 y = 30 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_MYSHARE"
+        buttonFont = "font_text_16"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
     }
 
-    # ── 右列下：民间经济明细（12 行，单列，行距 35、行高 30）──
+    # ── 右列下：民间经济明细（市场存量 / 资金 / 市价三组）──
     containerWindowType = {
       name = "gfm_stats_civ_box"
-      position = { x = 1016 y = 352 }
-      size = { width = 520 height = 460 }
+      position = { x = 896 y = 446 }
+      size = { width = 496 height = 342 }
       background = {
         name = "gfm_stats_civ_bg"
         quadTextureSprite = "GFX_tiles_dark_area_cut_8"
       }
-        iconType = {
-          name = "gfm_stats_civ_reserve_energy_icon"
-          quadTextureSprite = "GFX_resource_energy"
-          position = { x = 8 y = 25 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_civ_reserve_energy"
-          position = { x = 32 y = 20 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_RESERVE_ENERGY"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_civ_reserve_minerals_icon"
-          quadTextureSprite = "GFX_resource_minerals"
-          position = { x = 8 y = 60 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_civ_reserve_minerals"
-          position = { x = 32 y = 55 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_RESERVE_MINERALS"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_civ_reserve_food_icon"
-          quadTextureSprite = "GFX_resource_food"
-          position = { x = 8 y = 95 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_civ_reserve_food"
-          position = { x = 32 y = 90 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_RESERVE_FOOD"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_civ_reserve_consumer_goods_icon"
-          quadTextureSprite = "GFX_resource_consumer_goods"
-          position = { x = 8 y = 130 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_civ_reserve_consumer_goods"
-          position = { x = 32 y = 125 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_RESERVE_CONSUMER_GOODS"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_civ_reserve_alloys_icon"
-          quadTextureSprite = "GFX_resource_alloys"
-          position = { x = 8 y = 165 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_civ_reserve_alloys"
-          position = { x = 32 y = 160 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_RESERVE_ALLOYS"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_civ_tax_icon"
-          quadTextureSprite = "GFX_resource_trade"
-          position = { x = 8 y = 200 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_civ_tax"
-          position = { x = 32 y = 195 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_TAX_TOTAL"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_civ_purse_icon"
-          quadTextureSprite = "GFX_resource_trade"
-          position = { x = 8 y = 235 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_civ_purse"
-          position = { x = 32 y = 230 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_CIV_PURSE"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_price_energy_icon"
-          quadTextureSprite = "GFX_resource_energy"
-          position = { x = 8 y = 270 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_price_energy"
-          position = { x = 32 y = 265 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_PRICE_ENERGY"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_price_minerals_icon"
-          quadTextureSprite = "GFX_resource_minerals"
-          position = { x = 8 y = 305 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_price_minerals"
-          position = { x = 32 y = 300 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_PRICE_MINERALS"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_price_food_icon"
-          quadTextureSprite = "GFX_resource_food"
-          position = { x = 8 y = 340 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_price_food"
-          position = { x = 32 y = 335 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_PRICE_FOOD"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_price_alloys_icon"
-          quadTextureSprite = "GFX_resource_alloys"
-          position = { x = 8 y = 375 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_price_alloys"
-          position = { x = 32 y = 370 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_PRICE_ALLOYS"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
-        iconType = {
-          name = "gfm_stats_cprice_living_icon"
-          quadTextureSprite = "GFX_resource_consumer_goods"
-          position = { x = 8 y = 410 }
-          alwaysTransparent = yes
-        }
-        effectButtonType = {
-          name = "gfm_stats_cprice_living"
-          position = { x = 32 y = 405 }
-          size = { x = 480 y = 30 }
-          spriteType = "GFX_invisible"
-          buttonText = "GFM_STATS_CPRICE_LIVING"
-          buttonFont = "font_text_16"
-          format = left
-          effect = gfm_stats_noop
-          alwaysTransparent = yes
-        }
+      # 分组一小标题「市场存量」
+      effectButtonType = {
+        name = "gfm_stats_civ_grp1"
+        position = { x = 16 y = 8 }
+        size = { x = 200 y = 18 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_GRP_STOCK"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      iconType = { name = "gfm_stats_civ_reserve_energy_icon" quadTextureSprite = "GFX_resource_energy" position = { x = 16 y = 32 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_civ_reserve_energy" position = { x = 40 y = 28 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_RESERVE_ENERGY" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_civ_reserve_minerals_icon" quadTextureSprite = "GFX_resource_minerals" position = { x = 16 y = 52 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_civ_reserve_minerals" position = { x = 40 y = 48 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_RESERVE_MINERALS" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_civ_reserve_food_icon" quadTextureSprite = "GFX_resource_food" position = { x = 16 y = 72 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_civ_reserve_food" position = { x = 40 y = 68 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_RESERVE_FOOD" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_civ_reserve_consumer_goods_icon" quadTextureSprite = "GFX_resource_consumer_goods" position = { x = 16 y = 92 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_civ_reserve_consumer_goods" position = { x = 40 y = 88 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_RESERVE_CONSUMER_GOODS" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_civ_reserve_alloys_icon" quadTextureSprite = "GFX_resource_alloys" position = { x = 16 y = 112 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_civ_reserve_alloys" position = { x = 40 y = 108 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_RESERVE_ALLOYS" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+
+      # 分组二小标题「资金」
+      effectButtonType = {
+        name = "gfm_stats_civ_grp2"
+        position = { x = 16 y = 134 }
+        size = { x = 200 y = 18 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_GRP_FUNDS"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      iconType = { name = "gfm_stats_civ_tax_icon" quadTextureSprite = "GFX_resource_trade" position = { x = 16 y = 158 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_civ_tax" position = { x = 40 y = 154 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_TAX_TOTAL" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_civ_purse_icon" quadTextureSprite = "GFX_resource_trade" position = { x = 16 y = 178 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_civ_purse" position = { x = 40 y = 174 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_CIV_PURSE" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+
+      # 分组三小标题「市价」
+      effectButtonType = {
+        name = "gfm_stats_civ_grp3"
+        position = { x = 16 y = 200 }
+        size = { x = 200 y = 18 }
+        spriteType = "GFX_invisible"
+        buttonText = "GFM_STATS_GRP_PRICE"
+        buttonFont = "font_text_14"
+        format = left
+        effect = gfm_stats_noop
+        alwaysTransparent = yes
+      }
+      iconType = { name = "gfm_stats_price_energy_icon" quadTextureSprite = "GFX_resource_energy" position = { x = 16 y = 224 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_price_energy" position = { x = 40 y = 220 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PRICE_ENERGY" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_price_minerals_icon" quadTextureSprite = "GFX_resource_minerals" position = { x = 16 y = 244 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_price_minerals" position = { x = 40 y = 240 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PRICE_MINERALS" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_price_food_icon" quadTextureSprite = "GFX_resource_food" position = { x = 16 y = 264 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_price_food" position = { x = 40 y = 260 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PRICE_FOOD" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_price_alloys_icon" quadTextureSprite = "GFX_resource_alloys" position = { x = 16 y = 284 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_price_alloys" position = { x = 40 y = 280 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_PRICE_ALLOYS" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
+      iconType = { name = "gfm_stats_cprice_living_icon" quadTextureSprite = "GFX_resource_consumer_goods" position = { x = 16 y = 304 } alwaysTransparent = yes }
+      effectButtonType = { name = "gfm_stats_cprice_living" position = { x = 40 y = 300 } size = { x = 440 y = 20 } spriteType = "GFX_invisible" buttonText = "GFM_STATS_CPRICE_LIVING" buttonFont = "font_text_16" format = left effect = gfm_stats_noop alwaysTransparent = yes }
     }
   }
 }

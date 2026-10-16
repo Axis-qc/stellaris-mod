@@ -77,15 +77,11 @@ country_event = {
 	}
 }
 
-# 打开经济统计窗口（custom_gui 事件窗口，GSM 式）。
-# 触发：market_view 国内市场说明框「经济统计」按钮（gfm_tab_stats_click）。
-# 关闭：由 GUI 里名为 close 的可见按钮（右上角那个绿 X，带 ESC 快捷键）承担，
-# 引擎对 diplomatic 窗口的 name = "close" 硬编码绑定；option 只作为引擎必需项存在，
-# 用 default_hide_option = yes 隐藏，不参与渲染。
-# 注意：不要给 option 写 custom_gui = "close"——引擎会去找名为 close 的 guiType，
-# 而全库（原版 + 创意工坊）没有任何一处这么用，日志会报
-# 「Tried to get gui_type [close] which does not exist」。
-# 事件 ID 只能是 namespace.数字（gfm.5），写成 gfm_ui.1 会报 invalid ID。
+# 打开经济统计窗口（custom_gui 事件窗口）。
+# 触发：market_view 国内市场说明框「经济统计」按钮。
+# 关闭：GUI 里名为 close 的可见按钮承担，option 仅引擎必需项，default_hide_option = yes 隐藏。
+# 不要给 option 写 custom_gui = "close"，引擎找不到该 guiType 会报错。
+# 事件 ID 只能是 namespace.数字。
 country_event = {
 	id = gfm.5
 	title = GFM_STATS_TITLE
