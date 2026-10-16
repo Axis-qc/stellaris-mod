@@ -2592,15 +2592,23 @@ gfm_ed_prc_dec = {
 gfm_ed_save = {
 	potential = { from = { check_variable = { which = gfm_ed_active value = 1 } } }
 	allow = { always = yes }
-	effect = { from = { custom_tooltip = GFM_TT_ED_SAVE
-		hidden_effect = { gfm_ed_commit = yes } } }
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_ED_SAVE
+			hidden_effect = { gfm_ed_commit = yes }
+		}
+	}
 }
 
 gfm_ed_cancel = {
 	potential = { from = { check_variable = { which = gfm_ed_active value = 1 } } }
 	allow = { always = yes }
-	effect = { from = { custom_tooltip = GFM_TT_ED_CANCEL
-		hidden_effect = { gfm_ed_cancel = yes } } }
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_ED_CANCEL
+			hidden_effect = { gfm_ed_cancel = yes }
+		}
+	}
 }
 
 
@@ -2620,22 +2628,154 @@ gfm_tab_stats_click = {
 	allow = { always = yes }
 	effect = {
 		from = {
+			# 每次打开都复位到第 1 页，避免上次翻到中途、这次打开直接落在半截。
+			set_variable = { which = gfm_rank_page value = 0 }
 			custom_tooltip = GFM_TT_STATS_OPEN
-			hidden_effect = { country_event = { id = gfm.4 } }
+			hidden_effect = { country_event = { id = gfm.5 } }
 		}
 	}
 }
 
-# 泛星系市场入口（占位：界面未实现，点击无效果）。
+# 泛星系市场入口（占位：界面未实现）。
+# 按钮恒禁用（灰显不可点）：potential 只判存在，allow 用 always = no 恒失败。
+# 悬停提示走 allow 里的 custom_tooltip fail_text——在 .gui 的 effectButtonType 节点上
+# 直接写 tooltip 键会引发加载崩溃（本项目已验证），故提示文案只能放在这里。
 gfm_galactic_noop = {
 	potential = { exists = from }
+	allow = {
+		custom_tooltip = {
+			fail_text = GFM_TT_GALACTIC
+			always = no
+		}
+	}
+	effect = { }
+}
+
+# ── 排行槽显隐：分页版，每页固定 10 行（对应 .gui 里 gfm_stats_row_01..10）──
+# potential 为假时整个按钮不渲染（不是灰显），空槽因此整行消失。
+# 判据 gfm_rank_NN_val：由 gfm_stats_rank_slot 写入，空槽置 0。
+# 注意：potential 只挡渲染、不挡布局占位，所以行数必须靠 .gui 写死 10 行来控制，
+# 不能靠 potential 收缩滚动区——这正是弃用滚动条的实测原因。
+
+gfm_stats_01 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_01_val value > 0 } }
+	}
 	allow = { always = yes }
 	effect = { }
 }
 
-# 排行 50 行共用。
-gfm_stats_row_noop = {
-	potential = { exists = from }
+gfm_stats_02 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_02_val value > 0 } }
+	}
 	allow = { always = yes }
 	effect = { }
+}
+
+gfm_stats_03 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_03_val value > 0 } }
+	}
+	allow = { always = yes }
+	effect = { }
+}
+
+gfm_stats_04 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_04_val value > 0 } }
+	}
+	allow = { always = yes }
+	effect = { }
+}
+
+gfm_stats_05 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_05_val value > 0 } }
+	}
+	allow = { always = yes }
+	effect = { }
+}
+
+gfm_stats_06 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_06_val value > 0 } }
+	}
+	allow = { always = yes }
+	effect = { }
+}
+
+gfm_stats_07 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_07_val value > 0 } }
+	}
+	allow = { always = yes }
+	effect = { }
+}
+
+gfm_stats_08 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_08_val value > 0 } }
+	}
+	allow = { always = yes }
+	effect = { }
+}
+
+gfm_stats_09 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_09_val value > 0 } }
+	}
+	allow = { always = yes }
+	effect = { }
+}
+
+gfm_stats_10 = {
+	potential = {
+		from = { check_variable = { which = gfm_rank_10_val value > 0 } }
+	}
+	allow = { always = yes }
+	effect = { }
+}
+
+# ── 翻页 ──
+# 页号 gfm_rank_page 从 0 起算。按钮改页号后立即重调 gfm_stats_fill_rank 重填本页 10 槽，
+# 不重开事件窗口（工坊 ER mod 的同窗口按钮即「改国家变量 → 窗口文本原地刷新」，
+# 见 ER_button_effects.txt 的 difficulty_selection_increasing 改 regular_difficulty_value）。
+# 不可翻时 allow 失败 → 按钮灰显不可点。
+gfm_stats_prev_page = {
+	potential = { exists = from }
+	allow = {
+		from = { check_variable = { which = gfm_rank_page value > 0 } }
+	}
+	effect = {
+		# hidden_effect：按钮 effect 的内容会被引擎当悬停提示渲染出来
+		# （gfm_stats_fill_rank 展开后逐国逐变量列一遍，长到离谱），
+		# 包一层 hidden_effect 即不显示提示，执行语义不变。
+		hidden_effect = {
+			from = {
+				change_variable = { which = gfm_rank_page value = -1 }
+				gfm_stats_fill_rank = yes
+			}
+		}
+	}
+}
+
+# 下一页判据：本页起点 (page+1)*10 仍小于总数 gfm_rank_count。
+# gfm_rank_page_next 由 gfm_stats_fill_rank 算好；未定义时 check_variable 恒假 → 按钮灰显，
+# 翻过一次后即正常。窗口刚打开时 gfm.5 的 immediate 已先跑过 fill_rank，故实际上必有值。
+gfm_stats_next_page = {
+	potential = { exists = from }
+	allow = {
+		from = {
+			check_variable = { which = gfm_rank_count value > gfm_rank_page_next }
+		}
+	}
+	effect = {
+		hidden_effect = {
+			from = {
+				change_variable = { which = gfm_rank_page value = 1 }
+				gfm_stats_fill_rank = yes
+			}
+		}
+	}
 }

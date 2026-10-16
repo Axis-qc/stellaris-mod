@@ -11,7 +11,7 @@ country_event = {
 	immediate = {
 		gfm_init = yes
 		every_owned_planet = {
-			add_building = building_gfm_market
+			# add_building = building_gfm_market
 		}
 	}
 }
@@ -28,7 +28,7 @@ country_event = {
 	}
 
 	immediate = {
-		# gfm_monthly 内部已调 gfm_ensure_scale，读档国家也会被兜底初始化
+		# gfm_monthly 内部已调 gfm_wealth_monthly，读档国家也会被兜底结算
 		gfm_monthly = yes
 	}
 }
@@ -62,13 +62,32 @@ country_event = {
 	}
 }
 
-# 打开经济统计窗口（custom_gui 事件窗口，GSM 式）。
-# 触发：market_view 国内市场说明框「经济统计」按钮（gfm_tab_stats_click）。
-# 关闭：option 的 custom_gui = "close" 绑定 GUI 右上角 X 元素，
-# default_hide_option = yes 使窗口随选项关闭。
-# 注意：事件 ID 只能是 namespace.数字（gfm.4），写成 gfm_ui.1 会报 invalid ID。
+# 月度定价，每月算一次。须排在 gfm.2 之后：此时本月资源变动已全部发生。
 country_event = {
 	id = gfm.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+	}
+
+	immediate = {
+		gfm_price_monthly = yes
+	}
+}
+
+# 打开经济统计窗口（custom_gui 事件窗口，GSM 式）。
+# 触发：market_view 国内市场说明框「经济统计」按钮（gfm_tab_stats_click）。
+# 关闭：由 GUI 里名为 close 的可见按钮（右上角那个绿 X，带 ESC 快捷键）承担，
+# 引擎对 diplomatic 窗口的 name = "close" 硬编码绑定；option 只作为引擎必需项存在，
+# 用 default_hide_option = yes 隐藏，不参与渲染。
+# 注意：不要给 option 写 custom_gui = "close"——引擎会去找名为 close 的 guiType，
+# 而全库（原版 + 创意工坊）没有任何一处这么用，日志会报
+# 「Tried to get gui_type [close] which does not exist」。
+# 事件 ID 只能是 namespace.数字（gfm.5），写成 gfm_ui.1 会报 invalid ID。
+country_event = {
+	id = gfm.5
 	title = GFM_STATS_TITLE
 	desc = GFM_STATS_DESC
 	diplomatic = yes
@@ -82,8 +101,122 @@ country_event = {
 
 	option = {
 		name = GFM_STATS_CLOSE_X
-		custom_gui = "close"
 		default_hide_option = yes
 		ai_chance = { factor = 1 }
+	}
+}
+
+# 单颗行星的人口财富结算：this = 行星（carrier），owner = 国家。
+# 由 gfm_monthly → gfm_wealth_monthly 逐星派发（用 carrier_event，见该效果的说明）。
+carrier_event = {
+	id = gfm.6
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		# 兜底铺人口财富修正矿藏：没有才加，不重刷（新殖民星靠这里，不必逐月遍历全部行星）。
+		if = {
+			limit = { NOT = { has_deposit = gfm_d_people } }
+			add_deposit = gfm_d_people
+		}
+
+		# ① 本月就业人口与工作单位（每 100 在职人口计 1 单位，后续人口侧数值都乘它）。
+		set_variable = { which = gfm_wjobs value = value:gfm_wjobs_value }
+		set_variable = { which = gfm_wunit value = value:gfm_wunit_value }
+
+		# 档位兜底：首次结算给 1 档，之后由棘轮逐月推进。
+		if = {
+			limit = { NOT = { is_variable_set = gfm_tier_food } }
+			set_variable = { which = gfm_tier_food value = 1 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_tier_energy } }
+			set_variable = { which = gfm_tier_energy value = 1 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_tier_minerals } }
+			set_variable = { which = gfm_tier_minerals value = 1 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_tier_consumer_goods } }
+			set_variable = { which = gfm_tier_consumer_goods value = 1 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_tier_alloys } }
+			set_variable = { which = gfm_tier_alloys value = 1 }
+		}
+
+		# ② 财富累积：存量加上增量，存量代表累积购买力，消费时才扣。
+		set_variable = { which = gfm_wgain value = value:gfm_wgain_value }
+		if = {
+			limit = { NOT = { is_variable_set = gfm_wealth } }
+			set_variable = { which = gfm_wealth value = 0 }
+		}
+		change_variable = { which = gfm_wealth value = gfm_wgain }
+		# 封顶防溢出：盈余长期累积没有意义，超过上限即视为满购买力。
+		if = {
+			limit = { check_variable = { which = gfm_wealth value > 100000 } }
+			set_variable = { which = gfm_wealth value = 100000 }
+		}
+
+		# ③ 应付总额与预算满足率（财富 ÷ 应付）。
+		set_variable = { which = gfm_wtotal value = value:gfm_wtotal_value }
+		set_variable = { which = gfm_wbudget value = value:gfm_wbudget_value }
+
+		# ④ 逐资源实得量：需求 × 该资源满足率（预算与仓库余量取小）。
+		set_variable = { which = gfm_wamt_food value = value:gfm_wamt_food_value }
+		set_variable = { which = gfm_wamt_energy value = value:gfm_wamt_energy_value }
+		set_variable = { which = gfm_wamt_minerals value = value:gfm_wamt_minerals_value }
+		set_variable = { which = gfm_wamt_consumer_goods value = value:gfm_wamt_consumer_goods_value }
+		set_variable = { which = gfm_wamt_alloys value = value:gfm_wamt_alloys_value }
+
+		# ⑤ 本月实付财富，从财富存量里扣。
+		set_variable = { which = gfm_wpaid value = value:gfm_wpaid_value }
+		subtract_variable = { which = gfm_wealth value = gfm_wpaid }
+		if = {
+			limit = { check_variable = { which = gfm_wealth value < 0 } }
+			set_variable = { which = gfm_wealth value = 0 }
+		}
+
+		# ⑥ 综合满足率：读仓库实时库存，必须在扣货之前算，否则永远读到扣空后的 0。
+		set_variable = { which = gfm_wfill value = value:gfm_wfill_value }
+
+		# ⑦ 从国家民间仓库扣货，货款等额进民间钱袋（内循环守恒）。
+		# owner 块内 prev 即本行星，用 prev. 回读刚算好的实得量与实付额。
+		owner = {
+			add_resource = { gfm_pool_food = -1 mult = prev.gfm_wamt_food }
+			add_resource = { gfm_pool_energy = -1 mult = prev.gfm_wamt_energy }
+			add_resource = { gfm_pool_minerals = -1 mult = prev.gfm_wamt_minerals }
+			add_resource = { gfm_pool_consumer_goods = -1 mult = prev.gfm_wamt_consumer_goods }
+			add_resource = { gfm_pool_alloys = -1 mult = prev.gfm_wamt_alloys }
+			add_resource = { gfm_civ_trade = 1 mult = prev.gfm_wpaid }
+		}
+
+		# ⑧ 档位棘轮：判定逻辑见 gfm_tier_ratchet 的说明（流量判定、阈值 = 基准价 × 1.5）。
+		# 本月需求已按旧档位算完，故本次变动下月生效。无下限，负档即负加成。
+		set_variable = { which = gfm_t_pwsurplus value = gfm_wgain }
+		subtract_variable = { which = gfm_t_pwsurplus value = gfm_wtotal }
+
+		gfm_tier_ratchet = { TIER = gfm_tier_food PRICE = gfm_price_food THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_energy PRICE = gfm_price_energy THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_minerals PRICE = gfm_price_minerals THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_consumer_goods PRICE = gfm_price_consumer_goods THRESH = 3.0 }
+		gfm_tier_ratchet = { TIER = gfm_tier_alloys PRICE = gfm_price_alloys THRESH = 6.0 }
+
+		# 矿藏说明的显示副本，保留两位小数（loc 无格式化语法，只能在此取整）。
+		set_variable = { which = gfm_dw_wealth value = gfm_wealth }
+		round_variable_to_closest = { which = gfm_dw_wealth value = 0.01 }
+		set_variable = { which = gfm_dw_jobs value = gfm_wjobs }
+		round_variable_to_closest = { which = gfm_dw_jobs value = 0.01 }
+		set_variable = { which = gfm_dw_fill value = gfm_wfill }
+		round_variable_to_closest = { which = gfm_dw_fill value = 0.01 }
+		set_variable = { which = gfm_dw_total value = gfm_wtotal }
+		round_variable_to_closest = { which = gfm_dw_total value = 0.01 }
+		set_variable = { which = gfm_dw_budget value = gfm_wbudget }
+		round_variable_to_closest = { which = gfm_dw_budget value = 0.01 }
+		set_variable = { which = gfm_dw_growth value = gfm_tier_food }
+		set_variable = { which = gfm_dw_housing value = gfm_tier_energy }
+		set_variable = { which = gfm_dw_jobseff value = gfm_tier_minerals }
+		set_variable = { which = gfm_dw_alloys value = gfm_tier_alloys }
+		set_variable = { which = gfm_dw_happiness value = gfm_tier_consumer_goods }
 	}
 }

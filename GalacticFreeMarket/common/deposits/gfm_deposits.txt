@@ -17,6 +17,9 @@ gfm_d_energy = {
 			gfm_civ_trade = 0.5
 		}
 	}
+
+	#自定义提示不会显示
+	# custom_tooltip = test_desc
 	station = shipclass_mining_station
 	is_for_colonizable = no
 	potential = { always = no }
@@ -39,6 +42,7 @@ gfm_d_minerals = {
 			gfm_civ_trade = 0.5
 		}
 	}
+	custom_tooltip = test_desc
 	station = shipclass_mining_station
 	is_for_colonizable = no
 	potential = { always = no }
@@ -110,3 +114,163 @@ gfm_d_alloys = {
 	potential = { always = no }
 	drop_weight = { weight = 0 }
 }
+# 人口财富修正矿藏。数值由 gfm.6 写成本星球变量，此处用 this. 直读；
+# is_for_colonizable = yes 才能挂上行星修正。
+gfm_d_people = {
+	icon = d_treasure_planet
+	category = deposit_cat_misc
+	is_for_colonizable = yes
+	potential = { always = no }
+	drop_weight = { weight = 0 }
+	custom_tooltip = gfm_d_people_tt
+
+	# 食物档位 → 人口增长，每档 +1%
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_tier_food
+		}
+		logistic_growth_mult = 0.01
+		mult = this.gfm_tier_food
+	}
+
+	# 能源档位 → 住房，每档 +50住房
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_tier_energy
+		}
+		planet_housing_add = 50
+		mult = this.gfm_tier_energy
+	}
+
+	# 矿物档位 → 岗位效率，每档 +1%
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_tier_minerals
+		}
+		planet_jobs_produces_mult = 0.01
+		mult = this.gfm_tier_minerals
+	}
+
+	# 合金档位 → 岗位效率，每档 +1%（与矿物档叠加）
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_tier_alloys
+		}
+		planet_jobs_produces_mult = 0.01
+		mult = this.gfm_tier_alloys
+	}
+
+	# 消费品档位 → 幸福度，每档 +1%
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_tier_consumer_goods
+		}
+		pop_happiness = 0.01
+		mult = this.gfm_tier_consumer_goods
+	}
+
+	# 满足率 → 稳定度
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_wfill
+		}
+		planet_stability_add = 5
+		mult = this.gfm_wfill
+	}
+
+	# 满足率过低 → 稳定度下降、犯罪度上升
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_wfill
+			check_variable = { which = gfm_wfill value < 0.5 }
+		}
+		planet_stability_add = -10
+		planet_crime_add = 10
+	}
+}
+
+# 	icon = d_mining_station
+# 	resources = {
+# 		category = orbital_mining_deposits
+# 		produces = {
+# 			alloys = -1
+# 			mult = this.aaaa
+# 		}
+# 		produces = {
+# 			food = -1
+# 			mult = -1
+# 		}
+# 		upkeep = {  }
+# 	}
+#
+# 	triggered_planet_modifier = {
+# 		potential =
+# 		key =
+# 		show_if_not_potential =
+# 		not_potential_override_text_key =
+# 		modifier =
+# 		description =
+# 		description_parameters =
+# 		show_only_custom_tooltip =
+# 		custom_tooltip =
+# 		mult =
+# 		multiplier =
+# 	}
+# 	triggered_planet_modifier = {
+# 		potential =
+# 		key =
+# 		show_if_not_potential =
+# 		not_potential_override_text_key =
+# 		modifier =
+# 		description =
+# 		description_parameters =
+# 		show_only_custom_tooltip =
+# 		custom_tooltip =
+# 		mult =
+# 		multiplier =
+# 	}
+# 	triggered_planet_pop_group_modifier_for_all = {
+# 		potential =
+# 		key =
+# 		show_if_not_potential =
+# 		not_potential_override_text_key =
+# 		modifier =
+# 		description =
+# 		description_parameters =
+# 		show_only_custom_tooltip =
+# 		custom_tooltip =
+# 		mult =
+# 		multiplier =
+# 	}
+# triggered_planet_pop_group_modifier_for_species = {
+# 	potential =
+# 	divide_over_pop_groups =
+# 	key =
+# 	show_if_not_potential =
+# 	not_potential_override_text_key =
+# 	modifier =
+# 	description =
+# 	description_parameters =
+# 	show_only_custom_tooltip =
+# 	custom_tooltip =
+# 	mult =
+# 	multiplier =
+# }
+# 	is_for_colonizable = yes
+# 	potential = { always = no }
+# 	drop_weight = { weight = 0 }
+# }

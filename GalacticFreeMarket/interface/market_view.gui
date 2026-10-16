@@ -2596,12 +2596,17 @@ guiTypes = {
           quadTextureSprite = "GFX_market_info_box"
           alwaysTransparent = yes
         }
+        # 说明文字移出可视区（引擎仍按名字找得到控件，不会因此出错）：
+        # 那句「泛星系贸易市场还没有建立…」已并入泛星系市场按钮的悬停提示（GFM_TT_GALACTIC），
+        # 框内只留上方【国内贸易市场】标题（market_state，在窗口之外）与两个入口按钮。
+        # market_leader 保持原位不动：原版语义下它与 market_info 互斥（市场已建立才显示领袖），
+        # 泛星系市场在 GFM 中未实现，故该块不会渲染。
         instantTextBoxType = {
           name = "market_info"
           font = "font_text_14"
-          position = { x = 10 y = 6 }
-          maxWidth = 288
-          maxHeight = 50
+          position = { x = -10000 y = -10000 }
+          maxWidth = 1
+          maxHeight = 1
           fixedSize = yes
           format = center
           vertical_alignment = center
@@ -2636,11 +2641,13 @@ guiTypes = {
             vertical_alignment = center
           }
         }
-        # GFM 入口按钮：经济统计（custom_gui 事件窗口）与泛星系市场（占位）。
+        # GFM 入口按钮：经济统计（打开 custom_gui 事件窗口）与泛星系市场（占位）。
+        # 泛星系市场按钮恒禁用灰显（button_effects 的 gfm_galactic_noop 里 allow = always = no），
+        # 悬停显示 GFM_TT_GALACTIC 那句说明；按钮节点本身不写 tooltip 键（会崩）。
         effectButtonType = {
           name = "gfm_stats_open_button"
           quadTextureSprite = "GFX_standard_button_142_34_button"
-          position = { x = 8 y = 60 }
+          position = { x = -4 y = 60 }
           size = { x = 142 y = 34 }
           buttonFont = "font_text_14"
           buttonText = "GFM_STATS_OPEN"
@@ -2650,7 +2657,7 @@ guiTypes = {
         effectButtonType = {
           name = "gfm_galactic_market_button"
           quadTextureSprite = "GFX_standard_button_142_34_button"
-          position = { x = 158 y = 60 }
+          position = { x = 146 y = 60 }
           size = { x = 142 y = 34 }
           buttonFont = "font_text_14"
           buttonText = "GFM_GALACTIC_MARKET"
@@ -2706,7 +2713,7 @@ guiTypes = {
           }
           containerWindowType = {
             name = "trade_grid_box"
-            position = { x = 10 y = 68 }
+            position = { x = 5 y = 68 }
             size = { width = 290 height = -5 }
             verticalScrollbar = "right_vertical_slider_thick_small"
             smooth_scrolling = yes
@@ -2948,14 +2955,14 @@ guiTypes = {
           }
           effectButtonType = {
             name = "gfm_ed_hex_bg"
-            position = { x = 0 y = 18 }
+            position = { x = 60 y = 18 }
             size = { x = 120 y = 40 }
-            quadTextureSprite = "GFX_hex_center_bg"
+            quadTextureSprite = "GFX_hex_bg_mirrored"
             effect = gfm_ed_noop
           }
           effectButtonType = {
             name = "gfm_ed_header_line"
-            position = { x = 0 y = 33 }
+            position = { x = 55 y = 33 }
             size = { x = 120 y = 6 }
             quadTextureSprite = "GFX_ui_line_center_tiny"
             effect = gfm_ed_noop
