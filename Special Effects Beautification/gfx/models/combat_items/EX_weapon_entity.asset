@@ -39,32 +39,47 @@ entity = {
     scale = 1
 }
 
-#实体激光测试
-#不靠谱
+#实体激光弹丸（红外激光用）
+#空 mesh 纯挂粒子，由 projectile_gfx_ballistic 驱动飞行
+#三个尺寸共用同一粒子，靠 entity 的 scale 分档（同 thorn_cannon_s/m/l 模式）
 entity = {
     name = "ex_jiguang_weapon_cs"
-    pdxmesh = "no_weapon_entity_1"
+    pdxmesh = "no_weapon_entity"
 
-    cull_radius = 200.0    # 渲染剔除半径 (摄像机距离超过此值时不渲染此实体)
+    cull_radius = 20.0    # 渲染剔除半径 (摄像机距离超过此值时不渲染此实体)
     default_state = idle
     state = {
-        name = "idle" animation = "idle"
+        name = "idle"
         state_time = 10 looping = no
-        start_event = { time = 0 particle = "ex_jiguang_weapon" keep_particle = yes }
-        start_event = { trigger_once = yes time = 0 node = exhaust particle = "ex_jiguang_weapon_1" keep_particle = yes }
+        event = { time = 0 particle = "ex_jiguang_weapon" keep_particle = yes }
+    }
+    scale = 1        #小型
+}
+entity = {
+    name = "ex_jiguang_weapon_cs_m"
+    pdxmesh = "no_weapon_entity"
 
-    }
+    cull_radius = 20.0
+    default_state = idle
     state = {
-        name = "stop"
-        looping = no
-        #state_time = 2.0
-        chance = 1
-        #animation = "miss"
-        time_offset = { 0 1.5 }
-        #animation_blend_time = 0.5
-        start_event = { trigger_once = yes time = 0 node = exhaust particle = "ex_jiguang_weapon_1" keep_particle = yes }
+        name = "idle"
+        state_time = 10 looping = no
+        event = { time = 0 particle = "ex_jiguang_weapon" keep_particle = yes }
     }
-    scale = 1
+    scale = 1.25     #中型：对齐原 @medium_width 2.5 / @small_width 2
+}
+entity = {
+    name = "ex_jiguang_weapon_cs_l"
+    pdxmesh = "no_weapon_entity"
+
+    cull_radius = 20.0
+    default_state = idle
+    state = {
+        name = "idle"
+        state_time = 10 looping = no
+        event = { time = 0 particle = "ex_jiguang_weapon" keep_particle = yes }
+    }
+    scale = 1.5      #大型：对齐原 @large_width 3 / @small_width 2
 }
 #实弹点防御
 #高射炮曳光弹 - 灰白 粒子
