@@ -1,0 +1,190 @@
+# 殖民地 AI 托管：脚本效果
+
+# 开启托管 — 作用域星球，owner 为发起玩家
+br_custodian_start_effect = {
+	save_event_target_as = br_custodian_target_planet
+	owner = {
+		save_event_target_as = br_custodian_overlord
+	}
+
+	# 已有托管国则复用，多颗托管星球共用一个
+	if = {
+		limit = {
+			event_target:br_custodian_overlord = {
+				any_subject = {
+					is_country_type = br_custodian
+				}
+			}
+		}
+		event_target:br_custodian_overlord = {
+			random_subject = {
+				limit = {
+					is_country_type = br_custodian
+				}
+				save_event_target_as = br_custodian_country
+			}
+		}
+	}
+	else = {
+		event_target:br_custodian_overlord = {
+			create_country = {
+				name = "BR_CUSTODIAN_NAME"
+				adjective = "BR_CUSTODIAN_ADJ"
+				authority = auth_democratic
+				civics = {
+					civic = civic_idealistic_foundation
+				}
+				origin = origin_default
+				ethos = {
+					ethic = ethic_egalitarian
+				}
+				flag = random
+				species = event_target:br_custodian_overlord.species
+				type = br_custodian
+				# 建国时无殖民地，跳过初始殖民地校验
+				ignore_initial_colony_error = yes
+				effect = {
+					save_event_target_as = br_custodian_country
+					establish_communications_no_message = event_target:br_custodian_overlord
+					add_modifier = {
+						modifier = br_custodian_loyalty
+					}
+				}
+			}
+		}
+	}
+
+	# 复用旧托管国时补挂忠诚修正
+	event_target:br_custodian_country = {
+		if = {
+			limit = {
+				NOT = {
+					has_modifier = br_custodian_loyalty
+				}
+			}
+			add_modifier = {
+				modifier = br_custodian_loyalty
+			}
+		}
+	}
+
+	# 仅首颗托管星球需要设首府
+	event_target:br_custodian_country = {
+		if = {
+			limit = {
+				num_owned_planets = 0
+			}
+			set_country_flag = br_custodian_needs_capital
+		}
+	}
+
+	# 过户星球，只动星球不碰恒星基地
+	event_target:br_custodian_target_planet = {
+		set_owner = event_target:br_custodian_country
+		remove_all_buildings = yes
+		validate_planet_buildings_and_districts = yes
+		set_timed_carrier_flag = {
+			flag = ignore_ai_building_limitations
+			days = 1
+		}
+
+		# 补一区划提供首府所需的槽位
+		if = {
+			limit = {
+				NOT = {
+					has_district = district_br_custodian_city
+				}
+			}
+			add_district_and_planet_size_if_needed_effect = {
+				district = district_br_custodian_city
+			}
+		}
+
+		if = {
+			limit = {
+				owner = {
+					has_country_flag = br_custodian_needs_capital
+				}
+			}
+			owner = {
+				remove_country_flag = br_custodian_needs_capital
+			}
+			set_capital = yes
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_building = building_br_custodian_capital
+				}
+			}
+			add_building = building_br_custodian_capital
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_building = building_br_custodian_energy_center
+				}
+			}
+			add_building = building_br_custodian_energy_center
+		}
+	}
+
+	# 立附属
+	event_target:br_custodian_country = {
+		if = {
+			limit = {
+				NOT = {
+					has_overlord = event_target:br_custodian_overlord
+				}
+			}
+			set_subject_of = {
+				who = event_target:br_custodian_overlord
+				preset = preset_br_custodian
+			}
+		}
+	}
+}
+
+# 收回单颗托管星球 — 作用域星球，该星球当前属于托管国
+br_custodian_reclaim_effect = {
+	save_event_target_as = br_custodian_target_planet
+	owner = {
+		save_event_target_as = br_custodian_reclaim_country
+	}
+	event_target:br_custodian_reclaim_country = {
+		overlord = {
+			save_event_target_as = br_custodian_reclaim_overlord
+		}
+	}
+
+	event_target:br_custodian_target_planet = {
+		set_owner = event_target:br_custodian_reclaim_overlord
+		if = {
+			limit = {
+				has_building = building_br_custodian_energy_center
+			}
+			remove_building = building_br_custodian_energy_center
+		}
+		validate_planet_buildings_and_districts = yes
+	}
+}
+
+# 收回全部托管星球 — 作用域国家，宗主
+br_custodian_reclaim_all_effect = {
+	save_event_target_as = br_custodian_reclaim_overlord
+	every_subject = {
+		limit = {
+			is_country_type = br_custodian
+		}
+		every_owned_planet = {
+			set_owner = event_target:br_custodian_reclaim_overlord
+			if = {
+				limit = {
+					has_building = building_br_custodian_energy_center
+				}
+				remove_building = building_br_custodian_energy_center
+			}
+			validate_planet_buildings_and_districts = yes
+		}
+	}
+}

@@ -1,0 +1,78 @@
+# 殖民地 AI 托管：决议
+
+# 开启托管 — 作用于自有殖民地
+br_custodian_start_decision = {
+	owned_planets_only = yes
+	important = yes
+	sound = event_administrative_work
+	icon = decision_colony_settlement
+
+	resources = {
+		category = decisions
+		cost = {
+			influence = @br_custodian_influence_cost
+		}
+	}
+
+	potential = {
+		is_colony = yes
+		# 首都不可托管
+		is_capital = no
+		exists = owner
+		owner = {
+			NOT = {
+				is_country_type = br_custodian
+			}
+			# 重心建筑用 job_technician_add，格式塔无此岗位
+			is_gestalt = no
+		}
+	}
+
+	allow = {
+		owner = {
+			has_resource = {
+				type = influence
+				amount >= @br_custodian_influence_cost
+			}
+		}
+	}
+
+	effect = {
+		custom_tooltip = br_custodian_start_decision_tt
+		br_custodian_start_effect = yes
+	}
+}
+
+# 收回托管 — 作用于托管星球，potential 用 from 校验宗主身份
+br_custodian_reclaim_decision = {
+	owned_planets_only = yes
+	important = yes
+	sound = event_administrative_work
+	icon = decision_banish
+
+	resources = {
+		category = decisions
+	}
+
+	potential = {
+		exists = from
+		exists = owner
+		owner = {
+			is_country_type = br_custodian
+			overlord = {
+				is_same_value = from
+			}
+		}
+	}
+
+	allow = {
+		owner = {
+			exists = overlord
+		}
+	}
+
+	effect = {
+		custom_tooltip = br_custodian_reclaim_decision_tt
+		br_custodian_reclaim_effect = yes
+	}
+}

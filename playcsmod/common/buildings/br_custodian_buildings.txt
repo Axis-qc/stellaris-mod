@@ -1,0 +1,101 @@
+# 殖民地 AI 托管：建筑
+
+# 托管首府 — 托管国为非正规帝国，原版首府在此失效，需自带
+building_br_custodian_capital = {
+	# 复用原版图标，避免 missing texture
+	icon = building_capital
+	capital = yes
+	can_build = no
+	can_demolish = no
+	can_be_ruined = no
+	can_be_disabled = no
+	position_priority = 0
+	capital_tier = 1
+	base_buildtime = 1
+
+	category = government
+
+	building_sets = {
+		government
+	}
+
+	potential = {
+		exists = owner
+		owner = {
+			is_country_type = br_custodian
+		}
+	}
+
+	# 收回后换回玩家的正规首府
+	convert_to = {
+		building_colony_shelter
+		building_capital
+		building_machine_capital
+		building_hive_capital
+		building_deployment_post
+	}
+
+	planet_modifier = {
+		planet_housing_add = 400
+		planet_amenities_add = 400
+		planet_crime_add = -20
+	}
+}
+
+# 能量币重心 — 岗位 / 住房 / 舒适度 / 犯罪 = 系数 x 星球 size
+building_br_custodian_energy_center = {
+	# 复用原版图标，避免 missing texture
+	icon = building_energy_grid
+	base_buildtime = 1
+	planet_limit = 1
+	can_build = no
+	can_demolish = no
+	can_be_ruined = no
+	can_be_disabled = no
+
+	category = resource
+
+	building_sets = {
+		generator
+		government
+	}
+
+	potential = {
+		exists = owner
+		owner = {
+			is_country_type = br_custodian
+		}
+	}
+
+	# 收回归还后自动拆除
+	destroy_trigger = {
+		exists = owner
+		NOT = {
+			owner = {
+				is_country_type = br_custodian
+			}
+		}
+	}
+
+	triggered_planet_modifier = {
+		potential = {
+			always = yes
+		}
+		modifier = {
+			job_technician_add = @br_custodian_energy_jobs
+		}
+		mult = value:br_custodian_scale
+	}
+
+	triggered_planet_modifier = {
+		potential = {
+			always = yes
+		}
+		modifier = {
+			planet_housing_add = @br_custodian_housing
+			planet_amenities_add = @br_custodian_amenities
+			planet_crime_add = @br_custodian_crime
+		}
+		mult = value:br_custodian_scale
+	}
+}

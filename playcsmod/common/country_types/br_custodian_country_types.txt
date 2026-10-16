@@ -1,0 +1,52 @@
+# 殖民地 AI 托管国：国家类型
+# 不满足 is_regular_empire，故自带首府（见 br_custodian_buildings.txt）
+
+br_custodian = {
+	show_in_contacts_list = no
+	observable = no
+	has_difficulty_bonuses = no
+	has_deficits = no
+	pop_growth = yes
+	can_planets_be_attacked = yes
+	enforces_borders = no
+	needs_survey = no
+	share_communications = no
+	# 不可改为 no：月度忠诚兜底事件走 on_monthly_pulse_country
+	has_pulse_events = yes
+	piracy_risk = no
+
+	ai = {
+		enabled = no
+		declare_war = no
+		colonizer = no
+		internal_policies = no
+		modification = no
+		construction = no
+		tech = no
+		espionage = no
+	}
+
+	faction = {
+		hostile = no
+		needs_border_access = no
+		# 不生成边界，避免抢玩家星系的恒星基地
+		generate_borders = no
+		needs_colony = yes
+		auto_delete = yes
+		hostile_when_attacked = yes
+		intel_effects_surveyed = no
+	}
+
+	modules = {
+		standard_event_module = {}
+		# standard_economy_module 不可删：月产量要能被 resource_subsidies 结算
+		standard_economy_module = {}
+		standard_leader_module = {}
+		standard_pop_factions_module = {}
+		standard_species_rights_module = {}
+		basic_technology_module = {}
+		exclusive_diplomacy_module = {
+			contact_rule = on_action_only
+		}
+	}
+}
