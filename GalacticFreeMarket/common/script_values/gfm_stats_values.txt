@@ -1,34 +1,10 @@
 # 银河自由市场 — 经济统计面板数值计算（GDP / CPI / 产出分解）
 # 求值作用域：国家（resource_revenue_compare / resource_expenses_compare 均为国家 trigger）。
-# GDP = Σ 各资源月净流量 × 折算价，单位 trade。
+# GDP 为总产值口径：Σ 各资源月产出 × 折算价，单位 trade。消费品与合金的产出价值已含
+# 吃掉的矿物，直接全加会把矿物计两遍，未扣中间投入，近似增加值口径用。
+# 折算价两套：基准价算实际 GDP（跨月可比），玩家侧市场价 gfm_pprice_* 算名义 GDP。
 
-# 一、各资源月净流量（产出 − 消耗）
-gfm_stats_net_energy_value = {
-	add = value:gfm_pout_energy_value
-	subtract = value:gfm_pcon_energy_value
-}
-
-gfm_stats_net_minerals_value = {
-	add = value:gfm_pout_minerals_value
-	subtract = value:gfm_pcon_minerals_value
-}
-
-gfm_stats_net_food_value = {
-	add = value:gfm_pout_food_value
-	subtract = value:gfm_pcon_food_value
-}
-
-gfm_stats_net_consumer_goods_value = {
-	add = value:gfm_pout_consumer_goods_value
-	subtract = value:gfm_pcon_consumer_goods_value
-}
-
-gfm_stats_net_alloys_value = {
-	add = value:gfm_pout_alloys_value
-	subtract = value:gfm_pcon_alloys_value
-}
-
-# 二、月产出折价（产出 × 基准价）
+# 一、月产出折价（产出 × 基准价），实际 GDP 与面板产出分解共用
 gfm_vout_energy_value = {
 	add = value:gfm_pout_energy_value
 	multiply = @gfm_base_energy
@@ -54,6 +30,34 @@ gfm_vout_alloys_value = {
 	multiply = @gfm_base_alloys
 }
 
+# 二、月产出折名义价（产出 × 玩家侧市场价）。
+# 读落盘价格快照 gfm_px_player_*，不实时求 gfm_pprice_*：定价当天快照已刷新为当月库存，
+# 实时求值的库存差恒为零，pprice 恒等于基准价，名义会与实际永远相等（2026-10-18 日志实锤）。
+gfm_vnom_energy_value = {
+	add = value:gfm_pout_energy_value
+	multiply = gfm_px_player_energy
+}
+
+gfm_vnom_minerals_value = {
+	add = value:gfm_pout_minerals_value
+	multiply = gfm_px_player_minerals
+}
+
+gfm_vnom_food_value = {
+	add = value:gfm_pout_food_value
+	multiply = gfm_px_player_food
+}
+
+gfm_vnom_consumer_goods_value = {
+	add = value:gfm_pout_consumer_goods_value
+	multiply = gfm_px_player_consumer_goods
+}
+
+gfm_vnom_alloys_value = {
+	add = value:gfm_pout_alloys_value
+	multiply = gfm_px_player_alloys
+}
+
 # 三、unity 按基准能源价折算
 gfm_stats_unity_value = {
 	base = 0
@@ -65,33 +69,23 @@ gfm_stats_unity_value = {
 	multiply = @gfm_base_energy
 }
 
-# 四、实际 GDP（基准价折 trade）
+# 实际 GDP（产出 × 基准价求和）
 gfm_stats_gdp_real_value = {
-	add = value:gfm_stats_net_energy_value
-	multiply = @gfm_base_energy
-	add = value:gfm_stats_net_minerals_value
-	multiply = @gfm_base_minerals
-	add = value:gfm_stats_net_food_value
-	multiply = @gfm_base_food
-	add = value:gfm_stats_net_consumer_goods_value
-	multiply = @gfm_base_consumer_goods
-	add = value:gfm_stats_net_alloys_value
-	multiply = @gfm_base_alloys
+	add = value:gfm_vout_energy_value
+	add = value:gfm_vout_minerals_value
+	add = value:gfm_vout_food_value
+	add = value:gfm_vout_consumer_goods_value
+	add = value:gfm_vout_alloys_value
 	add = value:gfm_stats_unity_value
 }
 
-# 五、名义 GDP（玩家市场价折 trade）
+# 名义 GDP（产出 × 玩家市场价求和）
 gfm_stats_gdp_nominal_value = {
-	add = value:gfm_stats_net_energy_value
-	multiply = value:gfm_pprice_energy_value
-	add = value:gfm_stats_net_minerals_value
-	multiply = value:gfm_pprice_minerals_value
-	add = value:gfm_stats_net_food_value
-	multiply = value:gfm_pprice_food_value
-	add = value:gfm_stats_net_consumer_goods_value
-	multiply = value:gfm_pprice_consumer_goods_value
-	add = value:gfm_stats_net_alloys_value
-	multiply = value:gfm_pprice_alloys_value
+	add = value:gfm_vnom_energy_value
+	add = value:gfm_vnom_minerals_value
+	add = value:gfm_vnom_food_value
+	add = value:gfm_vnom_consumer_goods_value
+	add = value:gfm_vnom_alloys_value
 	add = value:gfm_stats_unity_value
 }
 
