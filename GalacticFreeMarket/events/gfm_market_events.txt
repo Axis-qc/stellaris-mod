@@ -60,9 +60,10 @@ country_event = {
 			limit = { check_variable = { which = gfm_stats_phase value > 2 } }
 			set_variable = { which = gfm_stats_phase value = 0 }
 		}
-		# 本月轮到 phase 0 的国家算 GDP。
+		# 本月轮到 phase 0 的国家：先定价再算 GDP，价格与 GDP 同节奏刷新。
 		if = {
 			limit = { check_variable = { which = gfm_stats_phase value = 0 } }
+			gfm_price_monthly = yes
 			gfm_stats_calc = yes
 		}
 	}
@@ -108,18 +109,41 @@ country_event = {
 	}
 }
 
-# 单颗行星的人口财富结算：this = 行星（carrier），owner = 国家。
+# 单颗行星的民生监测与民间产业结算：this = 行星（carrier），owner = 国家。
 # 由 gfm_monthly → gfm_wealth_monthly 逐星派发（用 carrier_event，见该效果的说明）。
 carrier_event = {
 	id = gfm.6
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
-		# 兜底铺人口财富修正矿藏：没有才加，不重刷（新殖民星靠这里，不必逐月遍历全部行星）。
+		# 兜底铺民生监测与民间产业矿藏：没有才加，不重刷（新殖民星靠这里，不必逐月遍历全部行星）。
 		if = {
-			limit = { NOT = { has_deposit = gfm_d_people } }
-			add_deposit = gfm_d_people
+			limit = { NOT = { has_deposit = gfm_d_livelihood } }
+			add_deposit = gfm_d_livelihood
 		}
+		if = {
+			limit = { NOT = { has_deposit = gfm_d_industry } }
+			add_deposit = gfm_d_industry
+		}
+
+		# ① 民间产业的人口基数：按阶层导出在册人口（劳工/专家），产业矿藏的 multiplier 直读。
+		# 统治者不计产业。格式塔无此二阶层，导出为 0，产业自然为零。
+		export_trigger_value_to_variable = {
+			trigger = count_owned_pop_amount
+			parameters = { limit = { is_pop_category = worker } }
+			variable = gfm_pops_worker
+		}
+		export_trigger_value_to_variable = {
+			trigger = count_owned_pop_amount
+			parameters = { limit = { is_pop_category = specialist } }
+			variable = gfm_pops_spec
+		}
+		# 产业税基 = 劳工×0.09 货 + 专家×0.02 货，再乘税率 0.3；与「产 1 货交 0.3」同口径。
+		set_variable = { which = gfm_civind_tax value = gfm_pops_worker }
+		multiply_variable = { which = gfm_civind_tax value = 0.027 }
+		set_variable = { which = gfm_tmp_civind value = gfm_pops_spec }
+		multiply_variable = { which = gfm_tmp_civind value = 0.006 }
+		change_variable = { which = gfm_civind_tax value = gfm_tmp_civind }
 
 		# ① 本月就业人口与工作单位（每 100 在职人口计 1 单位，后续人口侧数值都乘它）。
 		set_variable = { which = gfm_wjobs value = value:gfm_wjobs_value }
@@ -171,8 +195,9 @@ carrier_event = {
 		set_variable = { which = gfm_want_consumer_goods value = value:gfm_wamt_consumer_goods_value }
 		set_variable = { which = gfm_want_alloys value = value:gfm_wamt_alloys_value }
 
-		# ⑤ 本月实付财富，从财富存量里扣。
+		# ⑤ 本月实付财富与民间应收货款（中价口径），从财富存量里扣实付。
 		set_variable = { which = gfm_wpaid value = value:gfm_wpaid_value }
+		set_variable = { which = gfm_wcivrecv value = value:gfm_wcivrecv_value }
 		subtract_variable = { which = gfm_wealth value = gfm_wpaid }
 		if = {
 			limit = { check_variable = { which = gfm_wealth value < 0 } }
