@@ -38,163 +38,163 @@ gfm_select_res = {
 # 池子与月净增的显示副本（0.01 精度）；界面只读 gfm_disp_*。
 gfm_sync_reserve_disp = {
 	# ── 民间钱袋余额（建筑 desc 显示用）──
-	set_variable = { which = gfm_disp_civ_purse value = value:gfm_civ_trade_value }
-	round_variable_to_closest = { which = gfm_disp_civ_purse value = 1 }
+	set_variable = { which = gfm_ui_civ_purse value = value:gfm_civ_trade_value }
+	round_variable_to_closest = { which = gfm_ui_civ_purse value = 1 }
 
-	set_variable = { which = gfm_disp_reserve_energy value = value:gfm_pool_energy_value }
-	round_variable_to_closest = { which = gfm_disp_reserve_energy value = 0.01 }
-	set_variable = { which = gfm_disp_reserve_minerals value = value:gfm_pool_minerals_value }
-	round_variable_to_closest = { which = gfm_disp_reserve_minerals value = 0.01 }
-	set_variable = { which = gfm_disp_reserve_food value = value:gfm_pool_food_value }
-	round_variable_to_closest = { which = gfm_disp_reserve_food value = 0.01 }
-	set_variable = { which = gfm_disp_reserve_consumer_goods value = value:gfm_pool_consumer_goods_value }
-	round_variable_to_closest = { which = gfm_disp_reserve_consumer_goods value = 0.01 }
-	set_variable = { which = gfm_disp_reserve_alloys value = value:gfm_pool_alloys_value }
-	round_variable_to_closest = { which = gfm_disp_reserve_alloys value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_energy value = value:gfm_pool_energy_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_energy value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_minerals value = value:gfm_pool_minerals_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_minerals value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_food value = value:gfm_pool_food_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_food value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_consumer_goods value = value:gfm_pool_consumer_goods_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_alloys value = value:gfm_pool_alloys_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_alloys value = 0.01 }
 
-	set_variable = { which = gfm_disp_inject_energy value = value:gfm_fill_energy_value }
-	round_variable_to_closest = { which = gfm_disp_inject_energy value = 0.01 }
-	set_variable = { which = gfm_disp_inject_minerals value = value:gfm_fill_minerals_value }
-	round_variable_to_closest = { which = gfm_disp_inject_minerals value = 0.01 }
-	set_variable = { which = gfm_disp_inject_food value = value:gfm_fill_food_value }
-	round_variable_to_closest = { which = gfm_disp_inject_food value = 0.01 }
-	set_variable = { which = gfm_disp_inject_consumer_goods value = value:gfm_fill_consumer_goods_value }
-	round_variable_to_closest = { which = gfm_disp_inject_consumer_goods value = 0.01 }
-	set_variable = { which = gfm_disp_inject_alloys value = value:gfm_fill_alloys_value }
-	round_variable_to_closest = { which = gfm_disp_inject_alloys value = 0.01 }
+	set_variable = { which = gfm_ui_inject_energy value = value:gfm_fill_energy_value }
+	round_variable_to_closest = { which = gfm_ui_inject_energy value = 0.01 }
+	set_variable = { which = gfm_ui_inject_minerals value = value:gfm_fill_minerals_value }
+	round_variable_to_closest = { which = gfm_ui_inject_minerals value = 0.01 }
+	set_variable = { which = gfm_ui_inject_food value = value:gfm_fill_food_value }
+	round_variable_to_closest = { which = gfm_ui_inject_food value = 0.01 }
+	set_variable = { which = gfm_ui_inject_consumer_goods value = value:gfm_fill_consumer_goods_value }
+	round_variable_to_closest = { which = gfm_ui_inject_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_ui_inject_alloys value = value:gfm_fill_alloys_value }
+	round_variable_to_closest = { which = gfm_ui_inject_alloys value = 0.01 }
 }
 
 # 显示值（顶部单价行与档位总额跟随 gfm_selected）
-# gfm_disp_civrecv 为玩家买入时民间钱袋每单位实收，gfm_disp_civpaid 为玩家卖出时每单位实付。
+# gfm_ui_civrecv 为玩家买入时民间钱袋每单位实收，gfm_ui_civpaid 为玩家卖出时每单位实付。
 gfm_sync_display = {
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 1 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_energy }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_energy }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_energy_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_energy_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_energy_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_energy }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_energy }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_energy_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_energy_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_energy_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 2 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_minerals }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_minerals }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_minerals_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_minerals_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_minerals_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_minerals }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_minerals }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_minerals_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_minerals_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_minerals_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 3 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_food }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_food }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_food_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_food_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_food_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_food }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_food }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_food_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_food_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_food_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 4 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_consumer_goods }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_consumer_goods }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_consumer_goods_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_consumer_goods_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_consumer_goods_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_consumer_goods }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_consumer_goods }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_consumer_goods_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_consumer_goods_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_consumer_goods_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 5 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_alloys }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_alloys }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_alloys_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_alloys_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_alloys_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_alloys }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_alloys }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_alloys_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_alloys_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_alloys_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 6 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_volatile_motes }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_volatile_motes }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_volatile_motes_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_volatile_motes_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_volatile_motes_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_volatile_motes }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_volatile_motes }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_volatile_motes_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_volatile_motes_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_volatile_motes_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 7 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_exotic_gases }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_exotic_gases }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_exotic_gases_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_exotic_gases_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_exotic_gases_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_exotic_gases }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_exotic_gases }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_exotic_gases_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_exotic_gases_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_exotic_gases_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 8 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_rare_crystals }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_rare_crystals }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_rare_crystals_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_rare_crystals_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_rare_crystals_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_rare_crystals }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_rare_crystals }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_rare_crystals_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_rare_crystals_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_rare_crystals_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 9 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_sr_living_metal }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_sr_living_metal }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_sr_living_metal_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_sr_living_metal_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_sr_living_metal_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_sr_living_metal }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_sr_living_metal }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_sr_living_metal_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_sr_living_metal_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_sr_living_metal_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 10 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_sr_zro }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_sr_zro }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_sr_zro_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_sr_zro_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_sr_zro_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_sr_zro }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_sr_zro }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_sr_zro_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_sr_zro_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_sr_zro_value }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 11 } }
-		set_variable = { which = gfm_disp_price_buy value = gfm_price_sr_dark_matter }
-		set_variable = { which = gfm_disp_price_sell value = gfm_sell_sr_dark_matter }
-		set_variable = { which = gfm_disp_civrecv value = value:gfm_csell_sr_dark_matter_value }
-		set_variable = { which = gfm_disp_civpaid value = value:gfm_cbuy_sr_dark_matter_value }
-		set_variable = { which = gfm_disp_reserve value = value:gfm_pool_sr_dark_matter_value }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_sr_dark_matter }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_sr_dark_matter }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_sr_dark_matter_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_sr_dark_matter_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_sr_dark_matter_value }
 	}
 }
 
 # 由显示单价算第 $N$ 档（数量 $AMT$）的总价与总收益。
 # clamp 内联：本效果处于月度链第 4 层，再调 gfm_clamp 即第 5 层触顶。
 gfm_disp_tier = {
-	set_variable = { which = gfm_disp_cost_$N$ value = gfm_disp_price_buy }
-	multiply_variable = { which = gfm_disp_cost_$N$ value = $AMT$ }
+	set_variable = { which = gfm_ui_cost_$N$ value = gfm_ui_price_buy }
+	multiply_variable = { which = gfm_ui_cost_$N$ value = $AMT$ }
 	if = {
-		limit = { check_variable = { which = gfm_disp_cost_$N$ value > 1000000 } }
-		set_variable = { which = gfm_disp_cost_$N$ value = 1000000 }
+		limit = { check_variable = { which = gfm_ui_cost_$N$ value > 1000000 } }
+		set_variable = { which = gfm_ui_cost_$N$ value = 1000000 }
 	}
-	round_variable_to_closest = { which = gfm_disp_cost_$N$ value = 1 }
+	round_variable_to_closest = { which = gfm_ui_cost_$N$ value = 1 }
 
-	set_variable = { which = gfm_disp_gain_$N$ value = gfm_disp_price_sell }
-	multiply_variable = { which = gfm_disp_gain_$N$ value = $AMT$ }
+	set_variable = { which = gfm_ui_gain_$N$ value = gfm_ui_price_sell }
+	multiply_variable = { which = gfm_ui_gain_$N$ value = $AMT$ }
 	if = {
-		limit = { check_variable = { which = gfm_disp_gain_$N$ value > 1000000 } }
-		set_variable = { which = gfm_disp_gain_$N$ value = 1000000 }
+		limit = { check_variable = { which = gfm_ui_gain_$N$ value > 1000000 } }
+		set_variable = { which = gfm_ui_gain_$N$ value = 1000000 }
 	}
-	round_variable_to_closest = { which = gfm_disp_gain_$N$ value = 1 }
+	round_variable_to_closest = { which = gfm_ui_gain_$N$ value = 1 }
 }
 
 # 当前选中量的总额（界面底部两行）。
 # 注意：clamp 内联原因同 gfm_disp_tier。
 gfm_disp_totals = {
-	set_variable = { which = gfm_disp_total_cost value = gfm_disp_price_buy }
-	multiply_variable = { which = gfm_disp_total_cost value = gfm_amount }
+	set_variable = { which = gfm_ui_total_cost value = gfm_ui_price_buy }
+	multiply_variable = { which = gfm_ui_total_cost value = gfm_amount }
 	if = {
-		limit = { check_variable = { which = gfm_disp_total_cost value > 1000000 } }
-		set_variable = { which = gfm_disp_total_cost value = 1000000 }
+		limit = { check_variable = { which = gfm_ui_total_cost value > 1000000 } }
+		set_variable = { which = gfm_ui_total_cost value = 1000000 }
 	}
-	round_variable_to_closest = { which = gfm_disp_total_cost value = 1 }
+	round_variable_to_closest = { which = gfm_ui_total_cost value = 1 }
 
-	set_variable = { which = gfm_disp_total_gain value = gfm_disp_price_sell }
-	multiply_variable = { which = gfm_disp_total_gain value = gfm_amount }
+	set_variable = { which = gfm_ui_total_gain value = gfm_ui_price_sell }
+	multiply_variable = { which = gfm_ui_total_gain value = gfm_amount }
 	if = {
-		limit = { check_variable = { which = gfm_disp_total_gain value > 1000000 } }
-		set_variable = { which = gfm_disp_total_gain value = 1000000 }
+		limit = { check_variable = { which = gfm_ui_total_gain value > 1000000 } }
+		set_variable = { which = gfm_ui_total_gain value = 1000000 }
 	}
-	round_variable_to_closest = { which = gfm_disp_total_gain value = 1 }
+	round_variable_to_closest = { which = gfm_ui_total_gain value = 1 }
 }
 
 # 月度把民间利润【累加】进民间仓库 —— 这是仓库的进货动作。
@@ -316,32 +316,32 @@ gfm_monthly = {
 
 # 付玩家原材料费：额 = 实际填充的加工岗/消费岗 × 每岗位单价（脚本值已算好）。
 gfm_civ_pay = {
-	set_variable = { which = gfm_t_payroll value = value:gfm_civ_payroll_value }
-	gfm_clamp = { VAR = gfm_t_payroll MIN = 0 MAX = 1000000 }
-	round_variable_to_closest = { which = gfm_t_payroll value = 1 }
+	set_variable = { which = gfm_tmp_payroll value = value:gfm_civ_payroll_value }
+	gfm_clamp = { VAR = gfm_tmp_payroll MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_payroll value = 1 }
 
 	if = {
-		limit = { check_variable = { which = gfm_t_payroll value >= 1 } }
+		limit = { check_variable = { which = gfm_tmp_payroll value >= 1 } }
 
 		# 民间钱袋余额（副本，便于比较）。
-		set_variable = { which = gfm_t_purse value = value:gfm_civ_trade_value }
+		set_variable = { which = gfm_tmp_purse value = value:gfm_civ_trade_value }
 
 		# 是否付得起：用差值与原应付额比较（check_variable 的右值只能是
-		set_variable = { which = gfm_t_short value = gfm_t_payroll }
-		subtract_variable = { which = gfm_t_short value = gfm_t_purse }
+		set_variable = { which = gfm_tmp_short value = gfm_tmp_payroll }
+		subtract_variable = { which = gfm_tmp_short value = gfm_tmp_purse }
 
 		if = {
 			# 差值 <= 0 即余额 >= 应付：全额支付。
-			limit = { check_variable = { which = gfm_t_short value <= 0 } }
-			add_resource = { gfm_civ_trade = -1 mult = gfm_t_payroll }
-			add_resource = { trade = 1 mult = gfm_t_payroll }
+			limit = { check_variable = { which = gfm_tmp_short value <= 0 } }
+			add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_payroll }
+			add_resource = { trade = 1 mult = gfm_tmp_payroll }
 		}
 		else = {
 			# 钱不够：付光余额（余额可能为 0，则什么也不付）。
 			if = {
-				limit = { check_variable = { which = gfm_t_purse value >= 1 } }
-				add_resource = { gfm_civ_trade = -1 mult = gfm_t_purse }
-				add_resource = { trade = 1 mult = gfm_t_purse }
+				limit = { check_variable = { which = gfm_tmp_purse value >= 1 } }
+				add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_purse }
+				add_resource = { trade = 1 mult = gfm_tmp_purse }
 			}
 		}
 	}
@@ -350,41 +350,41 @@ gfm_civ_pay = {
 # 民间开发：刷矿藏 + 铺开采站
 gfm_develop = {
 	# 国家级判定：钱袋够一次开发费吗？
-	set_variable = { which = gfm_t_dev_cost value = @gfm_dev_cost }
-	set_variable = { which = gfm_t_dev_purse value = value:gfm_civ_trade_value }
-	set_variable = { which = gfm_t_dev_short value = gfm_t_dev_cost }
-	subtract_variable = { which = gfm_t_dev_short value = gfm_t_dev_purse }
+	set_variable = { which = gfm_tmp_dev_cost value = @gfm_dev_cost }
+	set_variable = { which = gfm_tmp_dev_purse value = value:gfm_civ_trade_value }
+	set_variable = { which = gfm_tmp_dev_short value = gfm_tmp_dev_cost }
+	subtract_variable = { which = gfm_tmp_dev_short value = gfm_tmp_dev_purse }
 
 	if = {
-		limit = { check_variable = { which = gfm_t_dev_short value <= 0 } }
+		limit = { check_variable = { which = gfm_tmp_dev_short value <= 0 } }
 
-		# 挑玩家消耗最大的资源：记入 gfm_t_dev_res（1=能源 2=矿产 3=食物 4=消费品 5=合金）。
-		set_variable = { which = gfm_t_dev_best value = value:gfm_pcon_energy_value }
-		set_variable = { which = gfm_t_dev_res value = 1 }
+		# 挑玩家消耗最大的资源：记入 gfm_tmp_dev_res（1=能源 2=矿产 3=食物 4=消费品 5=合金）。
+		set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_energy_value }
+		set_variable = { which = gfm_tmp_dev_res value = 1 }
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_best value < value:gfm_pcon_minerals_value } }
-			set_variable = { which = gfm_t_dev_best value = value:gfm_pcon_minerals_value }
-			set_variable = { which = gfm_t_dev_res value = 2 }
+			limit = { check_variable = { which = gfm_tmp_dev_best value < value:gfm_pcon_minerals_value } }
+			set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_minerals_value }
+			set_variable = { which = gfm_tmp_dev_res value = 2 }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_best value < value:gfm_pcon_food_value } }
-			set_variable = { which = gfm_t_dev_best value = value:gfm_pcon_food_value }
-			set_variable = { which = gfm_t_dev_res value = 3 }
+			limit = { check_variable = { which = gfm_tmp_dev_best value < value:gfm_pcon_food_value } }
+			set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_food_value }
+			set_variable = { which = gfm_tmp_dev_res value = 3 }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_best value < value:gfm_pcon_consumer_goods_value } }
-			set_variable = { which = gfm_t_dev_best value = value:gfm_pcon_consumer_goods_value }
-			set_variable = { which = gfm_t_dev_res value = 4 }
+			limit = { check_variable = { which = gfm_tmp_dev_best value < value:gfm_pcon_consumer_goods_value } }
+			set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_consumer_goods_value }
+			set_variable = { which = gfm_tmp_dev_res value = 4 }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_best value < value:gfm_pcon_alloys_value } }
-			set_variable = { which = gfm_t_dev_best value = value:gfm_pcon_alloys_value }
-			set_variable = { which = gfm_t_dev_res value = 5 }
+			limit = { check_variable = { which = gfm_tmp_dev_best value < value:gfm_pcon_alloys_value } }
+			set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_alloys_value }
+			set_variable = { which = gfm_tmp_dev_res value = 5 }
 		}
 
 		# 开发一处 = 在境内随机一个【类型匹配】的非殖民天体刷 1 层矿藏 + 保证有 1 座开采站。
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_res value = 1 } }
+			limit = { check_variable = { which = gfm_tmp_dev_res value = 1 } }
 			random_planet_within_border = {
 				limit = {
 					colonizable_planet = no
@@ -395,11 +395,11 @@ gfm_develop = {
 					limit = { has_mining_station = no }
 					create_mining_station = { owner = root }
 				}
-				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_t_dev_cost } }
+				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_dev_cost } }
 			}
 		}
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_res value = 2 } }
+			limit = { check_variable = { which = gfm_tmp_dev_res value = 2 } }
 			random_planet_within_border = {
 				limit = {
 					colonizable_planet = no
@@ -410,11 +410,11 @@ gfm_develop = {
 					limit = { has_mining_station = no }
 					create_mining_station = { owner = root }
 				}
-				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_t_dev_cost } }
+				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_dev_cost } }
 			}
 		}
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_res value = 3 } }
+			limit = { check_variable = { which = gfm_tmp_dev_res value = 3 } }
 			random_planet_within_border = {
 				limit = {
 					colonizable_planet = no
@@ -425,11 +425,11 @@ gfm_develop = {
 					limit = { has_mining_station = no }
 					create_mining_station = { owner = root }
 				}
-				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_t_dev_cost } }
+				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_dev_cost } }
 			}
 		}
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_res value = 4 } }
+			limit = { check_variable = { which = gfm_tmp_dev_res value = 4 } }
 			random_planet_within_border = {
 				limit = {
 					colonizable_planet = no
@@ -443,11 +443,11 @@ gfm_develop = {
 					limit = { has_mining_station = no }
 					create_mining_station = { owner = root }
 				}
-				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_t_dev_cost } }
+				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_dev_cost } }
 			}
 		}
 		if = {
-			limit = { check_variable = { which = gfm_t_dev_res value = 5 } }
+			limit = { check_variable = { which = gfm_tmp_dev_res value = 5 } }
 			random_planet_within_border = {
 				limit = {
 					colonizable_planet = no
@@ -464,7 +464,7 @@ gfm_develop = {
 					limit = { has_mining_station = no }
 					create_mining_station = { owner = root }
 				}
-				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_t_dev_cost } }
+				root = { add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_dev_cost } }
 			}
 		}
 	}
@@ -473,18 +473,18 @@ gfm_develop = {
 # 成交：按 gfm_amount 买入选中资源，玩家得货、池子出货、付款进民间钱袋。
 # 两侧不等额：玩家按民间卖价付，民间按民间买价收，差额不回补也不落账户。
 gfm_do_buy = {
-	set_variable = { which = gfm_t_cost value = gfm_disp_price_buy }
-	multiply_variable = { which = gfm_t_cost value = gfm_amount }
-	gfm_clamp = { VAR = gfm_t_cost MIN = 0 MAX = 1000000 }
-	round_variable_to_closest = { which = gfm_t_cost value = 1 }
-	add_resource = { trade = -1 mult = gfm_t_cost }
+	set_variable = { which = gfm_tmp_cost value = gfm_ui_price_buy }
+	multiply_variable = { which = gfm_tmp_cost value = gfm_amount }
+	gfm_clamp = { VAR = gfm_tmp_cost MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_cost value = 1 }
+	add_resource = { trade = -1 mult = gfm_tmp_cost }
 
-	set_variable = { which = gfm_t_civrecv value = gfm_disp_civrecv }
-	multiply_variable = { which = gfm_t_civrecv value = gfm_amount }
-	gfm_clamp = { VAR = gfm_t_civrecv MIN = 0 MAX = 1000000 }
-	round_variable_to_closest = { which = gfm_t_civrecv value = 1 }
+	set_variable = { which = gfm_tmp_civrecv value = gfm_ui_civrecv }
+	multiply_variable = { which = gfm_tmp_civrecv value = gfm_amount }
+	gfm_clamp = { VAR = gfm_tmp_civrecv MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_civrecv value = 1 }
 	# 民间靠卖货赚钱，再用这笔钱付原料费与扩张费。
-	add_resource = { gfm_civ_trade = 1 mult = gfm_t_civrecv }
+	add_resource = { gfm_civ_trade = 1 mult = gfm_tmp_civrecv }
 
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 1 } }
@@ -548,16 +548,16 @@ gfm_do_buy = {
 # 按 gfm_amount 对当前选中资源卖出：玩家出货，池子收货。
 # 两侧不等额：玩家按玩家买价收，民间按玩家卖价付。
 gfm_do_sell = {
-	set_variable = { which = gfm_t_gain value = gfm_disp_price_sell }
-	multiply_variable = { which = gfm_t_gain value = gfm_amount }
-	gfm_clamp = { VAR = gfm_t_gain MIN = 0 MAX = 1000000 }
-	round_variable_to_closest = { which = gfm_t_gain value = 1 }
+	set_variable = { which = gfm_tmp_gain value = gfm_ui_price_sell }
+	multiply_variable = { which = gfm_tmp_gain value = gfm_amount }
+	gfm_clamp = { VAR = gfm_tmp_gain MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_gain value = 1 }
 
-	set_variable = { which = gfm_t_civpaid value = gfm_disp_civpaid }
-	multiply_variable = { which = gfm_t_civpaid value = gfm_amount }
-	gfm_clamp = { VAR = gfm_t_civpaid MIN = 0 MAX = 1000000 }
-	round_variable_to_closest = { which = gfm_t_civpaid value = 1 }
-	add_resource = { gfm_civ_trade = -1 mult = gfm_t_civpaid }
+	set_variable = { which = gfm_tmp_civpaid value = gfm_ui_civpaid }
+	multiply_variable = { which = gfm_tmp_civpaid value = gfm_amount }
+	gfm_clamp = { VAR = gfm_tmp_civpaid MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_civpaid value = 1 }
+	add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_civpaid }
 
 	if = {
 		limit = { check_variable = { which = gfm_selected value = 1 } }
@@ -615,7 +615,7 @@ gfm_do_sell = {
 		add_resource = { gfm_pool_sr_dark_matter = 1 mult = gfm_amount }
 	}
 
-	add_resource = { trade = 1 mult = gfm_t_gain }
+	add_resource = { trade = 1 mult = gfm_tmp_gain }
 	gfm_recalc_all = yes
 }
 
@@ -636,8 +636,8 @@ gfm_ord_ensure = {
 		set_variable = { which = gfm_ord_count value = 0 }
 	}
 	if = {
-		limit = { NOT = { check_variable = { which = gfm_ed_active value >= 0 } } }
-		set_variable = { which = gfm_ed_active value = 0 }
+		limit = { NOT = { check_variable = { which = gfm_ordedit_active value >= 0 } } }
+		set_variable = { which = gfm_ordedit_active value = 0 }
 	}
 	gfm_ord_ensure_slot = { N = 01 }
 	gfm_ord_ensure_slot = { N = 02 }
@@ -895,194 +895,194 @@ gfm_ord_compact = {
 
 # 编辑面板：重置订单编辑槽到初始状态。
 gfm_ed_reset = {
-	set_variable = { which = gfm_ed_slot value = 0 }
-	set_variable = { which = gfm_ed_res value = 1 }
-	set_variable = { which = gfm_ed_dir value = 0 }
-	set_variable = { which = gfm_ed_amt value = 100 }
-	set_variable = { which = gfm_ed_price value = 0 }
-	set_variable = { which = gfm_ed_active value = 1 }
+	set_variable = { which = gfm_ordedit_slot value = 0 }
+	set_variable = { which = gfm_ordedit_res value = 1 }
+	set_variable = { which = gfm_ordedit_dir value = 0 }
+	set_variable = { which = gfm_ordedit_amt value = 100 }
+	set_variable = { which = gfm_ordedit_price value = 0 }
+	set_variable = { which = gfm_ordedit_active value = 1 }
 	gfm_ed_refresh = yes
 }
 
 # 载入槽 $N$ 到面板。槽为空时按新建处理（slot 记为该槽，提交即写入）。
 gfm_ed_load = {
-	set_variable = { which = gfm_ed_slot value = $N$ }
-	set_variable = { which = gfm_ed_res value = gfm_ord_$N$_res }
-	set_variable = { which = gfm_ed_dir value = gfm_ord_$N$_dir }
-	set_variable = { which = gfm_ed_amt value = gfm_ord_$N$_amt }
-	set_variable = { which = gfm_ed_price value = gfm_ord_$N$_price }
+	set_variable = { which = gfm_ordedit_slot value = $N$ }
+	set_variable = { which = gfm_ordedit_res value = gfm_ord_$N$_res }
+	set_variable = { which = gfm_ordedit_dir value = gfm_ord_$N$_dir }
+	set_variable = { which = gfm_ordedit_amt value = gfm_ord_$N$_amt }
+	set_variable = { which = gfm_ordedit_price value = gfm_ord_$N$_price }
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value < 1 } }
-		set_variable = { which = gfm_ed_res value = 1 }
+		limit = { check_variable = { which = gfm_ordedit_res value < 1 } }
+		set_variable = { which = gfm_ordedit_res value = 1 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_amt value < 1 } }
-		set_variable = { which = gfm_ed_amt value = 100 }
+		limit = { check_variable = { which = gfm_ordedit_amt value < 1 } }
+		set_variable = { which = gfm_ordedit_amt value = 100 }
 	}
-	set_variable = { which = gfm_ed_active value = 1 }
+	set_variable = { which = gfm_ordedit_active value = 1 }
 	gfm_ed_refresh = yes
 }
 
-# 刷新面板显示值：gfm_ed_price_disp = 当前选中资源的方向单价，总计 = 单价 × 数量。
+# 刷新面板显示值：gfm_ordedit_price_disp = 当前选中资源的方向单价，总计 = 单价 × 数量。
 gfm_ed_refresh = {
-	set_variable = { which = gfm_ed_price_disp value = 0 }
+	set_variable = { which = gfm_ordedit_price_disp value = 0 }
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 1 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_energy }
+		limit = { check_variable = { which = gfm_ordedit_res value = 1 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_energy }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 2 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_minerals }
+		limit = { check_variable = { which = gfm_ordedit_res value = 2 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_minerals }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 3 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_food }
+		limit = { check_variable = { which = gfm_ordedit_res value = 3 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_food }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 4 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_consumer_goods }
+		limit = { check_variable = { which = gfm_ordedit_res value = 4 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_consumer_goods }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 5 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_alloys }
+		limit = { check_variable = { which = gfm_ordedit_res value = 5 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_alloys }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 6 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_volatile_motes }
+		limit = { check_variable = { which = gfm_ordedit_res value = 6 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_volatile_motes }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 7 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_exotic_gases }
+		limit = { check_variable = { which = gfm_ordedit_res value = 7 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_exotic_gases }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 8 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_rare_crystals }
+		limit = { check_variable = { which = gfm_ordedit_res value = 8 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_rare_crystals }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 9 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_sr_living_metal }
+		limit = { check_variable = { which = gfm_ordedit_res value = 9 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_sr_living_metal }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 10 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_sr_zro }
+		limit = { check_variable = { which = gfm_ordedit_res value = 10 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_sr_zro }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_res value = 11 } }
-		set_variable = { which = gfm_ed_price_disp value = gfm_price_sr_dark_matter }
+		limit = { check_variable = { which = gfm_ordedit_res value = 11 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_sr_dark_matter }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_dir value = 1 } }
+		limit = { check_variable = { which = gfm_ordedit_dir value = 1 } }
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 1 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_energy }
+			limit = { check_variable = { which = gfm_ordedit_res value = 1 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_energy }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 2 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_minerals }
+			limit = { check_variable = { which = gfm_ordedit_res value = 2 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_minerals }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 3 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_food }
+			limit = { check_variable = { which = gfm_ordedit_res value = 3 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_food }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 4 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_consumer_goods }
+			limit = { check_variable = { which = gfm_ordedit_res value = 4 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_consumer_goods }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 5 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_alloys }
+			limit = { check_variable = { which = gfm_ordedit_res value = 5 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_alloys }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 6 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_volatile_motes }
+			limit = { check_variable = { which = gfm_ordedit_res value = 6 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_volatile_motes }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 7 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_exotic_gases }
+			limit = { check_variable = { which = gfm_ordedit_res value = 7 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_exotic_gases }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 8 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_rare_crystals }
+			limit = { check_variable = { which = gfm_ordedit_res value = 8 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_rare_crystals }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 9 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_sr_living_metal }
+			limit = { check_variable = { which = gfm_ordedit_res value = 9 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_sr_living_metal }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 10 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_sr_zro }
+			limit = { check_variable = { which = gfm_ordedit_res value = 10 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_sr_zro }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_ed_res value = 11 } }
-			set_variable = { which = gfm_ed_price_disp value = gfm_sell_sr_dark_matter }
+			limit = { check_variable = { which = gfm_ordedit_res value = 11 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_sr_dark_matter }
 		}
 	}
-	set_variable = { which = gfm_ed_total value = gfm_ed_price_disp }
-	multiply_variable = { which = gfm_ed_total value = gfm_ed_amt }
+	set_variable = { which = gfm_ordedit_total value = gfm_ordedit_price_disp }
+	multiply_variable = { which = gfm_ordedit_total value = gfm_ordedit_amt }
 	# clamp 内联：本效果处于按钮链第 4 层，再调 gfm_clamp 即第 5 层触顶。
 	if = {
-		limit = { check_variable = { which = gfm_ed_total value > 1000000 } }
-		set_variable = { which = gfm_ed_total value = 1000000 }
+		limit = { check_variable = { which = gfm_ordedit_total value > 1000000 } }
+		set_variable = { which = gfm_ordedit_total value = 1000000 }
 	}
-	round_variable_to_closest = { which = gfm_ed_total value = 1 }
-	round_variable_to_closest = { which = gfm_ed_price value = 0.01 }
+	round_variable_to_closest = { which = gfm_ordedit_total value = 1 }
+	round_variable_to_closest = { which = gfm_ordedit_price value = 0.01 }
 }
 
 # 数量档位（与原版 10/100/1000/5000 同量级）。
 gfm_ed_amt_calc = {
-	set_variable = { which = gfm_ed_step value = 10 }
-	if = { limit = { check_variable = { which = gfm_ed_amt value >= 100 } }
-		set_variable = { which = gfm_ed_step value = 100 } }
-	if = { limit = { check_variable = { which = gfm_ed_amt value >= 1000 } }
-		set_variable = { which = gfm_ed_step value = 1000 } }
-	if = { limit = { check_variable = { which = gfm_ed_amt value >= 10000 } }
-		set_variable = { which = gfm_ed_step value = 5000 } }
+	set_variable = { which = gfm_ordedit_step value = 10 }
+	if = { limit = { check_variable = { which = gfm_ordedit_amt value >= 100 } }
+		set_variable = { which = gfm_ordedit_step value = 100 } }
+	if = { limit = { check_variable = { which = gfm_ordedit_amt value >= 1000 } }
+		set_variable = { which = gfm_ordedit_step value = 1000 } }
+	if = { limit = { check_variable = { which = gfm_ordedit_amt value >= 10000 } }
+		set_variable = { which = gfm_ordedit_step value = 5000 } }
 }
 
 gfm_ed_amt_up = {
 	gfm_ed_amt_calc = yes
-	change_variable = { which = gfm_ed_amt value = gfm_ed_step }
-	gfm_clamp = { VAR = gfm_ed_amt MIN = 1 MAX = 100000 }
+	change_variable = { which = gfm_ordedit_amt value = gfm_ordedit_step }
+	gfm_clamp = { VAR = gfm_ordedit_amt MIN = 1 MAX = 100000 }
 	gfm_ed_refresh = yes
 }
 
 gfm_ed_amt_down = {
 	gfm_ed_amt_calc = yes
-	subtract_variable = { which = gfm_ed_amt value = gfm_ed_step }
-	gfm_clamp = { VAR = gfm_ed_amt MIN = 1 MAX = 100000 }
+	subtract_variable = { which = gfm_ordedit_amt value = gfm_ordedit_step }
+	gfm_clamp = { VAR = gfm_ordedit_amt MIN = 1 MAX = 100000 }
 	gfm_ed_refresh = yes
 }
 
 # 限价步进：按当前限价量级选择 0.1 / 1 / 10 的步长。
 gfm_ed_prc_calc = {
-	set_variable = { which = gfm_ed_step value = 0.1 }
-	if = { limit = { check_variable = { which = gfm_ed_price value >= 10 } }
-		set_variable = { which = gfm_ed_step value = 1 } }
-	if = { limit = { check_variable = { which = gfm_ed_price value >= 100 } }
-		set_variable = { which = gfm_ed_step value = 10 } }
+	set_variable = { which = gfm_ordedit_step value = 0.1 }
+	if = { limit = { check_variable = { which = gfm_ordedit_price value >= 10 } }
+		set_variable = { which = gfm_ordedit_step value = 1 } }
+	if = { limit = { check_variable = { which = gfm_ordedit_price value >= 100 } }
+		set_variable = { which = gfm_ordedit_step value = 10 } }
 }
 
 gfm_ed_prc_up = {
 	gfm_ed_prc_calc = yes
-	change_variable = { which = gfm_ed_price value = gfm_ed_step }
-	gfm_clamp = { VAR = gfm_ed_price MIN = 0 MAX = 10000 }
+	change_variable = { which = gfm_ordedit_price value = gfm_ordedit_step }
+	gfm_clamp = { VAR = gfm_ordedit_price MIN = 0 MAX = 10000 }
 	gfm_ed_refresh = yes
 }
 
 gfm_ed_prc_down = {
 	gfm_ed_prc_calc = yes
-	subtract_variable = { which = gfm_ed_price value = gfm_ed_step }
-	gfm_clamp = { VAR = gfm_ed_price MIN = 0 MAX = 10000 }
+	subtract_variable = { which = gfm_ordedit_price value = gfm_ordedit_step }
+	gfm_clamp = { VAR = gfm_ordedit_price MIN = 0 MAX = 10000 }
 	gfm_ed_refresh = yes
 }
 
 gfm_ed_set_dir = {
-	set_variable = { which = gfm_ed_dir value = $D$ }
+	set_variable = { which = gfm_ordedit_dir value = $D$ }
 	gfm_ed_refresh = yes
 }
 
 gfm_ed_set_res = {
-	set_variable = { which = gfm_ed_res value = $R$ }
+	set_variable = { which = gfm_ordedit_res value = $R$ }
 	gfm_ed_refresh = yes
 }
 
@@ -1090,380 +1090,380 @@ gfm_ed_set_res = {
 # 提交：slot=0 表示新建（写入第一个空槽；标记删除允许空洞），否则写入指定槽。
 gfm_ed_commit = {
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 0 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 0 } }
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_01_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 1 }
+			set_variable = { which = gfm_ordedit_slot value = 1 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_02_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 2 }
+			set_variable = { which = gfm_ordedit_slot value = 2 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_03_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 3 }
+			set_variable = { which = gfm_ordedit_slot value = 3 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_04_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 4 }
+			set_variable = { which = gfm_ordedit_slot value = 4 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_05_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 5 }
+			set_variable = { which = gfm_ordedit_slot value = 5 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_06_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 6 }
+			set_variable = { which = gfm_ordedit_slot value = 6 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_07_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 7 }
+			set_variable = { which = gfm_ordedit_slot value = 7 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_08_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 8 }
+			set_variable = { which = gfm_ordedit_slot value = 8 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_09_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 9 }
+			set_variable = { which = gfm_ordedit_slot value = 9 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_10_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 10 }
+			set_variable = { which = gfm_ordedit_slot value = 10 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_11_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 11 }
+			set_variable = { which = gfm_ordedit_slot value = 11 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_12_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 12 }
+			set_variable = { which = gfm_ordedit_slot value = 12 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_13_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 13 }
+			set_variable = { which = gfm_ordedit_slot value = 13 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_14_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 14 }
+			set_variable = { which = gfm_ordedit_slot value = 14 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_15_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 15 }
+			set_variable = { which = gfm_ordedit_slot value = 15 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_16_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 16 }
+			set_variable = { which = gfm_ordedit_slot value = 16 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_17_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 17 }
+			set_variable = { which = gfm_ordedit_slot value = 17 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_18_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 18 }
+			set_variable = { which = gfm_ordedit_slot value = 18 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_19_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 19 }
+			set_variable = { which = gfm_ordedit_slot value = 19 }
 		}
 		if = {
 			limit = {
 				check_variable = { which = gfm_ord_20_res value < 1 }
-				NOT = { check_variable = { which = gfm_ed_slot value >= 1 } }
+				NOT = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			}
-			set_variable = { which = gfm_ed_slot value = 20 }
+			set_variable = { which = gfm_ordedit_slot value = 20 }
 		}
 		# 找到空槽才计数；全满时（界面按钮已挡，此处兜底）静默放弃。
 		if = {
-			limit = { check_variable = { which = gfm_ed_slot value >= 1 } }
+			limit = { check_variable = { which = gfm_ordedit_slot value >= 1 } }
 			change_variable = { which = gfm_ord_count value = 1 }
 			gfm_clamp = { VAR = gfm_ord_count MIN = 0 MAX = 20 }
 		}
 	}
-	set_variable = { which = gfm_ord_slot value = gfm_ed_slot }
+	set_variable = { which = gfm_ord_slot value = gfm_ordedit_slot }
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 1 } }
-		set_variable = { which = gfm_ord_01_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_01_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_01_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_01_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_01_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_01_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_01_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_01_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 2 } }
-		set_variable = { which = gfm_ord_02_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_02_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_02_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_02_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_02_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_02_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_02_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_02_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 3 } }
-		set_variable = { which = gfm_ord_03_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_03_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_03_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_03_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_03_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_03_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_03_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_03_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 4 } }
-		set_variable = { which = gfm_ord_04_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_04_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_04_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_04_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_04_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_04_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_04_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_04_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 5 } }
-		set_variable = { which = gfm_ord_05_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_05_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_05_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_05_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_05_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_05_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_05_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_05_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 6 } }
-		set_variable = { which = gfm_ord_06_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_06_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_06_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_06_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_06_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_06_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_06_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_06_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 7 } }
-		set_variable = { which = gfm_ord_07_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_07_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_07_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_07_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_07_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_07_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_07_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_07_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 8 } }
-		set_variable = { which = gfm_ord_08_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_08_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_08_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_08_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_08_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_08_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_08_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_08_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 9 } }
-		set_variable = { which = gfm_ord_09_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_09_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_09_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_09_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_09_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_09_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_09_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_09_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 10 } }
-		set_variable = { which = gfm_ord_10_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_10_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_10_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_10_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_10_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_10_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_10_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_10_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 11 } }
-		set_variable = { which = gfm_ord_11_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_11_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_11_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_11_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_11_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_11_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_11_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_11_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 12 } }
-		set_variable = { which = gfm_ord_12_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_12_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_12_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_12_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_12_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_12_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_12_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_12_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 13 } }
-		set_variable = { which = gfm_ord_13_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_13_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_13_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_13_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_13_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_13_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_13_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_13_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 14 } }
-		set_variable = { which = gfm_ord_14_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_14_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_14_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_14_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_14_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_14_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_14_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_14_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 15 } }
-		set_variable = { which = gfm_ord_15_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_15_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_15_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_15_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_15_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_15_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_15_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_15_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 16 } }
-		set_variable = { which = gfm_ord_16_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_16_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_16_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_16_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_16_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_16_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_16_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_16_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 17 } }
-		set_variable = { which = gfm_ord_17_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_17_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_17_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_17_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_17_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_17_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_17_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_17_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 18 } }
-		set_variable = { which = gfm_ord_18_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_18_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_18_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_18_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_18_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_18_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_18_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_18_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 19 } }
-		set_variable = { which = gfm_ord_19_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_19_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_19_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_19_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_19_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_19_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_19_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_19_price value = gfm_ordedit_price }
 	}
 	if = {
 		limit = { check_variable = { which = gfm_ord_slot value = 20 } }
-		set_variable = { which = gfm_ord_20_res value = gfm_ed_res }
-		set_variable = { which = gfm_ord_20_dir value = gfm_ed_dir }
-		set_variable = { which = gfm_ord_20_amt value = gfm_ed_amt }
-		set_variable = { which = gfm_ord_20_price value = gfm_ed_price }
+		set_variable = { which = gfm_ord_20_res value = gfm_ordedit_res }
+		set_variable = { which = gfm_ord_20_dir value = gfm_ordedit_dir }
+		set_variable = { which = gfm_ord_20_amt value = gfm_ordedit_amt }
+		set_variable = { which = gfm_ord_20_price value = gfm_ordedit_price }
 	}
-	set_variable = { which = gfm_ed_active value = 0 }
+	set_variable = { which = gfm_ordedit_active value = 0 }
 }
 
 gfm_ed_cancel = {
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 1 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 1 } }
 		gfm_ord_remove = { N = 01 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 2 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 2 } }
 		gfm_ord_remove = { N = 02 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 3 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 3 } }
 		gfm_ord_remove = { N = 03 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 4 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 4 } }
 		gfm_ord_remove = { N = 04 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 5 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 5 } }
 		gfm_ord_remove = { N = 05 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 6 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 6 } }
 		gfm_ord_remove = { N = 06 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 7 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 7 } }
 		gfm_ord_remove = { N = 07 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 8 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 8 } }
 		gfm_ord_remove = { N = 08 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 9 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 9 } }
 		gfm_ord_remove = { N = 09 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 10 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 10 } }
 		gfm_ord_remove = { N = 10 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 11 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 11 } }
 		gfm_ord_remove = { N = 11 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 12 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 12 } }
 		gfm_ord_remove = { N = 12 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 13 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 13 } }
 		gfm_ord_remove = { N = 13 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 14 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 14 } }
 		gfm_ord_remove = { N = 14 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 15 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 15 } }
 		gfm_ord_remove = { N = 15 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 16 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 16 } }
 		gfm_ord_remove = { N = 16 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 17 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 17 } }
 		gfm_ord_remove = { N = 17 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 18 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 18 } }
 		gfm_ord_remove = { N = 18 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 19 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 19 } }
 		gfm_ord_remove = { N = 19 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_ed_slot value = 20 } }
+		limit = { check_variable = { which = gfm_ordedit_slot value = 20 } }
 		gfm_ord_remove = { N = 20 }
 	}
-	set_variable = { which = gfm_ed_active value = 0 }
+	set_variable = { which = gfm_ordedit_active value = 0 }
 }
 
 # 月度结算：逐槽按当前价格与限价成交，池子与国库同步变动。
@@ -1640,16 +1640,16 @@ gfm_stats_calc = {
 	set_variable = { which = gfm_cpi value = value:gfm_cpi_value }
 	round_variable_to_closest = { which = gfm_cpi value = 1 }
 
-	set_variable = { which = gfm_vout_energy value = value:gfm_vout_energy_value }
-	round_variable_to_closest = { which = gfm_vout_energy value = 1 }
-	set_variable = { which = gfm_vout_minerals value = value:gfm_vout_minerals_value }
-	round_variable_to_closest = { which = gfm_vout_minerals value = 1 }
-	set_variable = { which = gfm_vout_food value = value:gfm_vout_food_value }
-	round_variable_to_closest = { which = gfm_vout_food value = 1 }
-	set_variable = { which = gfm_vout_consumer_goods value = value:gfm_vout_consumer_goods_value }
-	round_variable_to_closest = { which = gfm_vout_consumer_goods value = 1 }
-	set_variable = { which = gfm_vout_alloys value = value:gfm_vout_alloys_value }
-	round_variable_to_closest = { which = gfm_vout_alloys value = 1 }
+	set_variable = { which = gfm_gdp_out_energy value = value:gfm_vout_energy_value }
+	round_variable_to_closest = { which = gfm_gdp_out_energy value = 1 }
+	set_variable = { which = gfm_gdp_out_minerals value = value:gfm_vout_minerals_value }
+	round_variable_to_closest = { which = gfm_gdp_out_minerals value = 1 }
+	set_variable = { which = gfm_gdp_out_food value = value:gfm_vout_food_value }
+	round_variable_to_closest = { which = gfm_gdp_out_food value = 1 }
+	set_variable = { which = gfm_gdp_out_consumer_goods value = value:gfm_vout_consumer_goods_value }
+	round_variable_to_closest = { which = gfm_gdp_out_consumer_goods value = 1 }
+	set_variable = { which = gfm_gdp_out_alloys value = value:gfm_vout_alloys_value }
+	round_variable_to_closest = { which = gfm_gdp_out_alloys value = 1 }
 }
 
 # 数出符合条件的国家总数（GDP>0 且为自己或已建交），供各槽位判断 position 是否越界。
@@ -1858,12 +1858,12 @@ gfm_stats_open = {
 
 # 档位棘轮（由 gfm.6 调用，作用域 = 行星，owner = 国家）。
 # 收入够付本月应付、且该资源市价未超阈值就升档，否则降档。
-# 判定用流量 gfm_t_pwsurplus（wgain − wtotal），不用存量。
+# 判定用流量 gfm_tmp_pwsurplus（wgain − wtotal），不用存量。
 # 阈值 $THRESH$ 用字面量，取值 = 基准价 × 1.5；基准价调整时须手工同步 gfm.6 的调用参数。
 gfm_tier_ratchet = {
 	if = {
 		limit = {
-			check_variable = { which = gfm_t_pwsurplus value >= 0 }
+			check_variable = { which = gfm_tmp_pwsurplus value >= 0 }
 			owner = { check_variable = { which = $PRICE$ value <= $THRESH$ } }
 		}
 		change_variable = { which = $TIER$ value = 1 }

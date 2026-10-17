@@ -159,11 +159,11 @@ carrier_event = {
 		set_variable = { which = gfm_wbudget value = value:gfm_wbudget_value }
 
 		# ④ 逐资源实得量：需求 × 该资源满足率（预算与仓库余量取小）。
-		set_variable = { which = gfm_wamt_food value = value:gfm_wamt_food_value }
-		set_variable = { which = gfm_wamt_energy value = value:gfm_wamt_energy_value }
-		set_variable = { which = gfm_wamt_minerals value = value:gfm_wamt_minerals_value }
-		set_variable = { which = gfm_wamt_consumer_goods value = value:gfm_wamt_consumer_goods_value }
-		set_variable = { which = gfm_wamt_alloys value = value:gfm_wamt_alloys_value }
+		set_variable = { which = gfm_want_food value = value:gfm_wamt_food_value }
+		set_variable = { which = gfm_want_energy value = value:gfm_wamt_energy_value }
+		set_variable = { which = gfm_want_minerals value = value:gfm_wamt_minerals_value }
+		set_variable = { which = gfm_want_consumer_goods value = value:gfm_wamt_consumer_goods_value }
+		set_variable = { which = gfm_want_alloys value = value:gfm_wamt_alloys_value }
 
 		# ⑤ 本月实付财富，从财富存量里扣。
 		set_variable = { which = gfm_wpaid value = value:gfm_wpaid_value }
@@ -179,40 +179,40 @@ carrier_event = {
 		# ⑦ 从国家民间仓库扣货，货款等额进民间钱袋（内循环守恒）。
 		# owner 块内 prev 即本行星，用 prev. 回读刚算好的实得量与实付额。
 		owner = {
-			add_resource = { gfm_pool_food = -1 mult = prev.gfm_wamt_food }
-			add_resource = { gfm_pool_energy = -1 mult = prev.gfm_wamt_energy }
-			add_resource = { gfm_pool_minerals = -1 mult = prev.gfm_wamt_minerals }
-			add_resource = { gfm_pool_consumer_goods = -1 mult = prev.gfm_wamt_consumer_goods }
-			add_resource = { gfm_pool_alloys = -1 mult = prev.gfm_wamt_alloys }
+			add_resource = { gfm_pool_food = -1 mult = prev.gfm_want_food }
+			add_resource = { gfm_pool_energy = -1 mult = prev.gfm_want_energy }
+			add_resource = { gfm_pool_minerals = -1 mult = prev.gfm_want_minerals }
+			add_resource = { gfm_pool_consumer_goods = -1 mult = prev.gfm_want_consumer_goods }
+			add_resource = { gfm_pool_alloys = -1 mult = prev.gfm_want_alloys }
 			add_resource = { gfm_civ_trade = 1 mult = prev.gfm_wpaid }
 		}
 
 		# ⑧ 档位棘轮：判定逻辑见 gfm_tier_ratchet 的说明（流量判定、阈值 = 基准价 × 1.5）。
 		# 本月需求已按旧档位算完，故本次变动下月生效。无下限，负档即负加成。
-		set_variable = { which = gfm_t_pwsurplus value = gfm_wgain }
-		subtract_variable = { which = gfm_t_pwsurplus value = gfm_wtotal }
+		set_variable = { which = gfm_tmp_pwsurplus value = gfm_wgain }
+		subtract_variable = { which = gfm_tmp_pwsurplus value = gfm_wtotal }
 
-		gfm_tier_ratchet = { TIER = gfm_tier_food PRICE = gfm_price_food THRESH = 1.5 }
-		gfm_tier_ratchet = { TIER = gfm_tier_energy PRICE = gfm_price_energy THRESH = 1.5 }
-		gfm_tier_ratchet = { TIER = gfm_tier_minerals PRICE = gfm_price_minerals THRESH = 1.5 }
-		gfm_tier_ratchet = { TIER = gfm_tier_consumer_goods PRICE = gfm_price_consumer_goods THRESH = 3.0 }
-		gfm_tier_ratchet = { TIER = gfm_tier_alloys PRICE = gfm_price_alloys THRESH = 6.0 }
+		gfm_tier_ratchet = { TIER = gfm_tier_food PRICE = gfm_px_buy_food THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_energy PRICE = gfm_px_buy_energy THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_minerals PRICE = gfm_px_buy_minerals THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_consumer_goods PRICE = gfm_px_buy_consumer_goods THRESH = 3.0 }
+		gfm_tier_ratchet = { TIER = gfm_tier_alloys PRICE = gfm_px_buy_alloys THRESH = 6.0 }
 
 		# 矿藏说明的显示副本，保留两位小数（loc 无格式化语法，只能在此取整）。
-		set_variable = { which = gfm_dw_wealth value = gfm_wealth }
-		round_variable_to_closest = { which = gfm_dw_wealth value = 0.01 }
-		set_variable = { which = gfm_dw_jobs value = gfm_wjobs }
-		round_variable_to_closest = { which = gfm_dw_jobs value = 0.01 }
-		set_variable = { which = gfm_dw_fill value = gfm_wfill }
-		round_variable_to_closest = { which = gfm_dw_fill value = 0.01 }
-		set_variable = { which = gfm_dw_total value = gfm_wtotal }
-		round_variable_to_closest = { which = gfm_dw_total value = 0.01 }
-		set_variable = { which = gfm_dw_budget value = gfm_wbudget }
-		round_variable_to_closest = { which = gfm_dw_budget value = 0.01 }
-		set_variable = { which = gfm_dw_growth value = gfm_tier_food }
-		set_variable = { which = gfm_dw_housing value = gfm_tier_energy }
-		set_variable = { which = gfm_dw_jobseff value = gfm_tier_minerals }
-		set_variable = { which = gfm_dw_alloys value = gfm_tier_alloys }
-		set_variable = { which = gfm_dw_happiness value = gfm_tier_consumer_goods }
+		set_variable = { which = gfm_planet_wealth value = gfm_wealth }
+		round_variable_to_closest = { which = gfm_planet_wealth value = 0.01 }
+		set_variable = { which = gfm_planet_jobs value = gfm_wjobs }
+		round_variable_to_closest = { which = gfm_planet_jobs value = 0.01 }
+		set_variable = { which = gfm_planet_fill value = gfm_wfill }
+		round_variable_to_closest = { which = gfm_planet_fill value = 0.01 }
+		set_variable = { which = gfm_planet_total value = gfm_wtotal }
+		round_variable_to_closest = { which = gfm_planet_total value = 0.01 }
+		set_variable = { which = gfm_planet_budget value = gfm_wbudget }
+		round_variable_to_closest = { which = gfm_planet_budget value = 0.01 }
+		set_variable = { which = gfm_planet_growth value = gfm_tier_food }
+		set_variable = { which = gfm_planet_housing value = gfm_tier_energy }
+		set_variable = { which = gfm_planet_jobseff value = gfm_tier_minerals }
+		set_variable = { which = gfm_planet_alloys value = gfm_tier_alloys }
+		set_variable = { which = gfm_planet_happiness value = gfm_tier_consumer_goods }
 	}
 }
