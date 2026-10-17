@@ -1,0 +1,242 @@
+# 银河自由市场 — 界面显示同步与刷新
+
+# 档位数量设置（界面 5 个买入/卖出槽位调用）。
+gfm_set_amount_100 = {
+	set_variable = { which = gfm_amount value = 100 }
+}
+
+gfm_set_amount_500 = {
+	set_variable = { which = gfm_amount value = 500 }
+}
+
+gfm_set_amount_1000 = {
+	set_variable = { which = gfm_amount value = 1000 }
+}
+
+gfm_set_amount_5000 = {
+	set_variable = { which = gfm_amount value = 5000 }
+}
+
+gfm_set_amount_10000 = {
+	set_variable = { which = gfm_amount value = 10000 }
+}
+
+# 把当前交易资源设为 $ID$，随后全量重算。
+gfm_select_res = {
+	set_variable = { which = gfm_selected value = $ID$ }
+	gfm_recalc_all = yes
+}
+
+# 池子与月净增的显示副本（0.01 精度）；界面只读 gfm_disp_*。
+gfm_sync_reserve_disp = {
+	# ── 民间钱袋余额（建筑 desc 显示用）──
+	set_variable = { which = gfm_ui_civ_purse value = value:gfm_civ_trade_value }
+	round_variable_to_closest = { which = gfm_ui_civ_purse value = 1 }
+
+	set_variable = { which = gfm_ui_reserve_energy value = value:gfm_pool_energy_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_energy value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_minerals value = value:gfm_pool_minerals_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_minerals value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_food value = value:gfm_pool_food_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_food value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_consumer_goods value = value:gfm_pool_consumer_goods_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_ui_reserve_alloys value = value:gfm_pool_alloys_value }
+	round_variable_to_closest = { which = gfm_ui_reserve_alloys value = 0.01 }
+
+	set_variable = { which = gfm_ui_inject_energy value = value:gfm_fill_energy_value }
+	round_variable_to_closest = { which = gfm_ui_inject_energy value = 0.01 }
+	set_variable = { which = gfm_ui_inject_minerals value = value:gfm_fill_minerals_value }
+	round_variable_to_closest = { which = gfm_ui_inject_minerals value = 0.01 }
+	set_variable = { which = gfm_ui_inject_food value = value:gfm_fill_food_value }
+	round_variable_to_closest = { which = gfm_ui_inject_food value = 0.01 }
+	set_variable = { which = gfm_ui_inject_consumer_goods value = value:gfm_fill_consumer_goods_value }
+	round_variable_to_closest = { which = gfm_ui_inject_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_ui_inject_alloys value = value:gfm_fill_alloys_value }
+	round_variable_to_closest = { which = gfm_ui_inject_alloys value = 0.01 }
+}
+
+# 显示值（顶部单价行与档位总额跟随 gfm_selected）
+# gfm_ui_civrecv 为玩家买入时民间钱袋每单位实收，gfm_ui_civpaid 为玩家卖出时每单位实付。
+gfm_sync_display = {
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 1 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_energy }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_energy }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_energy_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_energy_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_energy_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 2 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_minerals }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_minerals }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_minerals_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_minerals_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_minerals_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 3 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_food }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_food }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_food_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_food_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_food_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 4 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_consumer_goods }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_consumer_goods }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_consumer_goods_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_consumer_goods_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_consumer_goods_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 5 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_alloys }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_alloys }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_alloys_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_alloys_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_alloys_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 6 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_volatile_motes }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_volatile_motes }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_volatile_motes_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_volatile_motes_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_volatile_motes_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 7 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_exotic_gases }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_exotic_gases }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_exotic_gases_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_exotic_gases_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_exotic_gases_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 8 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_rare_crystals }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_rare_crystals }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_rare_crystals_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_rare_crystals_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_rare_crystals_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 9 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_sr_living_metal }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_sr_living_metal }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_sr_living_metal_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_sr_living_metal_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_sr_living_metal_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 10 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_sr_zro }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_sr_zro }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_sr_zro_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_sr_zro_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_sr_zro_value }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 11 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_sr_dark_matter }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_sr_dark_matter }
+		set_variable = { which = gfm_ui_civrecv value = value:gfm_csell_sr_dark_matter_value }
+		set_variable = { which = gfm_ui_civpaid value = value:gfm_cbuy_sr_dark_matter_value }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_sr_dark_matter_value }
+	}
+}
+
+# 由显示单价算第 $N$ 档（数量 $AMT$）的总价与总收益。
+# clamp 内联：本效果处于月度链第 4 层，再调 gfm_clamp 即第 5 层触顶。
+gfm_disp_tier = {
+	set_variable = { which = gfm_ui_cost_$N$ value = gfm_ui_price_buy }
+	multiply_variable = { which = gfm_ui_cost_$N$ value = $AMT$ }
+	if = {
+		limit = { check_variable = { which = gfm_ui_cost_$N$ value > 1000000 } }
+		set_variable = { which = gfm_ui_cost_$N$ value = 1000000 }
+	}
+	round_variable_to_closest = { which = gfm_ui_cost_$N$ value = 1 }
+
+	set_variable = { which = gfm_ui_gain_$N$ value = gfm_ui_price_sell }
+	multiply_variable = { which = gfm_ui_gain_$N$ value = $AMT$ }
+	if = {
+		limit = { check_variable = { which = gfm_ui_gain_$N$ value > 1000000 } }
+		set_variable = { which = gfm_ui_gain_$N$ value = 1000000 }
+	}
+	round_variable_to_closest = { which = gfm_ui_gain_$N$ value = 1 }
+}
+
+# 当前选中量的总额（界面底部两行）。
+# 注意：clamp 内联原因同 gfm_disp_tier。
+gfm_disp_totals = {
+	set_variable = { which = gfm_ui_total_cost value = gfm_ui_price_buy }
+	multiply_variable = { which = gfm_ui_total_cost value = gfm_amount }
+	if = {
+		limit = { check_variable = { which = gfm_ui_total_cost value > 1000000 } }
+		set_variable = { which = gfm_ui_total_cost value = 1000000 }
+	}
+	round_variable_to_closest = { which = gfm_ui_total_cost value = 1 }
+
+	set_variable = { which = gfm_ui_total_gain value = gfm_ui_price_sell }
+	multiply_variable = { which = gfm_ui_total_gain value = gfm_amount }
+	if = {
+		limit = { check_variable = { which = gfm_ui_total_gain value > 1000000 } }
+		set_variable = { which = gfm_ui_total_gain value = 1000000 }
+	}
+	round_variable_to_closest = { which = gfm_ui_total_gain value = 1 }
+}
+
+# 界面状态默认值：gfm_selected / gfm_amount 未初始化会让显示变量保持未定义。
+gfm_ensure_defaults = {
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_selected value >= 1 } } }
+		set_variable = { which = gfm_selected value = 1 }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value > 11 } }
+		set_variable = { which = gfm_selected value = 1 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_amount value >= 1 } } }
+		set_variable = { which = gfm_amount value = 100 }
+	}
+}
+
+# 显示层刷新（sync_display + 档位 + 总计 + 池子显示），recalc_all 与月度共用。
+gfm_disp_refresh = {
+	gfm_sync_display = yes
+	gfm_disp_tier = { N = 100 AMT = 100 }
+	gfm_disp_tier = { N = 500 AMT = 500 }
+	gfm_disp_tier = { N = 1000 AMT = 1000 }
+	gfm_disp_tier = { N = 5000 AMT = 5000 }
+	gfm_disp_tier = { N = 10000 AMT = 10000 }
+	gfm_disp_totals = yes
+	gfm_sync_reserve_disp = yes
+}
+
+# 全量重算（显示层）。价格由 gfm.4 每月单独算一次，这里只读不重算。
+# 注意 1：不放 gfm_wealth_monthly——本效果被每次界面点击触发，
+# 逐星结算由 gfm_init / gfm_monthly 负责，这里重复跑 every_owned_planet 纯浪费。
+# 注意 2：此处必须内联显示刷新而不能调 gfm_disp_refresh——引擎对 scripted
+# effect 初始化嵌套深度上限 5 层，select_res → recalc_all → disp_refresh →
+# disp_tier → clamp 已到 6 层会令 gfm_clamp 未初始化。
+gfm_recalc_all = {
+	gfm_ensure_defaults = yes
+	gfm_sync_display = yes
+	gfm_disp_tier = { N = 100 AMT = 100 }
+	gfm_disp_tier = { N = 500 AMT = 500 }
+	gfm_disp_tier = { N = 1000 AMT = 1000 }
+	gfm_disp_tier = { N = 5000 AMT = 5000 }
+	gfm_disp_tier = { N = 10000 AMT = 10000 }
+	gfm_disp_totals = yes
+	gfm_sync_reserve_disp = yes
+}
+
+# 界面兜底刷新。
+gfm_refresh = {
+	gfm_recalc_all = yes
+}
+

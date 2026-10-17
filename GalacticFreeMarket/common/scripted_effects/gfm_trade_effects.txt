@@ -1,0 +1,310 @@
+# 银河自由市场 — 买卖成交与月度订单结算
+
+# 成交：按 gfm_amount 买入选中资源，玩家得货、池子出货、付款进民间钱袋。
+# 两侧不等额：玩家按民间卖价付，民间按民间买价收，差额不回补也不落账户。
+gfm_do_buy = {
+	set_variable = { which = gfm_tmp_cost value = gfm_ui_price_buy }
+	multiply_variable = { which = gfm_tmp_cost value = gfm_amount }
+	gfm_clamp = { VAR = gfm_tmp_cost MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_cost value = 1 }
+	add_resource = { trade = -1 mult = gfm_tmp_cost }
+
+	set_variable = { which = gfm_tmp_civrecv value = gfm_ui_civrecv }
+	multiply_variable = { which = gfm_tmp_civrecv value = gfm_amount }
+	gfm_clamp = { VAR = gfm_tmp_civrecv MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_civrecv value = 1 }
+	# 民间靠卖货赚钱，再用这笔钱付原料费与扩张费。
+	add_resource = { gfm_civ_trade = 1 mult = gfm_tmp_civrecv }
+
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 1 } }
+		add_resource = { energy = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_energy = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 2 } }
+		add_resource = { minerals = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_minerals = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 3 } }
+		add_resource = { food = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_food = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 4 } }
+		add_resource = { consumer_goods = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_consumer_goods = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 5 } }
+		add_resource = { alloys = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_alloys = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 6 } }
+		add_resource = { volatile_motes = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_volatile_motes = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 7 } }
+		add_resource = { exotic_gases = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_exotic_gases = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 8 } }
+		add_resource = { rare_crystals = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_rare_crystals = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 9 } }
+		add_resource = { sr_living_metal = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_sr_living_metal = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 10 } }
+		add_resource = { sr_zro = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_sr_zro = -1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 11 } }
+		add_resource = { sr_dark_matter = 1 mult = gfm_amount }
+		add_resource = { gfm_pool_sr_dark_matter = -1 mult = gfm_amount }
+	}
+
+	gfm_recalc_all = yes
+}
+
+# 按 gfm_amount 对当前选中资源卖出：玩家出货，池子收货。
+# 两侧不等额：玩家按玩家买价收，民间按玩家卖价付。
+gfm_do_sell = {
+	set_variable = { which = gfm_tmp_gain value = gfm_ui_price_sell }
+	multiply_variable = { which = gfm_tmp_gain value = gfm_amount }
+	gfm_clamp = { VAR = gfm_tmp_gain MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_gain value = 1 }
+
+	set_variable = { which = gfm_tmp_civpaid value = gfm_ui_civpaid }
+	multiply_variable = { which = gfm_tmp_civpaid value = gfm_amount }
+	gfm_clamp = { VAR = gfm_tmp_civpaid MIN = 0 MAX = 1000000 }
+	round_variable_to_closest = { which = gfm_tmp_civpaid value = 1 }
+	add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_civpaid }
+
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 1 } }
+		add_resource = { energy = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_energy = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 2 } }
+		add_resource = { minerals = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_minerals = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 3 } }
+		add_resource = { food = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_food = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 4 } }
+		add_resource = { consumer_goods = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_consumer_goods = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 5 } }
+		add_resource = { alloys = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_alloys = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 6 } }
+		add_resource = { volatile_motes = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_volatile_motes = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 7 } }
+		add_resource = { exotic_gases = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_exotic_gases = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 8 } }
+		add_resource = { rare_crystals = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_rare_crystals = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 9 } }
+		add_resource = { sr_living_metal = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_sr_living_metal = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 10 } }
+		add_resource = { sr_zro = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_sr_zro = 1 mult = gfm_amount }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 11 } }
+		add_resource = { sr_dark_matter = -1 mult = gfm_amount }
+		add_resource = { gfm_pool_sr_dark_matter = 1 mult = gfm_amount }
+	}
+
+	add_resource = { trade = 1 mult = gfm_tmp_gain }
+	gfm_recalc_all = yes
+}
+
+# 月度结算：逐槽按当前价格与限价成交，池子与国库同步变动。
+gfm_settle_slot = {
+	if = {
+		limit = {
+			check_variable = { which = gfm_ord_$N$_res value >= 1 }
+			check_variable = { which = gfm_ord_$N$_amt value >= 1 }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 1 } }
+			gfm_settle_one = { N = $N$ RES = energy }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 2 } }
+			gfm_settle_one = { N = $N$ RES = minerals }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 3 } }
+			gfm_settle_one = { N = $N$ RES = food }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 4 } }
+			gfm_settle_one = { N = $N$ RES = consumer_goods }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 5 } }
+			gfm_settle_one = { N = $N$ RES = alloys }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 6 } }
+			gfm_settle_one = { N = $N$ RES = volatile_motes }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 7 } }
+			gfm_settle_one = { N = $N$ RES = exotic_gases }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 8 } }
+			gfm_settle_one = { N = $N$ RES = rare_crystals }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 9 } }
+			gfm_settle_one = { N = $N$ RES = sr_living_metal }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 10 } }
+			gfm_settle_one = { N = $N$ RES = sr_zro }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_res value = 11 } }
+			gfm_settle_one = { N = $N$ RES = sr_dark_matter }
+		}
+	}
+}
+
+# 单资源结算：N = 槽号，RES = 资源名。
+gfm_settle_one = {
+	set_variable = { which = gfm_ord_ok value = 1 }
+# 限价检查（0 = 不限价）：用差值法比较两个变量。
+	if = {
+		limit = { check_variable = { which = gfm_ord_$N$_price value > 0 } }
+		set_variable = { which = gfm_ord_ok value = 0 }
+		set_variable = { which = gfm_ord_diff value = gfm_ord_$N$_price }
+		if = {
+			limit = { check_variable = { which = gfm_ord_$N$_dir value = 0 } }
+			subtract_variable = { which = gfm_ord_diff value = gfm_price_$RES$ }
+		}
+		else = {
+			set_variable = { which = gfm_ord_diff value = gfm_sell_$RES$ }
+			subtract_variable = { which = gfm_ord_diff value = gfm_ord_$N$_price }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_ord_diff value >= 0 } }
+			set_variable = { which = gfm_ord_ok value = 1 }
+		}
+	}
+# 买入方向：要求池子有货，付款进民间钱袋。
+	if = {
+		limit = {
+			check_variable = { which = gfm_ord_$N$_dir value = 0 }
+			check_variable = { which = gfm_ord_ok value = 1 }
+			resource_stockpile_compare = { resource = gfm_pool_$RES$ value >= 1 mult = gfm_ord_$N$_amt }
+		}
+		set_variable = { which = gfm_ord_cost value = gfm_price_$RES$ }
+		multiply_variable = { which = gfm_ord_cost value = gfm_ord_$N$_amt }
+		# 内联封顶：gfm_settle_one 已在第 4 层，再调 gfm_clamp 即第 5 层触顶。
+		if = {
+			limit = { check_variable = { which = gfm_ord_cost value > 1000000 } }
+			set_variable = { which = gfm_ord_cost value = 1000000 }
+		}
+		round_variable_to_closest = { which = gfm_ord_cost value = 1 }
+		add_resource = { trade = -1 mult = gfm_ord_cost }
+		# 民间侧不等额入账：玩家按民间卖价付，民间按民间买价收。
+		set_variable = { which = gfm_ord_civ value = gfm_csell_$RES$ }
+		multiply_variable = { which = gfm_ord_civ value = gfm_ord_$N$_amt }
+		if = {
+			limit = { check_variable = { which = gfm_ord_civ value > 1000000 } }
+			set_variable = { which = gfm_ord_civ value = 1000000 }
+		}
+		round_variable_to_closest = { which = gfm_ord_civ value = 1 }
+		add_resource = { gfm_civ_trade = 1 mult = gfm_ord_civ }
+		add_resource = { $RES$ = 1 mult = gfm_ord_$N$_amt }
+		add_resource = { gfm_pool_$RES$ = -1 mult = gfm_ord_$N$_amt }
+	}
+# 卖出方向：要求国库有货，收款来自民间钱袋。
+	if = {
+		limit = {
+			check_variable = { which = gfm_ord_$N$_dir value = 1 }
+			check_variable = { which = gfm_ord_ok value = 1 }
+			resource_stockpile_compare = { resource = $RES$ value >= 1 mult = gfm_ord_$N$_amt }
+		}
+		set_variable = { which = gfm_ord_gain value = gfm_sell_$RES$ }
+		multiply_variable = { which = gfm_ord_gain value = gfm_ord_$N$_amt }
+		# 内联封顶，避免第 5 层。
+		if = {
+			limit = { check_variable = { which = gfm_ord_gain value > 1000000 } }
+			set_variable = { which = gfm_ord_gain value = 1000000 }
+		}
+		round_variable_to_closest = { which = gfm_ord_gain value = 1 }
+		# 民间侧不等额入账：玩家按玩家买价收，民间按玩家卖价付。
+		set_variable = { which = gfm_ord_civ value = gfm_cbuy_$RES$ }
+		multiply_variable = { which = gfm_ord_civ value = gfm_ord_$N$_amt }
+		if = {
+			limit = { check_variable = { which = gfm_ord_civ value > 1000000 } }
+			set_variable = { which = gfm_ord_civ value = 1000000 }
+		}
+		round_variable_to_closest = { which = gfm_ord_civ value = 1 }
+		add_resource = { $RES$ = -1 mult = gfm_ord_$N$_amt }
+		add_resource = { gfm_pool_$RES$ = 1 mult = gfm_ord_$N$_amt }
+		add_resource = { trade = 1 mult = gfm_ord_gain }
+		add_resource = { gfm_civ_trade = -1 mult = gfm_ord_civ }
+	}
+}
+
+# 月度入口：兜底 → 逐槽结算 → 重算价格与显示。
+gfm_settle_orders = {
+	gfm_ord_ensure = yes
+	gfm_settle_slot = { N = 01 }
+	gfm_settle_slot = { N = 02 }
+	gfm_settle_slot = { N = 03 }
+	gfm_settle_slot = { N = 04 }
+	gfm_settle_slot = { N = 05 }
+	gfm_settle_slot = { N = 06 }
+	gfm_settle_slot = { N = 07 }
+	gfm_settle_slot = { N = 08 }
+	gfm_settle_slot = { N = 09 }
+	gfm_settle_slot = { N = 10 }
+	gfm_settle_slot = { N = 11 }
+	gfm_settle_slot = { N = 12 }
+	gfm_settle_slot = { N = 13 }
+	gfm_settle_slot = { N = 14 }
+	gfm_settle_slot = { N = 15 }
+	gfm_settle_slot = { N = 16 }
+	gfm_settle_slot = { N = 17 }
+	gfm_settle_slot = { N = 18 }
+	gfm_settle_slot = { N = 19 }
+	gfm_settle_slot = { N = 20 }
+	gfm_recalc_all = yes
+}
+

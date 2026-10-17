@@ -1,0 +1,231 @@
+# 银河自由市场 — 经济统计面板（GDP、CPI、排行）
+
+# 国家 GDP 计算：结果存 gfm_gdp_nominal / gfm_gdp_real / gfm_cpi / gfm_vout_*。
+gfm_stats_calc = {
+	set_variable = { which = gfm_gdp_nominal value = value:gfm_stats_gdp_nominal_value }
+	gfm_clamp = { VAR = gfm_gdp_nominal MIN = 0 MAX = 100000000 }
+	round_variable_to_closest = { which = gfm_gdp_nominal value = 1 }
+
+	set_variable = { which = gfm_gdp_real value = value:gfm_stats_gdp_real_value }
+	gfm_clamp = { VAR = gfm_gdp_real MIN = 0 MAX = 100000000 }
+	round_variable_to_closest = { which = gfm_gdp_real value = 1 }
+
+	set_variable = { which = gfm_cpi value = value:gfm_cpi_value }
+	round_variable_to_closest = { which = gfm_cpi value = 1 }
+
+	set_variable = { which = gfm_gdp_out_energy value = value:gfm_vout_energy_value }
+	round_variable_to_closest = { which = gfm_gdp_out_energy value = 1 }
+	set_variable = { which = gfm_gdp_out_minerals value = value:gfm_vout_minerals_value }
+	round_variable_to_closest = { which = gfm_gdp_out_minerals value = 1 }
+	set_variable = { which = gfm_gdp_out_food value = value:gfm_vout_food_value }
+	round_variable_to_closest = { which = gfm_gdp_out_food value = 1 }
+	set_variable = { which = gfm_gdp_out_consumer_goods value = value:gfm_vout_consumer_goods_value }
+	round_variable_to_closest = { which = gfm_gdp_out_consumer_goods value = 1 }
+	set_variable = { which = gfm_gdp_out_alloys value = value:gfm_vout_alloys_value }
+	round_variable_to_closest = { which = gfm_gdp_out_alloys value = 1 }
+}
+
+# 数出符合条件的国家总数（GDP>0 且为自己或已建交），供各槽位判断 position 是否越界。
+# ordered_* 的 position 越界时引擎会把同一个国家重复写进多个槽位或不创建目标，必须先数。
+gfm_stats_count_rank = {
+	set_variable = { which = gfm_rank_count value = 0 }
+	every_country = {
+		limit = {
+			check_variable = { which = gfm_gdp_real value > 0 }
+			OR = {
+				is_same_value = root
+				has_communications = root
+			}
+		}
+		root = { change_variable = { which = gfm_rank_count value = 1 } }
+	}
+}
+
+# 单个排行槽 $N$：把第 $N$ 强的国家存成全局事件目标 gfm_rank_$N$，其 GDP 拷到 root 槽位变量。
+# $POS$ 是 position，从 0 起算：position = 0 取第 1 名，故调用方传 POS = N - 1。
+# order_by 接国家变量名（gfm_gdp_real，由 gfm_stats_calc 逐月写入），不接 script_value 名。
+# 取值用 event_target:xxx.变量；进 root = {} 块后 prev 不再指向被排序国家，不能写 prev.xxx。
+# limit 判「已接触」必须把玩家自己 OR 进来：has_communications 对自己求值为假。
+# 必须用 save_global_event_target_as：GUI 渲染时读不到局部事件目标。
+# 取之前先判 gfm_rank_count > $POS$，不能无条件取。
+gfm_stats_rank_slot = {
+	# 清掉本槽上次的赋值。全局目标是存档级持久数据，不清会让空槽残留上次那个国家；
+	# 但必须先判 exists，否则目标未定义时引擎报「Trying to remove undefined event target」。
+	if = {
+		limit = { exists = event_target:gfm_rank_$N$ }
+		clear_global_event_target = gfm_rank_$N$
+	}
+	if = {
+		limit = { check_variable = { which = gfm_rank_count value > $POS$ } }
+		ordered_country = {
+			limit = {
+				check_variable = { which = gfm_gdp_real value > 0 }
+				OR = {
+					is_same_value = root
+					has_communications = root
+				}
+			}
+			position = $POS$
+			order_by = gfm_gdp_real
+			save_global_event_target_as = gfm_rank_$N$
+		}
+	}
+	# 读值加护栏：该槽无国家时 event_target 不存在，直接读会刷错误日志。
+	if = {
+		limit = { exists = event_target:gfm_rank_$N$ }
+		set_variable = { which = gfm_rank_$N$_val value = event_target:gfm_rank_$N$.gfm_gdp_real }
+	}
+	if = {
+		limit = { NOT = { exists = event_target:gfm_rank_$N$ } }
+		set_variable = { which = gfm_rank_$N$_val value = 0 }
+	}
+	# 本槽对应的名次（1 起算），供 loc 显示「第 N 名」。分页后槽位号不等于名次：
+	# 第 2 页的槽位 01 其实是总第 11 名，必须显式带上名次才不会看混。
+	set_variable = { which = gfm_rank_$N$_pos value = $POS$ }
+	change_variable = { which = gfm_rank_$N$_pos value = 1 }
+}
+
+# 排行填充（分页版，每页 10 槽）：打开统计页 / 翻页时调用。
+# 固定 10 行不用滚动条：.gui 里声明过的行一律计入容器布局，potential 只挡渲染不挡占位。
+# position 只能接字面量，不能传变量，故每页一个宏、POS 全部硬编码。
+gfm_stats_fill_rank = {
+	gfm_stats_count_rank = yes
+	# 读档兜底：页号变量未定义视为第 1 页（0 起算）。
+	if = {
+		limit = { NOT = { is_variable_set = gfm_rank_page } }
+		set_variable = { which = gfm_rank_page value = 0 }
+	}
+	# 钳制：国家数变少后页号可能越界，越界就退回第 1 页（否则整页空白）。
+	# 用 gfm_rank_page_start 暂存本页起点 = 页号 × 10。
+	set_variable = { which = gfm_rank_page_start value = gfm_rank_page }
+	multiply_variable = { which = gfm_rank_page_start value = 10 }
+	if = {
+		limit = {
+			check_variable = { which = gfm_rank_page value > 0 }
+			check_variable = { which = gfm_rank_page_start value >= gfm_rank_count }
+		}
+		set_variable = { which = gfm_rank_page value = 0 }
+	}
+	# 显示用页号（0 起算 → 1 起算），供页码文本「第 X / Y 页」。
+	set_variable = { which = gfm_rank_page_disp value = gfm_rank_page }
+	change_variable = { which = gfm_rank_page_disp value = 1 }
+	# 总页数。用链式比较而非除法，避免依赖 divide_variable 的取整语义。
+	set_variable = { which = gfm_rank_pages value = 1 }
+	if = {
+		limit = { check_variable = { which = gfm_rank_count value > 10 } }
+		set_variable = { which = gfm_rank_pages value = 2 }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_rank_count value > 20 } }
+		set_variable = { which = gfm_rank_pages value = 3 }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_rank_count value > 30 } }
+		set_variable = { which = gfm_rank_pages value = 4 }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_rank_count value > 40 } }
+		set_variable = { which = gfm_rank_pages value = 5 }
+	}
+	# 下一页起点 = (页号 + 1) × 10，供「下一页」按钮的 allow 判断还有没有数据。
+	# 必须在钳制之后算，否则越界退回第 1 页时这个值会用旧页号。
+	set_variable = { which = gfm_rank_page_next value = gfm_rank_page }
+	change_variable = { which = gfm_rank_page_next value = 1 }
+	multiply_variable = { which = gfm_rank_page_next value = 10 }
+	# 按页分派（页号 0 起算，对应第 1..5 页）。
+	if = {
+		limit = { check_variable = { which = gfm_rank_page value = 0 } }
+		gfm_stats_fill_page_0 = yes
+	}
+	if = {
+		limit = { check_variable = { which = gfm_rank_page value = 1 } }
+		gfm_stats_fill_page_1 = yes
+	}
+	if = {
+		limit = { check_variable = { which = gfm_rank_page value = 2 } }
+		gfm_stats_fill_page_2 = yes
+	}
+	if = {
+		limit = { check_variable = { which = gfm_rank_page value = 3 } }
+		gfm_stats_fill_page_3 = yes
+	}
+	if = {
+		limit = { check_variable = { which = gfm_rank_page value = 4 } }
+		gfm_stats_fill_page_4 = yes
+	}
+}
+
+# 每页 10 个槽位：槽位号 N 固定 01..10（对应 .gui 里那 10 行），
+# POS 是该页在总排名里的起始下标（第 1 页 0，第 2 页 10，……）。
+gfm_stats_fill_page_0 = {
+	gfm_stats_rank_slot = { N = 01 POS = 0 }
+	gfm_stats_rank_slot = { N = 02 POS = 1 }
+	gfm_stats_rank_slot = { N = 03 POS = 2 }
+	gfm_stats_rank_slot = { N = 04 POS = 3 }
+	gfm_stats_rank_slot = { N = 05 POS = 4 }
+	gfm_stats_rank_slot = { N = 06 POS = 5 }
+	gfm_stats_rank_slot = { N = 07 POS = 6 }
+	gfm_stats_rank_slot = { N = 08 POS = 7 }
+	gfm_stats_rank_slot = { N = 09 POS = 8 }
+	gfm_stats_rank_slot = { N = 10 POS = 9 }
+}
+
+gfm_stats_fill_page_1 = {
+	gfm_stats_rank_slot = { N = 01 POS = 10 }
+	gfm_stats_rank_slot = { N = 02 POS = 11 }
+	gfm_stats_rank_slot = { N = 03 POS = 12 }
+	gfm_stats_rank_slot = { N = 04 POS = 13 }
+	gfm_stats_rank_slot = { N = 05 POS = 14 }
+	gfm_stats_rank_slot = { N = 06 POS = 15 }
+	gfm_stats_rank_slot = { N = 07 POS = 16 }
+	gfm_stats_rank_slot = { N = 08 POS = 17 }
+	gfm_stats_rank_slot = { N = 09 POS = 18 }
+	gfm_stats_rank_slot = { N = 10 POS = 19 }
+}
+
+gfm_stats_fill_page_2 = {
+	gfm_stats_rank_slot = { N = 01 POS = 20 }
+	gfm_stats_rank_slot = { N = 02 POS = 21 }
+	gfm_stats_rank_slot = { N = 03 POS = 22 }
+	gfm_stats_rank_slot = { N = 04 POS = 23 }
+	gfm_stats_rank_slot = { N = 05 POS = 24 }
+	gfm_stats_rank_slot = { N = 06 POS = 25 }
+	gfm_stats_rank_slot = { N = 07 POS = 26 }
+	gfm_stats_rank_slot = { N = 08 POS = 27 }
+	gfm_stats_rank_slot = { N = 09 POS = 28 }
+	gfm_stats_rank_slot = { N = 10 POS = 29 }
+}
+
+gfm_stats_fill_page_3 = {
+	gfm_stats_rank_slot = { N = 01 POS = 30 }
+	gfm_stats_rank_slot = { N = 02 POS = 31 }
+	gfm_stats_rank_slot = { N = 03 POS = 32 }
+	gfm_stats_rank_slot = { N = 04 POS = 33 }
+	gfm_stats_rank_slot = { N = 05 POS = 34 }
+	gfm_stats_rank_slot = { N = 06 POS = 35 }
+	gfm_stats_rank_slot = { N = 07 POS = 36 }
+	gfm_stats_rank_slot = { N = 08 POS = 37 }
+	gfm_stats_rank_slot = { N = 09 POS = 38 }
+	gfm_stats_rank_slot = { N = 10 POS = 39 }
+}
+
+gfm_stats_fill_page_4 = {
+	gfm_stats_rank_slot = { N = 01 POS = 40 }
+	gfm_stats_rank_slot = { N = 02 POS = 41 }
+	gfm_stats_rank_slot = { N = 03 POS = 42 }
+	gfm_stats_rank_slot = { N = 04 POS = 43 }
+	gfm_stats_rank_slot = { N = 05 POS = 44 }
+	gfm_stats_rank_slot = { N = 06 POS = 45 }
+	gfm_stats_rank_slot = { N = 07 POS = 46 }
+	gfm_stats_rank_slot = { N = 08 POS = 47 }
+	gfm_stats_rank_slot = { N = 09 POS = 48 }
+	gfm_stats_rank_slot = { N = 10 POS = 49 }
+}
+
+# 打开统计窗口的数据准备（由 gfm_ui.1 immediate 调用）：算玩家 GDP → 填排行。
+# 打开事件窗口本身由 button_effects 的 gfm_tab_stats_click 完成。
+gfm_stats_open = {
+	gfm_stats_calc = yes
+	gfm_stats_fill_rank = yes
+}
+
