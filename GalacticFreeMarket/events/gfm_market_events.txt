@@ -2,7 +2,7 @@
 
 namespace = gfm
 
-# 开局：兜底规模倍率、播种 5 个池资源。
+# 开局：兜底规模倍率、播种 5 个民间资源。
 country_event = {
 	id = gfm.1
 	hide_window = yes
@@ -16,7 +16,7 @@ country_event = {
 	}
 }
 
-# 月度：读值 → 按价格与失业人口扩缩岗位规模 → 钳制池子 → 刷新显示。
+# 月度：读值 → 按价格与失业人口扩缩岗位规模 → 钳制民间资源 → 刷新显示。
 country_event = {
 	id = gfm.2
 	hide_window = yes
@@ -30,9 +30,15 @@ country_event = {
 	immediate = {
 		# gfm_monthly 内部已调 gfm_wealth_monthly，读档国家也会被兜底结算
 		gfm_monthly = yes
+		# create_message = {
+		# 	type = FLEET_DETECTED_MESSAGE_TYPE
+		# 	localization = test_desc
+		# 	days = 30
+		# 	custom_toast_icon = GFX_message_fleet_detected
+		# }
 	}
 }
-# 月度（AI）：非 interesting 国家每 3 个月算一次 GDP，按 gfm_stats_phase 轮转分片。
+# 月度（AI）：非 interesting 国家每 3 个月算一次 GDP，按 gfm_stats_phase 轮转分片
 country_event = {
 	id = gfm.3
 	hide_window = yes
@@ -176,15 +182,15 @@ carrier_event = {
 		# ⑥ 综合满足率：读仓库实时库存，必须在扣货之前算，否则永远读到扣空后的 0。
 		set_variable = { which = gfm_wfill value = value:gfm_wfill_value }
 
-		# ⑦ 从国家民间仓库扣货，货款等额进民间钱袋（内循环守恒）。
-		# owner 块内 prev 即本行星，用 prev. 回读刚算好的实得量与实付额。
+		# ⑦ 从国家民间仓库扣货，货款按中价进民间钱袋（中介费烧掉，内循环不再等额）。
+		# owner 块内 prev 即本行星，用 prev. 回读刚算好的实得量与民间应收货款。
 		owner = {
 			add_resource = { gfm_pool_food = -1 mult = prev.gfm_want_food }
 			add_resource = { gfm_pool_energy = -1 mult = prev.gfm_want_energy }
 			add_resource = { gfm_pool_minerals = -1 mult = prev.gfm_want_minerals }
 			add_resource = { gfm_pool_consumer_goods = -1 mult = prev.gfm_want_consumer_goods }
 			add_resource = { gfm_pool_alloys = -1 mult = prev.gfm_want_alloys }
-			add_resource = { gfm_civ_trade = 1 mult = prev.gfm_wpaid }
+			add_resource = { gfm_civ_trade = 1 mult = prev.gfm_wcivrecv }
 		}
 
 		# ⑧ 档位棘轮：判定逻辑见 gfm_tier_ratchet 的说明（流量判定、阈值 = 基准价 × 1.5）。

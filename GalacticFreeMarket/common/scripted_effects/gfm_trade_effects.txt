@@ -1,6 +1,6 @@
 # 银河自由市场 — 买卖成交与月度订单结算
 
-# 成交：按 gfm_amount 买入选中资源，玩家得货、池子出货、付款进民间钱袋。
+# 成交：按 gfm_amount 买入选中资源，玩家得货、民间资源出货、付款进民间钱袋。
 # 两侧不等额：玩家按民间卖价付，民间按民间买价收，差额不回补也不落账户。
 gfm_do_buy = {
 	set_variable = { which = gfm_tmp_cost value = gfm_ui_price_buy }
@@ -75,7 +75,7 @@ gfm_do_buy = {
 	gfm_recalc_all = yes
 }
 
-# 按 gfm_amount 对当前选中资源卖出：玩家出货，池子收货。
+# 按 gfm_amount 对当前选中资源卖出：玩家出货，民间资源收货。
 # 两侧不等额：玩家按玩家买价收，民间按玩家卖价付。
 gfm_do_sell = {
 	set_variable = { which = gfm_tmp_gain value = gfm_ui_price_sell }
@@ -149,7 +149,7 @@ gfm_do_sell = {
 	gfm_recalc_all = yes
 }
 
-# 月度结算：逐槽按当前价格与限价成交，池子与国库同步变动。
+# 月度结算：逐槽按当前价格与限价成交，民间资源与国库同步变动。
 gfm_settle_slot = {
 	if = {
 		limit = {
@@ -224,7 +224,7 @@ gfm_settle_one = {
 			set_variable = { which = gfm_ord_ok value = 1 }
 		}
 	}
-# 买入方向：要求池子有货，付款进民间钱袋。
+# 买入方向：要求民间资源有货，付款进民间钱袋。
 	if = {
 		limit = {
 			check_variable = { which = gfm_ord_$N$_dir value = 0 }

@@ -37,8 +37,10 @@ gfm_wgain_value = {
 	max = 100000
 }
 
-# ── 三、本月各资源需求量 = 工作单位 × 每单位定额 × 档位 ──
-# 档位存成整数，0 以下按 0 计（需求不能为负，惩罚另由档位取负提供）。
+# ── 三、本月各资源需求量 = 工作单位 × 每单位定额 × max(档位, 1) ──
+# 档位存成整数，0 以下按 1 计：需求不能为负，且负档仍按 1 档买货。
+# 不能改回 min = 0：档位 ≤ 0 时应付会恒为 0，棘轮的「收入够付」条件永远成立。
+# 惩罚另由档位取负提供。
 
 gfm_wwant_food_value = {
 	base = 0
@@ -46,7 +48,7 @@ gfm_wwant_food_value = {
 		add = gfm_tier_food
 		is_variable_set = gfm_tier_food
 	}
-	min = 0
+	min = 1
 	multiply = @gfm_pw_demand
 	multiply = value:gfm_wunit_value
 	min = 0
@@ -58,7 +60,7 @@ gfm_wwant_energy_value = {
 		add = gfm_tier_energy
 		is_variable_set = gfm_tier_energy
 	}
-	min = 0
+	min = 1
 	multiply = @gfm_pw_demand
 	multiply = value:gfm_wunit_value
 	min = 0
@@ -70,7 +72,7 @@ gfm_wwant_minerals_value = {
 		add = gfm_tier_minerals
 		is_variable_set = gfm_tier_minerals
 	}
-	min = 0
+	min = 1
 	multiply = @gfm_pw_demand
 	multiply = value:gfm_wunit_value
 	min = 0
@@ -82,7 +84,7 @@ gfm_wwant_consumer_goods_value = {
 		add = gfm_tier_consumer_goods
 		is_variable_set = gfm_tier_consumer_goods
 	}
-	min = 0
+	min = 1
 	multiply = @gfm_pw_demand
 	multiply = value:gfm_wunit_value
 	min = 0
@@ -94,7 +96,7 @@ gfm_wwant_alloys_value = {
 		add = gfm_tier_alloys
 		is_variable_set = gfm_tier_alloys
 	}
-	min = 0
+	min = 1
 	multiply = @gfm_pw_demand
 	multiply = value:gfm_wunit_value
 	min = 0
@@ -131,7 +133,8 @@ gfm_wwant_alloys_p1_value = {
 	min = 1
 }
 
-# ── 四、各资源折价（需求量 × 玩家侧市场买价，各自独立成值）──
+# ── 四、各资源折价（需求量 × 民间市场买价，各自独立成值）──
+# gfm_price_* 已含中介费（中价 × (1+fee)），故应付自动含水。
 # 价格脚本值求值作用域是国家，故用 owner.value: 跨层读。
 gfm_wcost_food_value = {
 	base = 0
@@ -415,6 +418,55 @@ gfm_wpaid_value = {
 	add = value:gfm_wpaid_minerals_value
 	add = value:gfm_wpaid_consumer_goods_value
 	add = value:gfm_wpaid_alloys_value
+	min = 0
+	max = @gfm_var_cap
+}
+
+# ── 九、民间钱袋应得的货款（中价口径，不含中介费）──
+# 人口按含中介费的 gfm_wpaid_* 从财富里扣钱，但民间只按中价收款，
+# 两者之差即被抽走的中介费，不落任何账户。
+gfm_wciv_food_value = {
+	base = 0
+	add = value:gfm_wamt_food_value
+	multiply = owner.value:gfm_mprice_food_value
+	min = 0
+}
+
+gfm_wciv_energy_value = {
+	base = 0
+	add = value:gfm_wamt_energy_value
+	multiply = owner.value:gfm_mprice_energy_value
+	min = 0
+}
+
+gfm_wciv_minerals_value = {
+	base = 0
+	add = value:gfm_wamt_minerals_value
+	multiply = owner.value:gfm_mprice_minerals_value
+	min = 0
+}
+
+gfm_wciv_consumer_goods_value = {
+	base = 0
+	add = value:gfm_wamt_consumer_goods_value
+	multiply = owner.value:gfm_mprice_consumer_goods_value
+	min = 0
+}
+
+gfm_wciv_alloys_value = {
+	base = 0
+	add = value:gfm_wamt_alloys_value
+	multiply = owner.value:gfm_mprice_alloys_value
+	min = 0
+}
+
+gfm_wcivrecv_value = {
+	base = 0
+	add = value:gfm_wciv_food_value
+	add = value:gfm_wciv_energy_value
+	add = value:gfm_wciv_minerals_value
+	add = value:gfm_wciv_consumer_goods_value
+	add = value:gfm_wciv_alloys_value
 	min = 0
 	max = @gfm_var_cap
 }
