@@ -118,7 +118,7 @@ gfm_d_alloys = {
 # is_for_colonizable = yes 才能挂上行星修正。
 gfm_d_people = {
 	icon = d_treasure_planet
-	category = deposit_cat_misc
+	category = deposit_cat_rare
 	is_for_colonizable = yes
 	potential = { always = no }
 	drop_weight = { weight = 0 }
@@ -201,6 +201,32 @@ gfm_d_people = {
 		planet_stability_add = -10
 		planet_crime_add = 10
 	}
+
+	# ── 按阶层上人口 buff：已实机验证可行，待民生监测定案后启用 ──
+	# for_species 的 potential 在 pop_group 作用域求值，可写 is_pop_category 按阶层分流；
+	# for_all 的 potential 在 colony 作用域，写了 is_pop_category 会报 Wrong scope，不能筛阶层。
+	# 下面三段是验证用的夸张数值，正式启用时须改回实际值。
+	#
+	# triggered_planet_pop_group_modifier_for_species = {
+	# 	potential = {
+	# 		is_pop_category = worker
+	# 	}
+	# 	pop_happiness = 0.50
+	# }
+	#
+	# triggered_planet_pop_group_modifier_for_species = {
+	# 	potential = {
+	# 		is_pop_category = specialist
+	# 	}
+	# 	pop_happiness = 0.30
+	# }
+	#
+	# triggered_planet_pop_group_modifier_for_species = {
+	# 	potential = {
+	# 		is_pop_category = ruler
+	# 	}
+	# 	pop_happiness = -0.30
+	# }
 }
 
 # 	icon = d_mining_station
