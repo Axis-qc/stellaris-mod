@@ -1,38 +1,5 @@
 # 银河自由市场 — 民间开发、原料费、进货与档位棘轮
 
-# 付玩家原材料费：额 = 实际填充的加工岗/消费岗 × 每岗位单价（脚本值已算好）。
-gfm_civ_pay = {
-	set_variable = { which = gfm_tmp_payroll value = value:gfm_civ_payroll_value }
-	gfm_clamp = { VAR = gfm_tmp_payroll MIN = 0 MAX = 1000000 }
-	round_variable_to_closest = { which = gfm_tmp_payroll value = 1 }
-
-	if = {
-		limit = { check_variable = { which = gfm_tmp_payroll value >= 1 } }
-
-		# 民间钱袋余额（副本，便于比较）。
-		set_variable = { which = gfm_tmp_purse value = value:gfm_civ_trade_value }
-
-		# 是否付得起：用差值与原应付额比较（check_variable 的右值只能是
-		set_variable = { which = gfm_tmp_short value = gfm_tmp_payroll }
-		subtract_variable = { which = gfm_tmp_short value = gfm_tmp_purse }
-
-		if = {
-			# 差值 <= 0 即余额 >= 应付：全额支付。
-			limit = { check_variable = { which = gfm_tmp_short value <= 0 } }
-			add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_payroll }
-			add_resource = { trade = 1 mult = gfm_tmp_payroll }
-		}
-		else = {
-			# 钱不够：付光余额（余额可能为 0，则什么也不付）。
-			if = {
-				limit = { check_variable = { which = gfm_tmp_purse value >= 1 } }
-				add_resource = { gfm_civ_trade = -1 mult = gfm_tmp_purse }
-				add_resource = { trade = 1 mult = gfm_tmp_purse }
-			}
-		}
-	}
-}
-
 # 民间开发：刷矿藏 + 铺开采站
 gfm_develop = {
 	# 国家级判定：钱袋够一次开发费吗？
@@ -154,32 +121,6 @@ gfm_develop = {
 			}
 		}
 	}
-}
-
-# 月度把民间利润【累加】进民间仓库 —— 这是仓库的进货动作。
-gfm_restock_pools = {
-	# ── 能源 ──
-	add_resource = { gfm_pool_energy = 1 mult = value:gfm_fill_energy_value }
-
-	# ── 矿产 ──
-	add_resource = { gfm_pool_minerals = 1 mult = value:gfm_fill_minerals_value }
-
-	# ── 食物 ──
-	add_resource = { gfm_pool_food = 1 mult = value:gfm_fill_food_value }
-
-	# ── 消费品 ──
-	add_resource = { gfm_pool_consumer_goods = 1 mult = value:gfm_fill_consumer_goods_value }
-
-	# ── 合金 ──
-	add_resource = { gfm_pool_alloys = 1 mult = value:gfm_fill_alloys_value }
-
-	# ── 稀有资源 ──
-	add_resource = { gfm_pool_volatile_motes = 1 mult = value:gfm_fill_volatile_motes_value }
-	add_resource = { gfm_pool_exotic_gases = 1 mult = value:gfm_fill_exotic_gases_value }
-	add_resource = { gfm_pool_rare_crystals = 1 mult = value:gfm_fill_rare_crystals_value }
-	add_resource = { gfm_pool_sr_living_metal = 1 mult = value:gfm_fill_sr_living_metal_value }
-	add_resource = { gfm_pool_sr_zro = 1 mult = value:gfm_fill_sr_zro_value }
-	add_resource = { gfm_pool_sr_dark_matter = 1 mult = value:gfm_fill_sr_dark_matter_value }
 }
 
 # 档位棘轮（由 gfm.6 调用，作用域 = 行星，owner = 国家）。
