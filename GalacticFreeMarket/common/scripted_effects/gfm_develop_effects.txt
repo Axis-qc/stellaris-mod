@@ -11,37 +11,44 @@ gfm_develop = {
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_short value <= 0 } }
 
-		# 挑玩家消耗最大的资源：记入 gfm_tmp_dev_res（1=能源 2=矿产 3=食物 4=消费品 5=合金）。
-		set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_energy_value }
+		# 挑民间最缺的资源：记入 gfm_tmp_dev_res（1=能源 2=矿产 3=食物 4=消费品 5=合金）。
+		# 依据是民间资源月净流量（gfm_poolnet_*）最负者。不能改回 gfm_pcon_*（玩家国库消耗）：
+		# 食物是全民固定大项，永远排第一，会一直只造食物。
+		# 各类矿藏有成本闭环（合金吃矿物、矿物吃能源、能源吃合金），补最缺项会把它自己的
+		# 上游推成新的最缺项，下一月自动换类，能自平衡。
+		set_variable = { which = gfm_tmp_dev_best value = value:gfm_poolnet_energy_value }
 		set_variable = { which = gfm_tmp_dev_res value = 1 }
 		if = {
-			limit = { check_variable = { which = gfm_tmp_dev_best value < value:gfm_pcon_minerals_value } }
-			set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_minerals_value }
+			limit = { check_variable = { which = gfm_tmp_dev_best value > value:gfm_poolnet_minerals_value } }
+			set_variable = { which = gfm_tmp_dev_best value = value:gfm_poolnet_minerals_value }
 			set_variable = { which = gfm_tmp_dev_res value = 2 }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_tmp_dev_best value < value:gfm_pcon_food_value } }
-			set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_food_value }
+			limit = { check_variable = { which = gfm_tmp_dev_best value > value:gfm_poolnet_food_value } }
+			set_variable = { which = gfm_tmp_dev_best value = value:gfm_poolnet_food_value }
 			set_variable = { which = gfm_tmp_dev_res value = 3 }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_tmp_dev_best value < value:gfm_pcon_consumer_goods_value } }
-			set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_consumer_goods_value }
+			limit = { check_variable = { which = gfm_tmp_dev_best value > value:gfm_poolnet_consumer_goods_value } }
+			set_variable = { which = gfm_tmp_dev_best value = value:gfm_poolnet_consumer_goods_value }
 			set_variable = { which = gfm_tmp_dev_res value = 4 }
 		}
 		if = {
-			limit = { check_variable = { which = gfm_tmp_dev_best value < value:gfm_pcon_alloys_value } }
-			set_variable = { which = gfm_tmp_dev_best value = value:gfm_pcon_alloys_value }
+			limit = { check_variable = { which = gfm_tmp_dev_best value > value:gfm_poolnet_alloys_value } }
+			set_variable = { which = gfm_tmp_dev_best value = value:gfm_poolnet_alloys_value }
 			set_variable = { which = gfm_tmp_dev_res value = 5 }
 		}
 
 		# 开发一处 = 在境内随机一个【类型匹配】的非殖民天体刷 1 层矿藏 + 保证有 1 座开采站。
+		# limit 里的 has_deposit_for 不能删：一个天体只能有同一轨道类的矿藏，加矿藏会被引擎
+		# 拒绝（deposit_holder.cpp:71 different orbital class），而拒绝后扣钱照旧执行。
 		if = {
 			limit = { check_variable = { which = gfm_tmp_dev_res value = 1 } }
 			random_planet_within_border = {
 				limit = {
 					colonizable_planet = no
 					can_have_energy_deposits = yes
+					NOT = { has_deposit_for = shipclass_research_station }
 				}
 				add_deposit = gfm_d_energy
 				if = {
@@ -57,6 +64,7 @@ gfm_develop = {
 				limit = {
 					colonizable_planet = no
 					can_have_mineral_deposits = yes
+					NOT = { has_deposit_for = shipclass_research_station }
 				}
 				add_deposit = gfm_d_minerals
 				if = {
@@ -72,6 +80,7 @@ gfm_develop = {
 				limit = {
 					colonizable_planet = no
 					can_have_food_deposits = yes
+					NOT = { has_deposit_for = shipclass_research_station }
 				}
 				add_deposit = gfm_d_food
 				if = {
@@ -90,6 +99,7 @@ gfm_develop = {
 						is_planet_class = pc_gas_giant
 						is_planet_class = pc_toxic
 					}
+					NOT = { has_deposit_for = shipclass_research_station }
 				}
 				add_deposit = gfm_d_consumer_goods
 				if = {
@@ -111,6 +121,7 @@ gfm_develop = {
 						is_planet_class = pc_shattered_2
 						is_planet_class = pc_junk
 					}
+					NOT = { has_deposit_for = shipclass_research_station }
 				}
 				add_deposit = gfm_d_alloys
 				if = {
@@ -124,8 +135,9 @@ gfm_develop = {
 }
 
 # 档位棘轮（由 gfm.6 调用，作用域 = 行星，owner = 国家）。
-# 收入够付本月应付、且该资源市价未超阈值就升档，否则降档。
-# 判定用流量 gfm_tmp_pwsurplus（wgain − wtotal），不用存量。
+# 两条判定：收入够付本月应付（流量 gfm_tmp_pwsurplus >= 0）、该资源市价未超阈值。
+# 两条都满足升 1 档；档位 > 0 时任一不满足即降 1 档（缩到 0 为止）；
+# 档位 <= 0 时只有两条都不满足才降 1 档，单条不满足保持不动。
 # 阈值 $THRESH$ 用字面量，取值 = 基准价 × 1.5；基准价调整时须手工同步 gfm.6 的调用参数。
 gfm_tier_ratchet = {
 	if = {
@@ -135,8 +147,18 @@ gfm_tier_ratchet = {
 		}
 		change_variable = { which = $TIER$ value = 1 }
 	}
-	else = {
+	else_if = {
+		limit = { check_variable = { which = $TIER$ value > 0 } }
 		change_variable = { which = $TIER$ value = -1 }
+	}
+	else = {
+		if = {
+			limit = {
+				check_variable = { which = gfm_tmp_pwsurplus value < 0 }
+				owner = { check_variable = { which = $PRICE$ value > $THRESH$ } }
+			}
+			change_variable = { which = $TIER$ value = -1 }
+		}
 	}
 }
 
