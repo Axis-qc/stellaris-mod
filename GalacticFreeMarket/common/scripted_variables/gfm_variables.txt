@@ -13,20 +13,15 @@
 @gfm_base_sr_zro = 20.0
 @gfm_base_sr_dark_matter = 20.0
 
-# 买卖价差改用原版市场中介费，费率在脚本里读 modifier:country_trade_fee，
-# 无需此处定义常量。
+# 买卖价差用原版市场中介费，费率读 modifier:country_trade_fee，此处不定义常量。
 
-# 价格系数上下限（市场价相对基准价的倍数）
+# 价格倍数上下限（相对基准价）
 @gfm_price_min = 0.1
 @gfm_price_max = 10
 
-# 定价模型：价格 = 基准 × (1 + (s−1) × 增益 × 库存修正)，s = 反推消耗 ÷ 产出。
-# 缺口侧增益 9：缺 100% 空仓恰好触 10 倍顶；盈余侧增益 1：降价慢（成本刚性）。
-# 库存权重 0.5：缺口侧满仓波动减半（1−0.5b），盈余侧满仓加重跌价（1+0.5b）。
-# 缓冲窗 12：库存够 12 个月产出时 b=1。b = clamp(库存÷(产出×12), 0, 1)。
-@gfm_px_gain_gap = 9
-@gfm_px_gain_sur = 1
-@gfm_px_buffer_w = 0.5
+# 库销比目标值与弹性
+@gfm_px_su_target = 12
+@gfm_px_su_exp = 0.5
 
 # 数值上限（防溢出）
 @gfm_var_cap = 1000000
