@@ -4,7 +4,9 @@
 #   缺口侧（s>1）：价格 = 基准 × (1 + (s−1) × @gfm_px_gain_gap × (1 − @gfm_px_buffer_w × b))
 #   盈余侧（s<1）：价格 = 基准 × (1 + (s−1) × @gfm_px_gain_sur × (1 + @gfm_px_buffer_w × b))
 #   缺 100% 空仓恰好触 @gfm_price_max 顶；库存满加重跌价（库存即额外供给）。
-# b 由信号脚本值内嵌（gfm_pxsig_*），本效果只读响应值。
+# b 由缓冲脚本值 gfm_pxbuf_* 提供，本效果只读响应值。
+# s = 引擎 upkeep 消耗 ÷ 引擎产出（gfm_pxsig_*），买卖与订单走 add_resource 不进收支账，
+# 故大额交易冲击不到价格。
 
 # 单资源价格响应：$S$=信号脚本值（s），$B$=缓冲脚本值（b），$VAR$=落盘变量，$BASE$=基准价。
 # 缺口/盈余增益不对称（涨快跌慢），库存方向随缺口翻转（缺货缓解涨价、过剩加重跌价），
@@ -80,7 +82,7 @@ gfm_px_derive_all = {
 }
 
 # 月度定价：11 类资源，先玩家侧后民间侧。由 gfm.4 / gfm.3 调用，作用域 = 国家。
-# 顺序不可调换：先算价（读旧快照），派生成交价，最后统一写库存快照。
+# s 与 b 均由脚本值实时求值（引擎当月收支与库存），无快照依赖，无需先算后写的时序约束。
 gfm_price_monthly = {
 	# ── 玩家侧 ──
 	gfm_px_calc_one = { S = gfm_pxsig_player_energy_value B = gfm_pxbuf_player_energy_value VAR = gfm_px_player_energy BASE = @gfm_base_energy }
@@ -132,29 +134,4 @@ gfm_price_monthly = {
 	round_variable_to_closest = { which = gfm_px_civ_sr_dark_matter value = 0.01 }
 
 	gfm_px_derive_all = yes
-
-	# 库存快照，下次定价的反推基准。必须在本函数所有读快照的步骤之后写入。
-	# 玩家侧快照 = 国库当前库存，民间侧快照 = 民间仓库当前库存。
-	set_variable = { which = gfm_snap_player_energy value = value:gfm_pstock_energy_value }
-	set_variable = { which = gfm_snap_player_minerals value = value:gfm_pstock_minerals_value }
-	set_variable = { which = gfm_snap_player_food value = value:gfm_pstock_food_value }
-	set_variable = { which = gfm_snap_player_consumer_goods value = value:gfm_pstock_consumer_goods_value }
-	set_variable = { which = gfm_snap_player_alloys value = value:gfm_pstock_alloys_value }
-	set_variable = { which = gfm_snap_player_volatile_motes value = value:gfm_pstock_volatile_motes_value }
-	set_variable = { which = gfm_snap_player_exotic_gases value = value:gfm_pstock_exotic_gases_value }
-	set_variable = { which = gfm_snap_player_rare_crystals value = value:gfm_pstock_rare_crystals_value }
-	set_variable = { which = gfm_snap_player_sr_living_metal value = value:gfm_pstock_sr_living_metal_value }
-	set_variable = { which = gfm_snap_player_sr_zro value = value:gfm_pstock_sr_zro_value }
-	set_variable = { which = gfm_snap_player_sr_dark_matter value = value:gfm_pstock_sr_dark_matter_value }
-	set_variable = { which = gfm_snap_civ_energy value = value:gfm_pool_energy_value }
-	set_variable = { which = gfm_snap_civ_minerals value = value:gfm_pool_minerals_value }
-	set_variable = { which = gfm_snap_civ_food value = value:gfm_pool_food_value }
-	set_variable = { which = gfm_snap_civ_consumer_goods value = value:gfm_pool_consumer_goods_value }
-	set_variable = { which = gfm_snap_civ_alloys value = value:gfm_pool_alloys_value }
-	set_variable = { which = gfm_snap_civ_volatile_motes value = value:gfm_pool_volatile_motes_value }
-	set_variable = { which = gfm_snap_civ_exotic_gases value = value:gfm_pool_exotic_gases_value }
-	set_variable = { which = gfm_snap_civ_rare_crystals value = value:gfm_pool_rare_crystals_value }
-	set_variable = { which = gfm_snap_civ_sr_living_metal value = value:gfm_pool_sr_living_metal_value }
-	set_variable = { which = gfm_snap_civ_sr_zro value = value:gfm_pool_sr_zro_value }
-	set_variable = { which = gfm_snap_civ_sr_dark_matter value = value:gfm_pool_sr_dark_matter_value }
 }
