@@ -3,11 +3,11 @@
 # 国家 GDP 计算：结果存 gfm_gdp_nominal / gfm_gdp_real / gfm_cpi / gfm_vout_*。
 gfm_stats_calc = {
 	set_variable = { which = gfm_gdp_nominal value = value:gfm_stats_gdp_nominal_value }
-	gfm_clamp = { VAR = gfm_gdp_nominal MIN = 0 MAX = 100000000 }
+	gfm_clamp = { VAR = gfm_gdp_nominal MIN = 0 MAX = @gfm_var_cap }
 	round_variable_to_closest = { which = gfm_gdp_nominal value = 1 }
 
 	set_variable = { which = gfm_gdp_real value = value:gfm_stats_gdp_real_value }
-	gfm_clamp = { VAR = gfm_gdp_real MIN = 0 MAX = 100000000 }
+	gfm_clamp = { VAR = gfm_gdp_real MIN = 0 MAX = @gfm_var_cap }
 	round_variable_to_closest = { which = gfm_gdp_real value = 1 }
 
 	set_variable = { which = gfm_cpi value = value:gfm_cpi_value }

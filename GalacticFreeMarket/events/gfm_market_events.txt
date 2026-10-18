@@ -199,8 +199,8 @@ carrier_event = {
 		change_variable = { which = gfm_wealth value = gfm_wgain }
 		# 封顶防溢出：盈余长期累积没有意义，超过上限即视为满购买力。
 		if = {
-			limit = { check_variable = { which = gfm_wealth value > 100000 } }
-			set_variable = { which = gfm_wealth value = 100000 }
+			limit = { check_variable = { which = gfm_wealth value > @gfm_var_cap } }
+			set_variable = { which = gfm_wealth value = @gfm_var_cap }
 		}
 
 		# ③ 应付总额与预算满足率（财富 ÷ 应付）。
