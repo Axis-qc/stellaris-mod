@@ -1,0 +1,53 @@
+# 银河自由市场 — 民间企业岗位
+# 归公民阶层（rank 2），平民会自动填入空缺岗位。产出入 gfm_pool_* 民间仓库，消费由本岗位 upkeep 固定扣除。
+# 每 100 在岗公民生 4 食/能/矿 + 1 消费品，耗 2 食/能/矿 + 0.5 消费品，产出是消费的 2 倍，
+# 盈余留在民间仓库待玩家购买；产业税走 trade 入玩家国库。
+# 消费为定额，不乘档位：档位只给加成，不控消费，扣货与扣钱始终同口径。
+# 合金不在此列：民间暂无合金出口，等民间武装再补。
+
+gfm_civ_work = {
+	category = gfm_citizen
+	weight = { weight = 1 }
+
+	swappable_data = {
+		default = {
+			icon = clerk
+			building_icon = building_residence
+		}
+	}
+
+	possible_pre_triggers = {
+		has_owner = yes
+		is_enslaved = no
+		is_being_purged = no
+		is_being_assimilated = no
+		is_sapient = yes
+	}
+
+	possible = {
+		hidden_trigger = { exists = owner }
+		owner = { is_gestalt = no }
+	}
+
+	resources = {
+		category = planet_civilians
+		produces = {
+			gfm_pool_food = 4
+			gfm_pool_energy = 4
+			gfm_pool_minerals = 4
+		}
+		produces = {
+			gfm_pool_consumer_goods = 1
+		}
+		produces = {
+			trade = 1
+			mult = value:gfm_tax_rate_value
+		}
+		upkeep = {
+			gfm_pool_food = @gfm_civ_use_food
+			gfm_pool_energy = @gfm_civ_use_energy
+			gfm_pool_minerals = @gfm_civ_use_minerals
+			gfm_pool_consumer_goods = @gfm_civ_use_consumer_goods
+		}
+	}
+}

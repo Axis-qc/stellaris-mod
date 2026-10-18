@@ -115,10 +115,8 @@ gfm_d_alloys = {
 	drop_weight = { weight = 0 }
 }
 
-# 民间产业矿藏：殖民地民间企业，规模直接由本星阶层人口决定，multiplier 直读人口变量。
-# 数值口径：每 100 劳工产 3 食/能/矿、耗 0.2 食/能/矿；每 100 专家产 1 合金 + 1 消费品、耗 4 矿。
-# 人口变量 gfm_pops_worker / gfm_pops_spec 由 gfm.6 每月导出，人口变动下月生效。
-# trade 税块口径与太空矿藏一致：产 1 货交 0.3，乘数脚本值实时求值。
+# 民间产业矿藏：殖民地民间企业，只提供岗位槽，产出与消费由 gfm_civ_work 岗位承担。
+# 岗位槽 = 100 × 岗位规模（gfm_jobscale，gfm.6 每月维护，变动下月生效）。
 gfm_d_industry = {
 	icon = d_city
 	category = deposit_cat_rare
@@ -126,34 +124,14 @@ gfm_d_industry = {
 	potential = { always = no }
 	drop_weight = { weight = 0 }
 
-	resources = {
-		category = planet_deposits
-		produces = {
-			gfm_pool_food = 0.05
-			gfm_pool_energy = 0.05
-			gfm_pool_minerals = 0.05
-			multiplier = gfm_pops_worker
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_jobscale
 		}
-		upkeep = {
-			gfm_pool_food = 0.01
-			gfm_pool_energy = 0.01
-			gfm_pool_minerals = 0.01
-			multiplier = gfm_pops_worker
-		}
-		produces = {
-			gfm_pool_consumer_goods = 0.01
-			gfm_pool_alloys = 0.01
-			multiplier = gfm_pops_spec
-		}
-		upkeep = {
-			gfm_pool_minerals = 0.02
-			multiplier = gfm_pops_spec
-		}
-		produces = {
-			trade = 0.5
-			multiplier = gfm_civind_tax
-		}
-
+		job_gfm_civ_work_add = 100
+		mult = this.gfm_jobscale
 	}
 }
 
