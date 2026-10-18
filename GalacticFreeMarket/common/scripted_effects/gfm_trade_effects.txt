@@ -213,10 +213,10 @@ gfm_settle_one = {
 		set_variable = { which = gfm_ord_diff value = gfm_ord_$N$_price }
 		if = {
 			limit = { check_variable = { which = gfm_ord_$N$_dir value = 0 } }
-			subtract_variable = { which = gfm_ord_diff value = gfm_price_$RES$ }
+			subtract_variable = { which = gfm_ord_diff value = gfm_px_buy_$RES$ }
 		}
 		else = {
-			set_variable = { which = gfm_ord_diff value = gfm_sell_$RES$ }
+			set_variable = { which = gfm_ord_diff value = gfm_px_sell_$RES$ }
 			subtract_variable = { which = gfm_ord_diff value = gfm_ord_$N$_price }
 		}
 		if = {
@@ -231,7 +231,7 @@ gfm_settle_one = {
 			check_variable = { which = gfm_ord_ok value = 1 }
 			resource_stockpile_compare = { resource = gfm_pool_$RES$ value >= 1 mult = gfm_ord_$N$_amt }
 		}
-		set_variable = { which = gfm_ord_cost value = gfm_price_$RES$ }
+		set_variable = { which = gfm_ord_cost value = gfm_px_buy_$RES$ }
 		multiply_variable = { which = gfm_ord_cost value = gfm_ord_$N$_amt }
 		# 内联封顶：gfm_settle_one 已在第 4 层，再调 gfm_clamp 即第 5 层触顶。
 		if = {
@@ -241,7 +241,7 @@ gfm_settle_one = {
 		round_variable_to_closest = { which = gfm_ord_cost value = 1 }
 		add_resource = { trade = -1 mult = gfm_ord_cost }
 		# 民间侧不等额入账：玩家按民间卖价付，民间按民间买价收。
-		set_variable = { which = gfm_ord_civ value = gfm_csell_$RES$ }
+		set_variable = { which = gfm_ord_civ value = gfm_px_civsell_$RES$ }
 		multiply_variable = { which = gfm_ord_civ value = gfm_ord_$N$_amt }
 		if = {
 			limit = { check_variable = { which = gfm_ord_civ value > 1000000 } }
@@ -259,7 +259,7 @@ gfm_settle_one = {
 			check_variable = { which = gfm_ord_ok value = 1 }
 			resource_stockpile_compare = { resource = $RES$ value >= 1 mult = gfm_ord_$N$_amt }
 		}
-		set_variable = { which = gfm_ord_gain value = gfm_sell_$RES$ }
+		set_variable = { which = gfm_ord_gain value = gfm_px_sell_$RES$ }
 		multiply_variable = { which = gfm_ord_gain value = gfm_ord_$N$_amt }
 		# 内联封顶，避免第 5 层。
 		if = {
@@ -268,7 +268,7 @@ gfm_settle_one = {
 		}
 		round_variable_to_closest = { which = gfm_ord_gain value = 1 }
 		# 民间侧不等额入账：玩家按玩家买价收，民间按玩家卖价付。
-		set_variable = { which = gfm_ord_civ value = gfm_cbuy_$RES$ }
+		set_variable = { which = gfm_ord_civ value = gfm_px_civbuy_$RES$ }
 		multiply_variable = { which = gfm_ord_civ value = gfm_ord_$N$_amt }
 		if = {
 			limit = { check_variable = { which = gfm_ord_civ value > 1000000 } }

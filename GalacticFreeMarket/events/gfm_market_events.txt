@@ -81,6 +81,8 @@ country_event = {
 
 	immediate = {
 		gfm_price_monthly = yes
+		# 定价落盘后刷新显示变量，月结瞬间界面即为当月价。
+		gfm_recalc_all = yes
 	}
 }
 
@@ -218,16 +220,17 @@ carrier_event = {
 			add_resource = { gfm_civ_trade = 1 mult = prev.gfm_wcivrecv }
 		}
 
-		# ⑧ 档位棘轮：判定逻辑见 gfm_tier_ratchet 的说明（流量判定、阈值 = 基准价 × 1.5）。
+		# ⑧ 档位棘轮：判定逻辑见 gfm_tier_ratchet 的说明（流量判定、阈值 = 基准价 × 倍数）。
+		# PRICE 传不含费中价 px_civ_*（阈值与基准价同口径）；含费买入价会吃掉 30% 阈值空间。
 		# 本月需求已按旧档位算完，故本次变动下月生效。无下限，负档即负加成。
 		set_variable = { which = gfm_tmp_pwsurplus value = gfm_wgain }
 		subtract_variable = { which = gfm_tmp_pwsurplus value = gfm_wtotal }
 
-		gfm_tier_ratchet = { TIER = gfm_tier_food PRICE = gfm_px_buy_food THRESH = 1.5 }
-		gfm_tier_ratchet = { TIER = gfm_tier_energy PRICE = gfm_px_buy_energy THRESH = 1.5 }
-		gfm_tier_ratchet = { TIER = gfm_tier_minerals PRICE = gfm_px_buy_minerals THRESH = 1.5 }
-		gfm_tier_ratchet = { TIER = gfm_tier_consumer_goods PRICE = gfm_px_buy_consumer_goods THRESH = 3.0 }
-		gfm_tier_ratchet = { TIER = gfm_tier_alloys PRICE = gfm_px_buy_alloys THRESH = 6.0 }
+		gfm_tier_ratchet = { TIER = gfm_tier_food PRICE = gfm_px_civ_food THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_energy PRICE = gfm_px_civ_energy THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_minerals PRICE = gfm_px_civ_minerals THRESH = 1.5 }
+		gfm_tier_ratchet = { TIER = gfm_tier_consumer_goods PRICE = gfm_px_civ_consumer_goods THRESH = 3.0 }
+		gfm_tier_ratchet = { TIER = gfm_tier_alloys PRICE = gfm_px_civ_alloys THRESH = 6.0 }
 
 		# 矿藏说明的显示副本，保留两位小数（loc 无格式化语法，只能在此取整）。
 		set_variable = { which = gfm_planet_wealth value = gfm_wealth }

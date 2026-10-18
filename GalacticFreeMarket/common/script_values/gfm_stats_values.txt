@@ -2,7 +2,7 @@
 # 求值作用域：国家（resource_revenue_compare / resource_expenses_compare 均为国家 trigger）。
 # GDP 为总产值口径：Σ 各资源月产出 × 折算价，单位 trade。消费品与合金的产出价值已含
 # 吃掉的矿物，直接全加会把矿物计两遍，未扣中间投入，近似增加值口径用。
-# 折算价两套：基准价算实际 GDP（跨月可比），玩家侧市场价 gfm_pprice_* 算名义 GDP。
+# 折算价两套：基准价算实际 GDP（跨月可比），落盘玩家侧价格 gfm_px_player_* 算名义 GDP。
 
 # 一、月产出折价（产出 × 基准价），实际 GDP 与面板产出分解共用
 gfm_vout_energy_value = {
@@ -31,8 +31,8 @@ gfm_vout_alloys_value = {
 }
 
 # 二、月产出折名义价（产出 × 玩家侧市场价）。
-# 读落盘价格快照 gfm_px_player_*，不实时求 gfm_pprice_*：定价当天快照已刷新为当月库存，
-# 实时求值的库存差恒为零，pprice 恒等于基准价，名义会与实际永远相等（2026-10-18 日志实锤）。
+# 读落盘价格快照 gfm_px_player_*（不实时求价：定价当天快照已刷新为当月库存，
+# 实时求值库存差恒为零、价格恒等于基准价，名义会与实际永远相等）。
 gfm_vnom_energy_value = {
 	add = value:gfm_pout_energy_value
 	multiply = gfm_px_player_energy

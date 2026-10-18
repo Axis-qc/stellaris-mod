@@ -1,7 +1,14 @@
-# 银河自由市场 — 价格计算，整条定价链自包含，求值作用域为国家。
-# 市场价 = 基准价 × clamp(消耗 ÷ 产出)，消耗由库存差反推：产出 + 上月快照 − 当前库存。
-# 快照变量 gfm_snap_* 由 gfm_price_monthly 写入，必须先算价后写快照。
+# 银河自由市场 — 价格信号与缓冲因子（脚本值，求值作用域 = 国家）。
+# 信号 s = 反推消耗 ÷ 产出：消耗由库存差反推（产出 + 上月快照 − 当前库存）。
+# 缓冲 b = clamp(库存 ÷ (月产出 × 12), 0, 1)：0=无缓冲，1=库存够 12 个月产出。
+# 快照变量 gfm_snap_* 由 gfm_price_monthly 写入，必须先算信号后写快照。
 # 一个 modifier 只能有一个数学运算键，故快照项与库存项各占一个 modifier。
+
+# 缓冲窗折算 1/12
+gfm_buffer_window_mult = {
+	base = 0.0833
+}
+
 
 # 玩家国库各资源当前存量
 gfm_pstock_energy_value = {
@@ -425,8 +432,9 @@ gfm_moutp1_sr_dark_matter_value = {
 	min = 0.0001
 }
 
-# 玩家侧市场价，由国库库存差反推消耗。min/max 夹的是相对基准价的倍数而非绝对价。
-gfm_pprice_energy_value = {
+# ── 价格信号（s = 反推消耗 ÷ 产出，无 min/max；响应合成在 gfm_price_monthly）──
+
+gfm_pxsig_player_energy_value = {
 	add = value:gfm_pout_energy_value
 	modifier = {
 		add = gfm_snap_player_energy
@@ -437,12 +445,9 @@ gfm_pprice_energy_value = {
 		is_variable_set = gfm_snap_player_energy
 	}
 	divide = value:gfm_pout_energy_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_energy
 }
 
-gfm_pprice_minerals_value = {
+gfm_pxsig_player_minerals_value = {
 	add = value:gfm_pout_minerals_value
 	modifier = {
 		add = gfm_snap_player_minerals
@@ -453,12 +458,9 @@ gfm_pprice_minerals_value = {
 		is_variable_set = gfm_snap_player_minerals
 	}
 	divide = value:gfm_pout_minerals_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_minerals
 }
 
-gfm_pprice_food_value = {
+gfm_pxsig_player_food_value = {
 	add = value:gfm_pout_food_value
 	modifier = {
 		add = gfm_snap_player_food
@@ -469,12 +471,9 @@ gfm_pprice_food_value = {
 		is_variable_set = gfm_snap_player_food
 	}
 	divide = value:gfm_pout_food_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_food
 }
 
-gfm_pprice_consumer_goods_value = {
+gfm_pxsig_player_consumer_goods_value = {
 	add = value:gfm_pout_consumer_goods_value
 	modifier = {
 		add = gfm_snap_player_consumer_goods
@@ -485,12 +484,9 @@ gfm_pprice_consumer_goods_value = {
 		is_variable_set = gfm_snap_player_consumer_goods
 	}
 	divide = value:gfm_pout_consumer_goods_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_consumer_goods
 }
 
-gfm_pprice_alloys_value = {
+gfm_pxsig_player_alloys_value = {
 	add = value:gfm_pout_alloys_value
 	modifier = {
 		add = gfm_snap_player_alloys
@@ -501,12 +497,9 @@ gfm_pprice_alloys_value = {
 		is_variable_set = gfm_snap_player_alloys
 	}
 	divide = value:gfm_pout_alloys_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_alloys
 }
 
-gfm_pprice_volatile_motes_value = {
+gfm_pxsig_player_volatile_motes_value = {
 	add = value:gfm_pout_volatile_motes_value
 	modifier = {
 		add = gfm_snap_player_volatile_motes
@@ -517,12 +510,9 @@ gfm_pprice_volatile_motes_value = {
 		is_variable_set = gfm_snap_player_volatile_motes
 	}
 	divide = value:gfm_pout_volatile_motes_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_volatile_motes
 }
 
-gfm_pprice_exotic_gases_value = {
+gfm_pxsig_player_exotic_gases_value = {
 	add = value:gfm_pout_exotic_gases_value
 	modifier = {
 		add = gfm_snap_player_exotic_gases
@@ -533,12 +523,9 @@ gfm_pprice_exotic_gases_value = {
 		is_variable_set = gfm_snap_player_exotic_gases
 	}
 	divide = value:gfm_pout_exotic_gases_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_exotic_gases
 }
 
-gfm_pprice_rare_crystals_value = {
+gfm_pxsig_player_rare_crystals_value = {
 	add = value:gfm_pout_rare_crystals_value
 	modifier = {
 		add = gfm_snap_player_rare_crystals
@@ -549,12 +536,9 @@ gfm_pprice_rare_crystals_value = {
 		is_variable_set = gfm_snap_player_rare_crystals
 	}
 	divide = value:gfm_pout_rare_crystals_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_rare_crystals
 }
 
-gfm_pprice_sr_living_metal_value = {
+gfm_pxsig_player_sr_living_metal_value = {
 	add = value:gfm_pout_sr_living_metal_value
 	modifier = {
 		add = gfm_snap_player_sr_living_metal
@@ -565,12 +549,9 @@ gfm_pprice_sr_living_metal_value = {
 		is_variable_set = gfm_snap_player_sr_living_metal
 	}
 	divide = value:gfm_pout_sr_living_metal_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_sr_living_metal
 }
 
-gfm_pprice_sr_zro_value = {
+gfm_pxsig_player_sr_zro_value = {
 	add = value:gfm_pout_sr_zro_value
 	modifier = {
 		add = gfm_snap_player_sr_zro
@@ -581,12 +562,9 @@ gfm_pprice_sr_zro_value = {
 		is_variable_set = gfm_snap_player_sr_zro
 	}
 	divide = value:gfm_pout_sr_zro_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_sr_zro
 }
 
-gfm_pprice_sr_dark_matter_value = {
+gfm_pxsig_player_sr_dark_matter_value = {
 	add = value:gfm_pout_sr_dark_matter_value
 	modifier = {
 		add = gfm_snap_player_sr_dark_matter
@@ -597,13 +575,9 @@ gfm_pprice_sr_dark_matter_value = {
 		is_variable_set = gfm_snap_player_sr_dark_matter
 	}
 	divide = value:gfm_pout_sr_dark_matter_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_sr_dark_matter
 }
 
-# 民间侧市场价，由民间资源库存差反推消耗。它同时是买卖成交用的中价。
-gfm_mprice_energy_value = {
+gfm_pxsig_civ_energy_value = {
 	add = value:gfm_moutp1_energy_value
 	modifier = {
 		add = gfm_snap_civ_energy
@@ -614,12 +588,9 @@ gfm_mprice_energy_value = {
 		is_variable_set = gfm_snap_civ_energy
 	}
 	divide = value:gfm_moutp1_energy_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_energy
 }
 
-gfm_mprice_minerals_value = {
+gfm_pxsig_civ_minerals_value = {
 	add = value:gfm_moutp1_minerals_value
 	modifier = {
 		add = gfm_snap_civ_minerals
@@ -630,12 +601,9 @@ gfm_mprice_minerals_value = {
 		is_variable_set = gfm_snap_civ_minerals
 	}
 	divide = value:gfm_moutp1_minerals_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_minerals
 }
 
-gfm_mprice_food_value = {
+gfm_pxsig_civ_food_value = {
 	add = value:gfm_moutp1_food_value
 	modifier = {
 		add = gfm_snap_civ_food
@@ -646,12 +614,9 @@ gfm_mprice_food_value = {
 		is_variable_set = gfm_snap_civ_food
 	}
 	divide = value:gfm_moutp1_food_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_food
 }
 
-gfm_mprice_consumer_goods_value = {
+gfm_pxsig_civ_consumer_goods_value = {
 	add = value:gfm_moutp1_consumer_goods_value
 	modifier = {
 		add = gfm_snap_civ_consumer_goods
@@ -662,12 +627,9 @@ gfm_mprice_consumer_goods_value = {
 		is_variable_set = gfm_snap_civ_consumer_goods
 	}
 	divide = value:gfm_moutp1_consumer_goods_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_consumer_goods
 }
 
-gfm_mprice_alloys_value = {
+gfm_pxsig_civ_alloys_value = {
 	add = value:gfm_moutp1_alloys_value
 	modifier = {
 		add = gfm_snap_civ_alloys
@@ -678,12 +640,9 @@ gfm_mprice_alloys_value = {
 		is_variable_set = gfm_snap_civ_alloys
 	}
 	divide = value:gfm_moutp1_alloys_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_alloys
 }
 
-gfm_mprice_volatile_motes_value = {
+gfm_pxsig_civ_volatile_motes_value = {
 	add = value:gfm_moutp1_volatile_motes_value
 	modifier = {
 		add = gfm_snap_civ_volatile_motes
@@ -694,12 +653,9 @@ gfm_mprice_volatile_motes_value = {
 		is_variable_set = gfm_snap_civ_volatile_motes
 	}
 	divide = value:gfm_moutp1_volatile_motes_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_volatile_motes
 }
 
-gfm_mprice_exotic_gases_value = {
+gfm_pxsig_civ_exotic_gases_value = {
 	add = value:gfm_moutp1_exotic_gases_value
 	modifier = {
 		add = gfm_snap_civ_exotic_gases
@@ -710,12 +666,9 @@ gfm_mprice_exotic_gases_value = {
 		is_variable_set = gfm_snap_civ_exotic_gases
 	}
 	divide = value:gfm_moutp1_exotic_gases_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_exotic_gases
 }
 
-gfm_mprice_rare_crystals_value = {
+gfm_pxsig_civ_rare_crystals_value = {
 	add = value:gfm_moutp1_rare_crystals_value
 	modifier = {
 		add = gfm_snap_civ_rare_crystals
@@ -726,12 +679,9 @@ gfm_mprice_rare_crystals_value = {
 		is_variable_set = gfm_snap_civ_rare_crystals
 	}
 	divide = value:gfm_moutp1_rare_crystals_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_rare_crystals
 }
 
-gfm_mprice_sr_living_metal_value = {
+gfm_pxsig_civ_sr_living_metal_value = {
 	add = value:gfm_moutp1_sr_living_metal_value
 	modifier = {
 		add = gfm_snap_civ_sr_living_metal
@@ -742,12 +692,9 @@ gfm_mprice_sr_living_metal_value = {
 		is_variable_set = gfm_snap_civ_sr_living_metal
 	}
 	divide = value:gfm_moutp1_sr_living_metal_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_sr_living_metal
 }
 
-gfm_mprice_sr_zro_value = {
+gfm_pxsig_civ_sr_zro_value = {
 	add = value:gfm_moutp1_sr_zro_value
 	modifier = {
 		add = gfm_snap_civ_sr_zro
@@ -758,12 +705,9 @@ gfm_mprice_sr_zro_value = {
 		is_variable_set = gfm_snap_civ_sr_zro
 	}
 	divide = value:gfm_moutp1_sr_zro_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_sr_zro
 }
 
-gfm_mprice_sr_dark_matter_value = {
+gfm_pxsig_civ_sr_dark_matter_value = {
 	add = value:gfm_moutp1_sr_dark_matter_value
 	modifier = {
 		add = gfm_snap_civ_sr_dark_matter
@@ -774,229 +718,310 @@ gfm_mprice_sr_dark_matter_value = {
 		is_variable_set = gfm_snap_civ_sr_dark_matter
 	}
 	divide = value:gfm_moutp1_sr_dark_matter_value
-	min = @gfm_price_min
-	max = @gfm_price_max
-	multiply = @gfm_base_sr_dark_matter
 }
 
-# 中介费率，等于基准 0.3 加该国贸易减免修正之和。
-# modifier:country_trade_fee 返回值不含 defines 里的基准，故基准手写在 base。
+# ── 缓冲因子（b = clamp(库存 ÷ (月产出×12), 0, 1)）──
+
+gfm_pxbuf_player_energy_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = energy }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_energy_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_minerals_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = minerals }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_minerals_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_food_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = food }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_food_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_consumer_goods_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = consumer_goods }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_consumer_goods_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_alloys_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = alloys }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_alloys_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_volatile_motes_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = volatile_motes }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_volatile_motes_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_exotic_gases_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = exotic_gases }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_exotic_gases_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_rare_crystals_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = rare_crystals }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_rare_crystals_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_sr_living_metal_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = sr_living_metal }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_sr_living_metal_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_sr_zro_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = sr_zro }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_sr_zro_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_player_sr_dark_matter_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = sr_dark_matter }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_pout_sr_dark_matter_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_energy_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_energy }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_energy_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_minerals_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_minerals }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_minerals_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_food_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_food }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_food_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_consumer_goods_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_consumer_goods }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_consumer_goods_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_alloys_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_alloys }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_alloys_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_volatile_motes_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_volatile_motes }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_volatile_motes_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_exotic_gases_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_exotic_gases }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_exotic_gases_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_rare_crystals_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_rare_crystals }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_rare_crystals_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_sr_living_metal_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_sr_living_metal }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_sr_living_metal_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_sr_zro_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_sr_zro }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_sr_zro_value
+	min = 0
+	max = 1
+}
+
+gfm_pxbuf_civ_sr_dark_matter_value = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = resource_stockpile_compare
+		parameters = { resource = gfm_pool_sr_dark_matter }
+		mode = add
+	}
+	multiply = value:gfm_buffer_window_mult
+	divide = value:gfm_moutp1_sr_dark_matter_value
+	min = 0
+	max = 1
+}
+
+# ── 中介费（原版市场费率，玩家买卖两侧差价）──
 gfm_fee_rate_value = {
 	base = 0.3
 	add = modifier:country_trade_fee
 }
 
-# 买入乘数 1 + fee
 gfm_fee_markup_value = {
 	base = 1
 	add = value:gfm_fee_rate_value
 }
 
-# 卖出乘数 1 − fee
 gfm_fee_discount_value = {
 	base = 1
 	subtract = value:gfm_fee_rate_value
 }
 
-# 玩家侧成交价，中价取民间市场价 gfm_mprice_*。
-# 买入付 中价×(1+fee)，卖出得 中价×(1−fee)，差额即中介费，不进任何账户。
-gfm_price_energy_value = {
-	add = value:gfm_mprice_energy_value
-	multiply = value:gfm_fee_markup_value
-}
 
-gfm_price_minerals_value = {
-	add = value:gfm_mprice_minerals_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_food_value = {
-	add = value:gfm_mprice_food_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_consumer_goods_value = {
-	add = value:gfm_mprice_consumer_goods_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_alloys_value = {
-	add = value:gfm_mprice_alloys_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_volatile_motes_value = {
-	add = value:gfm_mprice_volatile_motes_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_exotic_gases_value = {
-	add = value:gfm_mprice_exotic_gases_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_rare_crystals_value = {
-	add = value:gfm_mprice_rare_crystals_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_sr_living_metal_value = {
-	add = value:gfm_mprice_sr_living_metal_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_sr_zro_value = {
-	add = value:gfm_mprice_sr_zro_value
-	multiply = value:gfm_fee_markup_value
-}
-
-gfm_price_sr_dark_matter_value = {
-	add = value:gfm_mprice_sr_dark_matter_value
-	multiply = value:gfm_fee_markup_value
-}
-
-# 玩家侧卖出成交价，中价×(1−fee)
-gfm_sell_energy_value = {
-	add = value:gfm_mprice_energy_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_minerals_value = {
-	add = value:gfm_mprice_minerals_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_food_value = {
-	add = value:gfm_mprice_food_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_consumer_goods_value = {
-	add = value:gfm_mprice_consumer_goods_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_alloys_value = {
-	add = value:gfm_mprice_alloys_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_volatile_motes_value = {
-	add = value:gfm_mprice_volatile_motes_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_exotic_gases_value = {
-	add = value:gfm_mprice_exotic_gases_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_rare_crystals_value = {
-	add = value:gfm_mprice_rare_crystals_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_sr_living_metal_value = {
-	add = value:gfm_mprice_sr_living_metal_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_sr_zro_value = {
-	add = value:gfm_mprice_sr_zro_value
-	multiply = value:gfm_fee_discount_value
-}
-
-gfm_sell_sr_dark_matter_value = {
-	add = value:gfm_mprice_sr_dark_matter_value
-	multiply = value:gfm_fee_discount_value
-}
-
-# 民间侧成交价，买卖都按中价全额收发，中介费只扣玩家那一侧。
-# gfm_cbuy_* 是玩家卖货时民间付多少，gfm_csell_* 是玩家买货时民间收多少，两者均不含中介费。
-gfm_cbuy_energy_value = {
-	add = value:gfm_mprice_energy_value
-}
-
-gfm_cbuy_minerals_value = {
-	add = value:gfm_mprice_minerals_value
-}
-
-gfm_cbuy_food_value = {
-	add = value:gfm_mprice_food_value
-}
-
-gfm_cbuy_consumer_goods_value = {
-	add = value:gfm_mprice_consumer_goods_value
-}
-
-gfm_cbuy_alloys_value = {
-	add = value:gfm_mprice_alloys_value
-}
-
-gfm_cbuy_volatile_motes_value = {
-	add = value:gfm_mprice_volatile_motes_value
-}
-
-gfm_cbuy_exotic_gases_value = {
-	add = value:gfm_mprice_exotic_gases_value
-}
-
-gfm_cbuy_rare_crystals_value = {
-	add = value:gfm_mprice_rare_crystals_value
-}
-
-gfm_cbuy_sr_living_metal_value = {
-	add = value:gfm_mprice_sr_living_metal_value
-}
-
-gfm_cbuy_sr_zro_value = {
-	add = value:gfm_mprice_sr_zro_value
-}
-
-gfm_cbuy_sr_dark_matter_value = {
-	add = value:gfm_mprice_sr_dark_matter_value
-}
-
-gfm_csell_energy_value = {
-	add = value:gfm_mprice_energy_value
-}
-
-gfm_csell_minerals_value = {
-	add = value:gfm_mprice_minerals_value
-}
-
-gfm_csell_food_value = {
-	add = value:gfm_mprice_food_value
-}
-
-gfm_csell_consumer_goods_value = {
-	add = value:gfm_mprice_consumer_goods_value
-}
-
-gfm_csell_alloys_value = {
-	add = value:gfm_mprice_alloys_value
-}
-
-gfm_csell_volatile_motes_value = {
-	add = value:gfm_mprice_volatile_motes_value
-}
-
-gfm_csell_exotic_gases_value = {
-	add = value:gfm_mprice_exotic_gases_value
-}
-
-gfm_csell_rare_crystals_value = {
-	add = value:gfm_mprice_rare_crystals_value
-}
-
-gfm_csell_sr_living_metal_value = {
-	add = value:gfm_mprice_sr_living_metal_value
-}
-
-gfm_csell_sr_zro_value = {
-	add = value:gfm_mprice_sr_zro_value
-}
-
-gfm_csell_sr_dark_matter_value = {
-	add = value:gfm_mprice_sr_dark_matter_value
-}

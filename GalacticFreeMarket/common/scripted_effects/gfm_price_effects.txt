@@ -1,143 +1,156 @@
-# 银河自由市场 — 价格写入效果（数值定义见 gfm_price_values.txt）
+# 银河自由市场 — 价格写入效果（信号脚本值见 gfm_price_values.txt，常量见 gfm_variables.txt）
 
-# 月度定价，每月算一次并写快照。由 gfm.4 调用。
-# 顺序不可调换：先用旧快照算价，再把快照覆盖为当前库存。
+# 价格公式（缺口定方向，库存定幅度；b = 库存缓冲因子 ∈ [0,1]）：
+#   缺口侧（s>1）：价格 = 基准 × (1 + (s−1) × @gfm_px_gain_gap × (1 − @gfm_px_buffer_w × b))
+#   盈余侧（s<1）：价格 = 基准 × (1 + (s−1) × @gfm_px_gain_sur × (1 + @gfm_px_buffer_w × b))
+#   缺 100% 空仓恰好触 @gfm_price_max 顶；库存满加重跌价（库存即额外供给）。
+# b 由信号脚本值内嵌（gfm_pxsig_*），本效果只读响应值。
+
+# 单资源价格响应：$S$=信号脚本值（s），$B$=缓冲脚本值（b），$VAR$=落盘变量，$BASE$=基准价。
+# 缺口/盈余增益不对称（涨快跌慢），库存方向随缺口翻转（缺货缓解涨价、过剩加重跌价），
+# 故 if/else 两分支；作用域 = 国家。
+# tmp_wb = w×b 纯乘积，两分支共用；缺口修正 (1−wb)、盈余修正 (1+wb) 各自构造。
+gfm_px_calc_one = {
+	# 信号落盘：limit 不能直接比较脚本值，先落变量再判。
+	set_variable = { which = gfm_tmp_s value = value:$S$ }
+	set_variable = { which = gfm_tmp_b value = value:$B$ }
+	set_variable = { which = gfm_tmp_wb value = @gfm_px_buffer_w }
+	multiply_variable = { which = gfm_tmp_wb value = gfm_tmp_b }
+	# 缺口侧
+	if = {
+		limit = { check_variable = { which = gfm_tmp_s value > 1.0001 } }
+		set_variable = { which = $VAR$ value = 0 }
+		change_variable = { which = $VAR$ value = gfm_tmp_s }
+		subtract_variable = { which = $VAR$ value = 1 }
+		multiply_variable = { which = $VAR$ value = @gfm_px_gain_gap }
+		# (1 − wb)
+		set_variable = { which = gfm_tmp_mod value = 1 }
+		subtract_variable = { which = gfm_tmp_mod value = gfm_tmp_wb }
+		multiply_variable = { which = $VAR$ value = gfm_tmp_mod }
+		change_variable = { which = $VAR$ value = 1 }
+		multiply_variable = { which = $VAR$ value = $BASE$ }
+	}
+	# 盈余侧
+	else = {
+		set_variable = { which = $VAR$ value = 0 }
+		change_variable = { which = $VAR$ value = gfm_tmp_s }
+		subtract_variable = { which = $VAR$ value = 1 }
+		multiply_variable = { which = $VAR$ value = @gfm_px_gain_sur }
+		# (1 + wb)
+		set_variable = { which = gfm_tmp_mod value = 1 }
+		change_variable = { which = gfm_tmp_mod value = gfm_tmp_wb }
+		multiply_variable = { which = $VAR$ value = gfm_tmp_mod }
+		change_variable = { which = $VAR$ value = 1 }
+		multiply_variable = { which = $VAR$ value = $BASE$ }
+	}
+	# 护栏
+	gfm_clamp = { VAR = $VAR$ MIN = @gfm_price_min MAX = @gfm_price_max }
+}
+
+# 派生成交价：买入 = 中价×(1+fee)，卖出 = 中价×(1−fee)，民间应收/应付 = 中价。
+# $CIV$=民间中价变量，$RES$=资源名（用于变量后缀）。
+gfm_px_derive_one = {
+	set_variable = { which = gfm_tmp_fee value = value:gfm_fee_markup_value }
+	multiply_variable = { which = gfm_tmp_fee value = $CIV$ }
+	set_variable = { which = gfm_px_buy_$RES$ value = gfm_tmp_fee }
+	round_variable_to_closest = { which = gfm_px_buy_$RES$ value = 0.01 }
+	set_variable = { which = gfm_tmp_fee value = value:gfm_fee_discount_value }
+	multiply_variable = { which = gfm_tmp_fee value = $CIV$ }
+	set_variable = { which = gfm_px_sell_$RES$ value = gfm_tmp_fee }
+	round_variable_to_closest = { which = gfm_px_sell_$RES$ value = 0.01 }
+	set_variable = { which = gfm_px_civbuy_$RES$ value = $CIV$ }
+	round_variable_to_closest = { which = gfm_px_civbuy_$RES$ value = 0.01 }
+	set_variable = { which = gfm_px_civsell_$RES$ value = $CIV$ }
+	round_variable_to_closest = { which = gfm_px_civsell_$RES$ value = 0.01 }
+}
+
+# 派生 11 类资源成交价（中价 = gfm_px_civ_*）。必须在 11 类价格落盘之后调用。
+gfm_px_derive_all = {
+	gfm_px_derive_one = { CIV = gfm_px_civ_energy RES = energy }
+	gfm_px_derive_one = { CIV = gfm_px_civ_minerals RES = minerals }
+	gfm_px_derive_one = { CIV = gfm_px_civ_food RES = food }
+	gfm_px_derive_one = { CIV = gfm_px_civ_consumer_goods RES = consumer_goods }
+	gfm_px_derive_one = { CIV = gfm_px_civ_alloys RES = alloys }
+	gfm_px_derive_one = { CIV = gfm_px_civ_volatile_motes RES = volatile_motes }
+	gfm_px_derive_one = { CIV = gfm_px_civ_exotic_gases RES = exotic_gases }
+	gfm_px_derive_one = { CIV = gfm_px_civ_rare_crystals RES = rare_crystals }
+	gfm_px_derive_one = { CIV = gfm_px_civ_sr_living_metal RES = sr_living_metal }
+	gfm_px_derive_one = { CIV = gfm_px_civ_sr_zro RES = sr_zro }
+	gfm_px_derive_one = { CIV = gfm_px_civ_sr_dark_matter RES = sr_dark_matter }
+}
+
+# 月度定价：11 类资源，先玩家侧后民间侧。由 gfm.4 / gfm.3 调用，作用域 = 国家。
+# 顺序不可调换：先算价（读旧快照），派生成交价，最后统一写库存快照。
 gfm_price_monthly = {
-	# 两套市场价快照（资源表价格列显示 国家/民间），四个成交价
-	set_variable = { which = gfm_px_player_energy value = value:gfm_pprice_energy_value }
+	# ── 玩家侧 ──
+	gfm_px_calc_one = { S = gfm_pxsig_player_energy_value B = gfm_pxbuf_player_energy_value VAR = gfm_px_player_energy BASE = @gfm_base_energy }
+	gfm_px_calc_one = { S = gfm_pxsig_player_minerals_value B = gfm_pxbuf_player_minerals_value VAR = gfm_px_player_minerals BASE = @gfm_base_minerals }
+	gfm_px_calc_one = { S = gfm_pxsig_player_food_value B = gfm_pxbuf_player_food_value VAR = gfm_px_player_food BASE = @gfm_base_food }
+	gfm_px_calc_one = { S = gfm_pxsig_player_consumer_goods_value B = gfm_pxbuf_player_consumer_goods_value VAR = gfm_px_player_consumer_goods BASE = @gfm_base_consumer_goods }
+	gfm_px_calc_one = { S = gfm_pxsig_player_alloys_value B = gfm_pxbuf_player_alloys_value VAR = gfm_px_player_alloys BASE = @gfm_base_alloys }
+	gfm_px_calc_one = { S = gfm_pxsig_player_volatile_motes_value B = gfm_pxbuf_player_volatile_motes_value VAR = gfm_px_player_volatile_motes BASE = @gfm_base_volatile_motes }
+	gfm_px_calc_one = { S = gfm_pxsig_player_exotic_gases_value B = gfm_pxbuf_player_exotic_gases_value VAR = gfm_px_player_exotic_gases BASE = @gfm_base_exotic_gases }
+	gfm_px_calc_one = { S = gfm_pxsig_player_rare_crystals_value B = gfm_pxbuf_player_rare_crystals_value VAR = gfm_px_player_rare_crystals BASE = @gfm_base_rare_crystals }
+	gfm_px_calc_one = { S = gfm_pxsig_player_sr_living_metal_value B = gfm_pxbuf_player_sr_living_metal_value VAR = gfm_px_player_sr_living_metal BASE = @gfm_base_sr_living_metal }
+	gfm_px_calc_one = { S = gfm_pxsig_player_sr_zro_value B = gfm_pxbuf_player_sr_zro_value VAR = gfm_px_player_sr_zro BASE = @gfm_base_sr_zro }
+	gfm_px_calc_one = { S = gfm_pxsig_player_sr_dark_matter_value B = gfm_pxbuf_player_sr_dark_matter_value VAR = gfm_px_player_sr_dark_matter BASE = @gfm_base_sr_dark_matter }
+
+	# ── 民间侧 ──
+	gfm_px_calc_one = { S = gfm_pxsig_civ_energy_value B = gfm_pxbuf_civ_energy_value VAR = gfm_px_civ_energy BASE = @gfm_base_energy }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_minerals_value B = gfm_pxbuf_civ_minerals_value VAR = gfm_px_civ_minerals BASE = @gfm_base_minerals }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_food_value B = gfm_pxbuf_civ_food_value VAR = gfm_px_civ_food BASE = @gfm_base_food }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_consumer_goods_value B = gfm_pxbuf_civ_consumer_goods_value VAR = gfm_px_civ_consumer_goods BASE = @gfm_base_consumer_goods }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_alloys_value B = gfm_pxbuf_civ_alloys_value VAR = gfm_px_civ_alloys BASE = @gfm_base_alloys }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_volatile_motes_value B = gfm_pxbuf_civ_volatile_motes_value VAR = gfm_px_civ_volatile_motes BASE = @gfm_base_volatile_motes }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_exotic_gases_value B = gfm_pxbuf_civ_exotic_gases_value VAR = gfm_px_civ_exotic_gases BASE = @gfm_base_exotic_gases }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_rare_crystals_value B = gfm_pxbuf_civ_rare_crystals_value VAR = gfm_px_civ_rare_crystals BASE = @gfm_base_rare_crystals }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_sr_living_metal_value B = gfm_pxbuf_civ_sr_living_metal_value VAR = gfm_px_civ_sr_living_metal BASE = @gfm_base_sr_living_metal }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_sr_zro_value B = gfm_pxbuf_civ_sr_zro_value VAR = gfm_px_civ_sr_zro BASE = @gfm_base_sr_zro }
+	gfm_px_calc_one = { S = gfm_pxsig_civ_sr_dark_matter_value B = gfm_pxbuf_civ_sr_dark_matter_value VAR = gfm_px_civ_sr_dark_matter BASE = @gfm_base_sr_dark_matter }
+
 	round_variable_to_closest = { which = gfm_px_player_energy value = 0.01 }
-	set_variable = { which = gfm_px_player_minerals value = value:gfm_pprice_minerals_value }
 	round_variable_to_closest = { which = gfm_px_player_minerals value = 0.01 }
-	set_variable = { which = gfm_px_player_food value = value:gfm_pprice_food_value }
 	round_variable_to_closest = { which = gfm_px_player_food value = 0.01 }
-	set_variable = { which = gfm_px_player_consumer_goods value = value:gfm_pprice_consumer_goods_value }
 	round_variable_to_closest = { which = gfm_px_player_consumer_goods value = 0.01 }
-	set_variable = { which = gfm_px_player_alloys value = value:gfm_pprice_alloys_value }
 	round_variable_to_closest = { which = gfm_px_player_alloys value = 0.01 }
-	set_variable = { which = gfm_px_civ_energy value = value:gfm_mprice_energy_value }
-	round_variable_to_closest = { which = gfm_px_civ_energy value = 0.01 }
-	set_variable = { which = gfm_px_civ_minerals value = value:gfm_mprice_minerals_value }
-	round_variable_to_closest = { which = gfm_px_civ_minerals value = 0.01 }
-	set_variable = { which = gfm_px_civ_food value = value:gfm_mprice_food_value }
-	round_variable_to_closest = { which = gfm_px_civ_food value = 0.01 }
-	set_variable = { which = gfm_px_civ_consumer_goods value = value:gfm_mprice_consumer_goods_value }
-	round_variable_to_closest = { which = gfm_px_civ_consumer_goods value = 0.01 }
-	set_variable = { which = gfm_px_civ_alloys value = value:gfm_mprice_alloys_value }
-	round_variable_to_closest = { which = gfm_px_civ_alloys value = 0.01 }
-	set_variable = { which = gfm_px_player_volatile_motes value = value:gfm_pprice_volatile_motes_value }
 	round_variable_to_closest = { which = gfm_px_player_volatile_motes value = 0.01 }
-	set_variable = { which = gfm_px_player_exotic_gases value = value:gfm_pprice_exotic_gases_value }
 	round_variable_to_closest = { which = gfm_px_player_exotic_gases value = 0.01 }
-	set_variable = { which = gfm_px_player_rare_crystals value = value:gfm_pprice_rare_crystals_value }
 	round_variable_to_closest = { which = gfm_px_player_rare_crystals value = 0.01 }
-	set_variable = { which = gfm_px_player_sr_living_metal value = value:gfm_pprice_sr_living_metal_value }
 	round_variable_to_closest = { which = gfm_px_player_sr_living_metal value = 0.01 }
-	set_variable = { which = gfm_px_player_sr_zro value = value:gfm_pprice_sr_zro_value }
 	round_variable_to_closest = { which = gfm_px_player_sr_zro value = 0.01 }
-	set_variable = { which = gfm_px_player_sr_dark_matter value = value:gfm_pprice_sr_dark_matter_value }
 	round_variable_to_closest = { which = gfm_px_player_sr_dark_matter value = 0.01 }
-	set_variable = { which = gfm_px_civ_volatile_motes value = value:gfm_mprice_volatile_motes_value }
+	round_variable_to_closest = { which = gfm_px_civ_energy value = 0.01 }
+	round_variable_to_closest = { which = gfm_px_civ_minerals value = 0.01 }
+	round_variable_to_closest = { which = gfm_px_civ_food value = 0.01 }
+	round_variable_to_closest = { which = gfm_px_civ_consumer_goods value = 0.01 }
+	round_variable_to_closest = { which = gfm_px_civ_alloys value = 0.01 }
 	round_variable_to_closest = { which = gfm_px_civ_volatile_motes value = 0.01 }
-	set_variable = { which = gfm_px_civ_exotic_gases value = value:gfm_mprice_exotic_gases_value }
 	round_variable_to_closest = { which = gfm_px_civ_exotic_gases value = 0.01 }
-	set_variable = { which = gfm_px_civ_rare_crystals value = value:gfm_mprice_rare_crystals_value }
 	round_variable_to_closest = { which = gfm_px_civ_rare_crystals value = 0.01 }
-	set_variable = { which = gfm_px_civ_sr_living_metal value = value:gfm_mprice_sr_living_metal_value }
 	round_variable_to_closest = { which = gfm_px_civ_sr_living_metal value = 0.01 }
-	set_variable = { which = gfm_px_civ_sr_zro value = value:gfm_mprice_sr_zro_value }
 	round_variable_to_closest = { which = gfm_px_civ_sr_zro value = 0.01 }
-	set_variable = { which = gfm_px_civ_sr_dark_matter value = value:gfm_mprice_sr_dark_matter_value }
 	round_variable_to_closest = { which = gfm_px_civ_sr_dark_matter value = 0.01 }
 
-	set_variable = { which = gfm_px_buy_energy value = value:gfm_price_energy_value }
-	round_variable_to_closest = { which = gfm_px_buy_energy value = 0.01 }
-	set_variable = { which = gfm_px_buy_minerals value = value:gfm_price_minerals_value }
-	round_variable_to_closest = { which = gfm_px_buy_minerals value = 0.01 }
-	set_variable = { which = gfm_px_buy_food value = value:gfm_price_food_value }
-	round_variable_to_closest = { which = gfm_px_buy_food value = 0.01 }
-	set_variable = { which = gfm_px_buy_consumer_goods value = value:gfm_price_consumer_goods_value }
-	round_variable_to_closest = { which = gfm_px_buy_consumer_goods value = 0.01 }
-	set_variable = { which = gfm_px_buy_alloys value = value:gfm_price_alloys_value }
-	round_variable_to_closest = { which = gfm_px_buy_alloys value = 0.01 }
+	gfm_px_derive_all = yes
 
-	set_variable = { which = gfm_px_sell_energy value = value:gfm_sell_energy_value }
-	round_variable_to_closest = { which = gfm_px_sell_energy value = 0.01 }
-	set_variable = { which = gfm_px_sell_minerals value = value:gfm_sell_minerals_value }
-	round_variable_to_closest = { which = gfm_px_sell_minerals value = 0.01 }
-	set_variable = { which = gfm_px_sell_food value = value:gfm_sell_food_value }
-	round_variable_to_closest = { which = gfm_px_sell_food value = 0.01 }
-	set_variable = { which = gfm_px_sell_consumer_goods value = value:gfm_sell_consumer_goods_value }
-	round_variable_to_closest = { which = gfm_px_sell_consumer_goods value = 0.01 }
-	set_variable = { which = gfm_px_sell_alloys value = value:gfm_sell_alloys_value }
-	round_variable_to_closest = { which = gfm_px_sell_alloys value = 0.01 }
-
-	set_variable = { which = gfm_px_buy_volatile_motes value = value:gfm_price_volatile_motes_value }
-	round_variable_to_closest = { which = gfm_px_buy_volatile_motes value = 0.01 }
-	set_variable = { which = gfm_px_buy_exotic_gases value = value:gfm_price_exotic_gases_value }
-	round_variable_to_closest = { which = gfm_px_buy_exotic_gases value = 0.01 }
-	set_variable = { which = gfm_px_buy_rare_crystals value = value:gfm_price_rare_crystals_value }
-	round_variable_to_closest = { which = gfm_px_buy_rare_crystals value = 0.01 }
-	set_variable = { which = gfm_px_buy_sr_living_metal value = value:gfm_price_sr_living_metal_value }
-	round_variable_to_closest = { which = gfm_px_buy_sr_living_metal value = 0.01 }
-	set_variable = { which = gfm_px_buy_sr_zro value = value:gfm_price_sr_zro_value }
-	round_variable_to_closest = { which = gfm_px_buy_sr_zro value = 0.01 }
-	set_variable = { which = gfm_px_buy_sr_dark_matter value = value:gfm_price_sr_dark_matter_value }
-	round_variable_to_closest = { which = gfm_px_buy_sr_dark_matter value = 0.01 }
-
-	set_variable = { which = gfm_px_sell_volatile_motes value = value:gfm_sell_volatile_motes_value }
-	round_variable_to_closest = { which = gfm_px_sell_volatile_motes value = 0.01 }
-	set_variable = { which = gfm_px_sell_exotic_gases value = value:gfm_sell_exotic_gases_value }
-	round_variable_to_closest = { which = gfm_px_sell_exotic_gases value = 0.01 }
-	set_variable = { which = gfm_px_sell_rare_crystals value = value:gfm_sell_rare_crystals_value }
-	round_variable_to_closest = { which = gfm_px_sell_rare_crystals value = 0.01 }
-	set_variable = { which = gfm_px_sell_sr_living_metal value = value:gfm_sell_sr_living_metal_value }
-	round_variable_to_closest = { which = gfm_px_sell_sr_living_metal value = 0.01 }
-	set_variable = { which = gfm_px_sell_sr_zro value = value:gfm_sell_sr_zro_value }
-	round_variable_to_closest = { which = gfm_px_sell_sr_zro value = 0.01 }
-	set_variable = { which = gfm_px_sell_sr_dark_matter value = value:gfm_sell_sr_dark_matter_value }
-	round_variable_to_closest = { which = gfm_px_sell_sr_dark_matter value = 0.01 }
-
-	# 民间侧成交价（暂无调用方）
-	set_variable = { which = gfm_px_civbuy_energy value = value:gfm_cbuy_energy_value }
-	set_variable = { which = gfm_px_civbuy_minerals value = value:gfm_cbuy_minerals_value }
-	set_variable = { which = gfm_px_civbuy_food value = value:gfm_cbuy_food_value }
-	set_variable = { which = gfm_px_civbuy_consumer_goods value = value:gfm_cbuy_consumer_goods_value }
-	set_variable = { which = gfm_px_civbuy_alloys value = value:gfm_cbuy_alloys_value }
-	set_variable = { which = gfm_px_civsell_energy value = value:gfm_csell_energy_value }
-	set_variable = { which = gfm_px_civsell_minerals value = value:gfm_csell_minerals_value }
-	set_variable = { which = gfm_px_civsell_food value = value:gfm_csell_food_value }
-	set_variable = { which = gfm_px_civsell_consumer_goods value = value:gfm_csell_consumer_goods_value }
-	set_variable = { which = gfm_px_civsell_alloys value = value:gfm_csell_alloys_value }
-	set_variable = { which = gfm_px_civbuy_volatile_motes value = value:gfm_cbuy_volatile_motes_value }
-	set_variable = { which = gfm_px_civbuy_exotic_gases value = value:gfm_cbuy_exotic_gases_value }
-	set_variable = { which = gfm_px_civbuy_rare_crystals value = value:gfm_cbuy_rare_crystals_value }
-	set_variable = { which = gfm_px_civbuy_sr_living_metal value = value:gfm_cbuy_sr_living_metal_value }
-	set_variable = { which = gfm_px_civbuy_sr_zro value = value:gfm_cbuy_sr_zro_value }
-	set_variable = { which = gfm_px_civbuy_sr_dark_matter value = value:gfm_cbuy_sr_dark_matter_value }
-	set_variable = { which = gfm_px_civsell_volatile_motes value = value:gfm_csell_volatile_motes_value }
-	set_variable = { which = gfm_px_civsell_exotic_gases value = value:gfm_csell_exotic_gases_value }
-	set_variable = { which = gfm_px_civsell_rare_crystals value = value:gfm_csell_rare_crystals_value }
-	set_variable = { which = gfm_px_civsell_sr_living_metal value = value:gfm_csell_sr_living_metal_value }
-	set_variable = { which = gfm_px_civsell_sr_zro value = value:gfm_csell_sr_zro_value }
-	set_variable = { which = gfm_px_civsell_sr_dark_matter value = value:gfm_csell_sr_dark_matter_value }
-
-	# 库存快照，下次定价的基准
+	# 库存快照，下次定价的反推基准。必须在本函数所有读快照的步骤之后写入。
+	# 玩家侧快照 = 国库当前库存，民间侧快照 = 民间仓库当前库存。
 	set_variable = { which = gfm_snap_player_energy value = value:gfm_pstock_energy_value }
 	set_variable = { which = gfm_snap_player_minerals value = value:gfm_pstock_minerals_value }
 	set_variable = { which = gfm_snap_player_food value = value:gfm_pstock_food_value }
 	set_variable = { which = gfm_snap_player_consumer_goods value = value:gfm_pstock_consumer_goods_value }
 	set_variable = { which = gfm_snap_player_alloys value = value:gfm_pstock_alloys_value }
-	set_variable = { which = gfm_snap_civ_energy value = value:gfm_pool_energy_value }
-	set_variable = { which = gfm_snap_civ_minerals value = value:gfm_pool_minerals_value }
-	set_variable = { which = gfm_snap_civ_food value = value:gfm_pool_food_value }
-	set_variable = { which = gfm_snap_civ_consumer_goods value = value:gfm_pool_consumer_goods_value }
-	set_variable = { which = gfm_snap_civ_alloys value = value:gfm_pool_alloys_value }
 	set_variable = { which = gfm_snap_player_volatile_motes value = value:gfm_pstock_volatile_motes_value }
 	set_variable = { which = gfm_snap_player_exotic_gases value = value:gfm_pstock_exotic_gases_value }
 	set_variable = { which = gfm_snap_player_rare_crystals value = value:gfm_pstock_rare_crystals_value }
 	set_variable = { which = gfm_snap_player_sr_living_metal value = value:gfm_pstock_sr_living_metal_value }
 	set_variable = { which = gfm_snap_player_sr_zro value = value:gfm_pstock_sr_zro_value }
 	set_variable = { which = gfm_snap_player_sr_dark_matter value = value:gfm_pstock_sr_dark_matter_value }
+	set_variable = { which = gfm_snap_civ_energy value = value:gfm_pool_energy_value }
+	set_variable = { which = gfm_snap_civ_minerals value = value:gfm_pool_minerals_value }
+	set_variable = { which = gfm_snap_civ_food value = value:gfm_pool_food_value }
+	set_variable = { which = gfm_snap_civ_consumer_goods value = value:gfm_pool_consumer_goods_value }
+	set_variable = { which = gfm_snap_civ_alloys value = value:gfm_pool_alloys_value }
 	set_variable = { which = gfm_snap_civ_volatile_motes value = value:gfm_pool_volatile_motes_value }
 	set_variable = { which = gfm_snap_civ_exotic_gases value = value:gfm_pool_exotic_gases_value }
 	set_variable = { which = gfm_snap_civ_rare_crystals value = value:gfm_pool_rare_crystals_value }
