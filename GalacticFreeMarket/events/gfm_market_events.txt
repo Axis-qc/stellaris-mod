@@ -129,6 +129,52 @@ carrier_event = {
 			add_deposit = gfm_d_industry
 		}
 
+		# 收储量兜底为 0：矿藏直读这十一个变量，未定义时首年会刷 Unknown property。
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_energy } }
+			set_variable = { which = gfm_pw_energy value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_minerals } }
+			set_variable = { which = gfm_pw_minerals value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_food } }
+			set_variable = { which = gfm_pw_food value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_consumer_goods } }
+			set_variable = { which = gfm_pw_consumer_goods value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_alloys } }
+			set_variable = { which = gfm_pw_alloys value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_volatile_motes } }
+			set_variable = { which = gfm_pw_volatile_motes value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_exotic_gases } }
+			set_variable = { which = gfm_pw_exotic_gases value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_rare_crystals } }
+			set_variable = { which = gfm_pw_rare_crystals value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_sr_living_metal } }
+			set_variable = { which = gfm_pw_sr_living_metal value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_sr_zro } }
+			set_variable = { which = gfm_pw_sr_zro value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_pw_sr_dark_matter } }
+			set_variable = { which = gfm_pw_sr_dark_matter value = 0 }
+		}
+
 		# 企业家数兜底：新星首月各开一家，之后由 gfm_firm_expand 按盈亏增减。
 		if = {
 			limit = { NOT = { is_variable_set = gfm_firm_n_energy } }
@@ -314,5 +360,101 @@ carrier_event = {
 		set_variable = { which = gfm_plant_w_alloys value = gfm_fw_alloys }
 		set_variable = { which = gfm_plant_margin_alloys value = value:gfm_fmargin_alloys_value }
 		round_variable_to_closest = { which = gfm_plant_margin_alloys value = 0.01 }
+	}
+}
+
+# 年度：逐星重算民间收储量。on_colony_yearly_pulse 由引擎逐星派发，不要改成 every_owned_planet。
+# 每颗星每种资源跑一次 planet_resource_compare，故只放年度、不并进月度 gfm.6。
+carrier_event = {
+	id = gfm.7
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# 没有产业矿藏就没有收储，直接跳过，避免空白星白跑十一次重触发器。
+		if = {
+			limit = { has_deposit = gfm_d_industry }
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = energy type = balance }
+				variable = gfm_pw_energy
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = minerals type = balance }
+				variable = gfm_pw_minerals
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = food type = balance }
+				variable = gfm_pw_food
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = consumer_goods type = balance }
+				variable = gfm_pw_consumer_goods
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = alloys type = balance }
+				variable = gfm_pw_alloys
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = volatile_motes type = balance }
+				variable = gfm_pw_volatile_motes
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = exotic_gases type = balance }
+				variable = gfm_pw_exotic_gases
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = rare_crystals type = balance }
+				variable = gfm_pw_rare_crystals
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = sr_living_metal type = balance }
+				variable = gfm_pw_sr_living_metal
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = sr_zro type = balance }
+				variable = gfm_pw_sr_zro
+			}
+			export_trigger_value_to_variable = {
+				trigger = planet_resource_compare
+				parameters = { resource = sr_dark_matter type = balance }
+				variable = gfm_pw_sr_dark_matter
+			}
+
+			# 净值的 @gfm_seep_rate 折成收储量；负值保留，矿藏的 produces 会照负扣。
+			multiply_variable = { which = gfm_pw_energy value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_minerals value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_food value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_consumer_goods value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_alloys value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_volatile_motes value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_exotic_gases value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_rare_crystals value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_sr_living_metal value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_sr_zro value = @gfm_seep_rate }
+			multiply_variable = { which = gfm_pw_sr_dark_matter value = @gfm_seep_rate }
+
+			# 矿藏直读这些变量，六位小数在 tooltip 里会糊成一片，落盘取到 0.01。
+			round_variable_to_closest = { which = gfm_pw_energy value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_minerals value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_food value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_consumer_goods value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_alloys value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_volatile_motes value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_exotic_gases value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_rare_crystals value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_sr_living_metal value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_sr_zro value = 0.01 }
+			round_variable_to_closest = { which = gfm_pw_sr_dark_matter value = 0.01 }
+		}
 	}
 }

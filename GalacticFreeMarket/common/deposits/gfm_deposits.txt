@@ -8,6 +8,9 @@ gfm_d_energy = {
 		produces = {
 			energy = 1
 		}
+		upkeep = {
+			alloys = 0.1
+		}
 	}
 
 	#自定义提示不会显示
@@ -27,6 +30,7 @@ gfm_d_minerals = {
 		}
 		upkeep = {
 			energy = 1
+			alloys = 0.1
 		}
 	}
 	custom_tooltip = test_desc
@@ -45,6 +49,7 @@ gfm_d_food = {
 		}
 		upkeep = {
 			energy = 1
+			alloys = 0.1
 		}
 	}
 	station = shipclass_mining_station
@@ -62,6 +67,7 @@ gfm_d_consumer_goods = {
 		}
 		upkeep = {
 			minerals = 2
+			alloys = 0.1
 		}
 	}
 	station = shipclass_mining_station
@@ -87,8 +93,10 @@ gfm_d_alloys = {
 	drop_weight = { weight = 0 }
 }
 
-# 民间产业矿藏：殖民地民间企业，只提供岗位槽，产出由五类企业岗位承担。
+# 民间产业矿藏：殖民地民间企业，提供岗位槽，并把本星净值的一成收进民间资源。
 # 槽位 = 100 × 该资源的企业家数（gfm_firm_n_*，gfm.6 每月按盈亏调整）。
+# 收储量 = 本星该资源净值 × @gfm_seep_rate，由年度事件 gfm.7 写进 gfm_pw_*，此处直读。
+# 净值为负时 produces 为负即扣储备，不要改成 upkeep。
 gfm_d_industry = {
 	icon = d_city
 	category = deposit_cat_rare
@@ -96,6 +104,21 @@ gfm_d_industry = {
 	potential = { always = no }
 	drop_weight = { weight = 0 }
 	custom_tooltip = gfm_d_industry_tt
+
+	resources = {
+		category = planet_deposits
+		produces = { gfm_pool_energy = 1  mult = gfm_pw_energy }
+		produces = { gfm_pool_minerals = 1  mult = gfm_pw_minerals }
+		produces = { gfm_pool_food = 1  mult = gfm_pw_food }
+		produces = { gfm_pool_consumer_goods = 1  mult = gfm_pw_consumer_goods }
+		produces = { gfm_pool_alloys = 1  mult = gfm_pw_alloys }
+		produces = { gfm_pool_volatile_motes = 1  mult = gfm_pw_volatile_motes }
+		produces = { gfm_pool_exotic_gases = 1  mult = gfm_pw_exotic_gases }
+		produces = { gfm_pool_rare_crystals = 1  mult = gfm_pw_rare_crystals }
+		produces = { gfm_pool_sr_living_metal = 1  mult = gfm_pw_sr_living_metal }
+		produces = { gfm_pool_sr_zro = 1  mult = gfm_pw_sr_zro }
+		produces = { gfm_pool_sr_dark_matter = 1  mult = gfm_pw_sr_dark_matter }
+	}
 
 	triggered_planet_modifier = {
 		potential = {
