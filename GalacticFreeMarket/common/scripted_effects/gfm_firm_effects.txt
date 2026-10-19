@@ -1,7 +1,7 @@
 # 银河自由市场 — 民间企业账户的月度结算（作用域 = 国家）
 
-# 本月净流量 = 期末余额 − 期初余额，只反映货款收入与工资支出。
-# 货卖不出去就没有货款，工资照付，流量转负即亏损。
+# 本月净流量 = 期末余额 − 期初余额，即本月毛利减厂房费的结果。
+# 流量转负即亏损，下一步关厂。
 gfm_firm_flow = {
 	set_variable = { which = gfm_firm_flow_energy value = gfm_firm_account_energy }
 	subtract_variable = { which = gfm_firm_flow_energy value = gfm_firm_open_energy }
@@ -22,7 +22,7 @@ gfm_firm_flow = {
 	round_variable_to_closest = { which = gfm_firm_flow_alloys value = 0.01 }
 }
 
-# 期初快照，在工资与货款结算之前调用。
+# 期初快照，在本月毛利与厂房费结算之前调用。
 gfm_firm_snapshot = {
 	set_variable = { which = gfm_firm_open_energy value = gfm_firm_account_energy }
 	set_variable = { which = gfm_firm_open_minerals value = gfm_firm_account_minerals }

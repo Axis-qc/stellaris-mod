@@ -28,7 +28,7 @@ country_event = {
 	}
 
 	immediate = {
-		# gfm_monthly 内部已调 gfm_wealth_monthly，读档国家也会被兜底结算
+		# gfm_monthly 内部已调 gfm_firm_monthly，读档国家也会被兜底结算
 		gfm_monthly = yes
 		# create_message = {
 		# 	type = FLEET_DETECTED_MESSAGE_TYPE
@@ -112,9 +112,9 @@ country_event = {
 }
 
 # 单颗行星的民生监测与民间产业结算：this = 行星（carrier），owner = 国家。
-# 由 gfm_monthly → gfm_wealth_monthly 逐星派发（用 carrier_event，见该效果的说明）。
+# 由 gfm_monthly → gfm_firm_monthly 逐星派发（用 carrier_event，见该效果的说明）。
 # 单颗行星的民生监测与民间产业结算：this = 行星（carrier），owner = 国家。
-# 由 gfm_monthly → gfm_wealth_monthly 逐星派发（用 carrier_event，见该效果的说明）。
+# 由 gfm_monthly → gfm_firm_monthly 逐星派发（用 carrier_event，见该效果的说明）。
 # 结构固定三步：一、把本星全部取值导出成脚本变量；二、用脚本值算公式并落盘；
 # 三、按结果动钱动货。公式文件里不跑触发器，取值只在第一步做一次。
 carrier_event = {
@@ -230,151 +230,92 @@ carrier_event = {
 		}
 		set_variable = { which = gfm_stock_alloys value = owner.gfm_tmp_stock }
 
-		# ══════ 第二步：算公式，中间量一律落盘成变量，逐层推进 ══════
-		# 脚本值之间互相引用有 10 层上限，长链必须靠变量中转，不能一口气穿到底。
-		set_variable = { which = gfm_wunit value = value:gfm_wunit_value }
 
-		# 财富：进项是本月工资，结转上月余额。
-		set_variable = { which = gfm_wgain value = value:gfm_fwage_total_value }
-		if = {
-			limit = { NOT = { is_variable_set = gfm_wealth } }
-			set_variable = { which = gfm_wealth value = 0 }
-		}
-		change_variable = { which = gfm_wealth value = gfm_wgain }
-		if = {
-			limit = { check_variable = { which = gfm_wealth value > @gfm_var_cap } }
-			set_variable = { which = gfm_wealth value = @gfm_var_cap }
-		}
+		# ══════ 第二步：算企业利润 ══════
+		# 产出与物资维护已由岗位 upkeep 交给引擎，这里只算企业账户该进多少钱。
+		# 毛利逐项按市价折算（见 gfm_firm_values.txt），厂房费按本类企业家数收。
+		# 毛利随市价涨跌而厂房费固定，二者之差为负即关厂。
+		set_variable = { which = gfm_fmargin value = value:gfm_fmargin_total_value }
+		set_variable = { which = gfm_foverhead value = 0 }
+		set_variable = { which = gfm_foh_energy value = gfm_firm_n_energy }
+		multiply_variable = { which = gfm_foh_energy value = @gfm_firm_overhead }
+		change_variable = { which = gfm_foverhead value = gfm_foh_energy }
+		set_variable = { which = gfm_foh_minerals value = gfm_firm_n_minerals }
+		multiply_variable = { which = gfm_foh_minerals value = @gfm_firm_overhead }
+		change_variable = { which = gfm_foverhead value = gfm_foh_minerals }
+		set_variable = { which = gfm_foh_food value = gfm_firm_n_food }
+		multiply_variable = { which = gfm_foh_food value = @gfm_firm_overhead }
+		change_variable = { which = gfm_foverhead value = gfm_foh_food }
+		set_variable = { which = gfm_foh_consumer_goods value = gfm_firm_n_consumer_goods }
+		multiply_variable = { which = gfm_foh_consumer_goods value = @gfm_firm_overhead }
+		change_variable = { which = gfm_foverhead value = gfm_foh_consumer_goods }
+		set_variable = { which = gfm_foh_alloys value = gfm_firm_n_alloys }
+		multiply_variable = { which = gfm_foh_alloys value = @gfm_firm_overhead }
+		change_variable = { which = gfm_foverhead value = gfm_foh_alloys }
+		set_variable = { which = gfm_fprofit value = gfm_fmargin }
+		subtract_variable = { which = gfm_fprofit value = gfm_foverhead }
 
-		# 各资源需求量先落盘，下游 p1 守卫值读它。矿物与合金恒为 0，但也要落盘，
-		# 否则 p1 守卫值读到未定义变量会刷 is not set 错误。
-		set_variable = { which = gfm_wwant_food value = value:gfm_wwant_food_value }
-		set_variable = { which = gfm_wwant_energy value = value:gfm_wwant_energy_value }
-		set_variable = { which = gfm_wwant_minerals value = value:gfm_wwant_minerals_value }
-		set_variable = { which = gfm_wwant_consumer_goods value = value:gfm_wwant_consumer_goods_value }
-		set_variable = { which = gfm_wwant_alloys value = value:gfm_wwant_alloys_value }
-
-		# 应付总额 → 预算满足率。
-		set_variable = { which = gfm_wtotal value = value:gfm_wtotal_value }
-		set_variable = { which = gfm_wbudget value = value:gfm_wbudget_value }
-
-		# 逐资源实得量（需求 × 满足率）。
-		set_variable = { which = gfm_want_food value = value:gfm_wamt_food_value }
-		set_variable = { which = gfm_want_energy value = value:gfm_wamt_energy_value }
-		set_variable = { which = gfm_want_minerals value = value:gfm_wamt_minerals_value }
-		set_variable = { which = gfm_want_consumer_goods value = value:gfm_wamt_consumer_goods_value }
-		set_variable = { which = gfm_want_alloys value = value:gfm_wamt_alloys_value }
-
-		# 本月实付与民间应收货款。
-		set_variable = { which = gfm_wpaid value = value:gfm_wpaid_value }
-		set_variable = { which = gfm_wcivrecv value = value:gfm_wcivrecv_value }
-		subtract_variable = { which = gfm_wealth value = gfm_wpaid }
-		if = {
-			limit = { check_variable = { which = gfm_wealth value < 0 } }
-			set_variable = { which = gfm_wealth value = 0 }
-		}
-
-		# 综合满足率：必须在扣货之前算，否则永远读到扣空后的 0。
-		set_variable = { which = gfm_wfill value = value:gfm_wfill_value }
-
-		# ══════ 第三步：动钱动货 ══════
-		# 人口吃掉的货由岗位 upkeep 交给引擎扣，这里不再重复扣民间仓库。
-		# 好处是消耗会进引擎收支账，价格链的库销比分母才读得到。
-
-		# 货款进各企业账户：钱落到产出那类资源的企业账上。
-		set_variable = { which = gfm_tmp_pay value = value:gfm_wciv_energy_value }
+		# ══════ 第三步：动钱 ══════
+		# 每类账户收自己那类毛利、扣自己那类厂房费，账户余额即累计盈亏。
+		set_variable = { which = gfm_tmp_pay value = value:gfm_fmargin_energy_value }
 		owner = {
 			change_variable = { which = gfm_firm_account_energy value = root.gfm_tmp_pay }
+			subtract_variable = { which = gfm_firm_account_energy value = root.gfm_foh_energy }
 		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_wciv_minerals_value }
+		set_variable = { which = gfm_tmp_pay value = value:gfm_fmargin_minerals_value }
 		owner = {
 			change_variable = { which = gfm_firm_account_minerals value = root.gfm_tmp_pay }
+			subtract_variable = { which = gfm_firm_account_minerals value = root.gfm_foh_minerals }
 		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_wciv_food_value }
+		set_variable = { which = gfm_tmp_pay value = value:gfm_fmargin_food_value }
 		owner = {
 			change_variable = { which = gfm_firm_account_food value = root.gfm_tmp_pay }
+			subtract_variable = { which = gfm_firm_account_food value = root.gfm_foh_food }
 		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_wciv_consumer_goods_value }
+		set_variable = { which = gfm_tmp_pay value = value:gfm_fmargin_consumer_goods_value }
 		owner = {
 			change_variable = { which = gfm_firm_account_consumer_goods value = root.gfm_tmp_pay }
+			subtract_variable = { which = gfm_firm_account_consumer_goods value = root.gfm_foh_consumer_goods }
 		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_wciv_alloys_value }
+		set_variable = { which = gfm_tmp_pay value = value:gfm_fmargin_alloys_value }
 		owner = {
 			change_variable = { which = gfm_firm_account_alloys value = root.gfm_tmp_pay }
+			subtract_variable = { which = gfm_firm_account_alloys value = root.gfm_foh_alloys }
 		}
-
-		# 发工资：从各企业账户扣本星应付工资，扣不出就欠着（账户转负，下一步关厂）。
-		set_variable = { which = gfm_tmp_pay value = value:gfm_fwage_energy_value }
-		owner = {
-			subtract_variable = { which = gfm_firm_account_energy value = root.gfm_tmp_pay }
-		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_fwage_minerals_value }
-		owner = {
-			subtract_variable = { which = gfm_firm_account_minerals value = root.gfm_tmp_pay }
-		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_fwage_food_value }
-		owner = {
-			subtract_variable = { which = gfm_firm_account_food value = root.gfm_tmp_pay }
-		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_fwage_consumer_goods_value }
-		owner = {
-			subtract_variable = { which = gfm_firm_account_consumer_goods value = root.gfm_tmp_pay }
-		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_fwage_alloys_value }
-		owner = {
-			subtract_variable = { which = gfm_firm_account_alloys value = root.gfm_tmp_pay }
-		}
-
-		# 物料采购：下游厂按各自在岗人数向矿企买料，各付各的，矿企收两家之和。
-		set_variable = { which = gfm_tmp_pay value = value:gfm_fmat_consumer_goods_value }
-		owner = {
-			subtract_variable = { which = gfm_firm_account_consumer_goods value = root.gfm_tmp_pay }
-			change_variable = { which = gfm_firm_account_minerals value = root.gfm_tmp_pay }
-		}
-		set_variable = { which = gfm_tmp_pay value = value:gfm_fmat_alloys_value }
-		owner = {
-			subtract_variable = { which = gfm_firm_account_alloys value = root.gfm_tmp_pay }
-			change_variable = { which = gfm_firm_account_minerals value = root.gfm_tmp_pay }
-		}
-
 		# 扩产与关停：本星该类企业赚钱且还有闲置平民就开一家，亏钱就关一家。
 		gfm_firm_expand = yes
 
 		# ══════ 显示副本（取整，loc 无格式化语法）══════
-		set_variable = { which = gfm_planet_wealth value = gfm_wealth }
-		round_variable_to_closest = { which = gfm_planet_wealth value = 0.01 }
-		set_variable = { which = gfm_planet_jobs value = gfm_wgain }
-		round_variable_to_closest = { which = gfm_planet_jobs value = 0.01 }
-		set_variable = { which = gfm_planet_fill value = gfm_wfill }
-		round_variable_to_closest = { which = gfm_planet_fill value = 0.01 }
-		set_variable = { which = gfm_planet_total value = gfm_wtotal }
-		round_variable_to_closest = { which = gfm_planet_total value = 0.01 }
-		set_variable = { which = gfm_planet_budget value = gfm_wbudget }
-		round_variable_to_closest = { which = gfm_planet_budget value = 0.01 }
+		set_variable = { which = gfm_planet_profit value = gfm_fprofit }
+		round_variable_to_closest = { which = gfm_planet_profit value = 0.01 }
+		set_variable = { which = gfm_planet_margin value = gfm_fmargin }
+		round_variable_to_closest = { which = gfm_planet_margin value = 0.01 }
+		set_variable = { which = gfm_planet_overhead value = gfm_foverhead }
+		round_variable_to_closest = { which = gfm_planet_overhead value = 0.01 }
 
 		set_variable = { which = gfm_plant_n_energy value = gfm_firm_n_energy }
 		set_variable = { which = gfm_plant_w_energy value = gfm_fw_energy }
-		set_variable = { which = gfm_plant_wage_energy value = value:gfm_fwage_energy_value }
-		round_variable_to_closest = { which = gfm_plant_wage_energy value = 0.01 }
+		set_variable = { which = gfm_plant_margin_energy value = value:gfm_fmargin_energy_value }
+		round_variable_to_closest = { which = gfm_plant_margin_energy value = 0.01 }
 
 		set_variable = { which = gfm_plant_n_minerals value = gfm_firm_n_minerals }
 		set_variable = { which = gfm_plant_w_minerals value = gfm_fw_minerals }
-		set_variable = { which = gfm_plant_wage_minerals value = value:gfm_fwage_minerals_value }
-		round_variable_to_closest = { which = gfm_plant_wage_minerals value = 0.01 }
+		set_variable = { which = gfm_plant_margin_minerals value = value:gfm_fmargin_minerals_value }
+		round_variable_to_closest = { which = gfm_plant_margin_minerals value = 0.01 }
 
 		set_variable = { which = gfm_plant_n_food value = gfm_firm_n_food }
 		set_variable = { which = gfm_plant_w_food value = gfm_fw_food }
-		set_variable = { which = gfm_plant_wage_food value = value:gfm_fwage_food_value }
-		round_variable_to_closest = { which = gfm_plant_wage_food value = 0.01 }
+		set_variable = { which = gfm_plant_margin_food value = value:gfm_fmargin_food_value }
+		round_variable_to_closest = { which = gfm_plant_margin_food value = 0.01 }
 
 		set_variable = { which = gfm_plant_n_consumer_goods value = gfm_firm_n_consumer_goods }
 		set_variable = { which = gfm_plant_w_consumer_goods value = gfm_fw_consumer_goods }
-		set_variable = { which = gfm_plant_wage_consumer_goods value = value:gfm_fwage_consumer_goods_value }
-		round_variable_to_closest = { which = gfm_plant_wage_consumer_goods value = 0.01 }
+		set_variable = { which = gfm_plant_margin_consumer_goods value = value:gfm_fmargin_consumer_goods_value }
+		round_variable_to_closest = { which = gfm_plant_margin_consumer_goods value = 0.01 }
 
 		set_variable = { which = gfm_plant_n_alloys value = gfm_firm_n_alloys }
 		set_variable = { which = gfm_plant_w_alloys value = gfm_fw_alloys }
-		set_variable = { which = gfm_plant_wage_alloys value = value:gfm_fwage_alloys_value }
-		round_variable_to_closest = { which = gfm_plant_wage_alloys value = 0.01 }
+		set_variable = { which = gfm_plant_margin_alloys value = value:gfm_fmargin_alloys_value }
+		round_variable_to_closest = { which = gfm_plant_margin_alloys value = 0.01 }
 	}
 }

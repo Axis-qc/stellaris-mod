@@ -1,27 +1,12 @@
 # 银河自由市场 — 民间开发与企业扩缩
 
-# 开发一处矿藏：扣 20 矿 + 10 合金实物，并从发起方账户付出等值货款给矿企与合金企。
+# 开发一处矿藏：从发起方账户扣 @gfm_dev_cost，钱直接消失不转给玩家。
 # $PURSE$ = 发起方账户后缀（energy/minerals/food/consumer_goods/alloys）。
-# 账户钱不够或有任一项物料不足就不动工，全有企业财政自己约束。
+# 账户钱不够就不动工，全有企业财政自己约束。
 gfm_dev_one = {
 	if = {
-		limit = {
-			check_variable = { which = gfm_firm_account_$PURSE$ value >= 20 }
-			resource_stockpile_compare = { resource = gfm_pool_minerals value >= 1 mult = @gfm_dev_minerals }
-			resource_stockpile_compare = { resource = gfm_pool_alloys value >= 1 mult = @gfm_dev_alloys }
-		}
-		set_variable = { which = gfm_tmp_dev_pay value = @gfm_dev_minerals }
-		multiply_variable = { which = gfm_tmp_dev_pay value = gfm_px_civ_minerals }
-		subtract_variable = { which = gfm_firm_account_$PURSE$ value = gfm_tmp_dev_pay }
-		change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_dev_pay }
-
-		set_variable = { which = gfm_tmp_dev_pay value = @gfm_dev_alloys }
-		multiply_variable = { which = gfm_tmp_dev_pay value = gfm_px_civ_alloys }
-		subtract_variable = { which = gfm_firm_account_$PURSE$ value = gfm_tmp_dev_pay }
-		change_variable = { which = gfm_firm_account_alloys value = gfm_tmp_dev_pay }
-
-		add_resource = { gfm_pool_minerals = -1 mult = @gfm_dev_minerals }
-		add_resource = { gfm_pool_alloys = -1 mult = @gfm_dev_alloys }
+		limit = { check_variable = { which = gfm_firm_account_$PURSE$ value >= @gfm_dev_cost } }
+		subtract_variable = { which = gfm_firm_account_$PURSE$ value = @gfm_dev_cost }
 		set_variable = { which = gfm_tmp_dev_ok value = 1 }
 	}
 }
@@ -134,33 +119,18 @@ gfm_develop = {
 }
 
 # 单类企业的扩产与关停：$FIRM$ = 企业数变量后缀。
-# 盈亏读的是全国该类账户本月净流量（gfm_firm_flow_$FIRM$）。
-# 扩产另需本星还有闲置平民、仓库有物料、账户有钱；关停只看亏钱。
+# 盈亏读全国该类账户本月净流量，即毛利减厂房费后的结果。
+# 扩产另需本星还有闲置平民、账户付得起办厂钱；关停只看亏钱。
+# 流量由 gfm_monthly 在本效果之后结算，故判定用的是上月流量。
 gfm_firm_one = {
 	if = {
 		limit = {
 			owner = { check_variable = { which = gfm_firm_flow_$FIRM$ value > 0 } }
 			check_variable = { which = gfm_pop_pool value >= 100 }
-			owner = {
-				check_variable = { which = gfm_firm_account_$FIRM$ value >= @gfm_firm_setup_cash }
-				resource_stockpile_compare = { resource = gfm_pool_minerals value >= 1 mult = @gfm_firm_setup_minerals }
-				resource_stockpile_compare = { resource = gfm_pool_alloys value >= 1 mult = @gfm_firm_setup_alloys }
-			}
+			owner = { check_variable = { which = gfm_firm_account_$FIRM$ value >= @gfm_firm_setup_cash } }
 		}
 		change_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
-		owner = {
-			# 办厂成本全部折成物料款，付给矿企与合金企；不再单收一笔会凭空消失的开办费。
-			set_variable = { which = gfm_tmp_dev_pay value = @gfm_firm_setup_minerals }
-			multiply_variable = { which = gfm_tmp_dev_pay value = gfm_px_civ_minerals }
-			subtract_variable = { which = gfm_firm_account_$FIRM$ value = gfm_tmp_dev_pay }
-			change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_dev_pay }
-			set_variable = { which = gfm_tmp_dev_pay value = @gfm_firm_setup_alloys }
-			multiply_variable = { which = gfm_tmp_dev_pay value = gfm_px_civ_alloys }
-			subtract_variable = { which = gfm_firm_account_$FIRM$ value = gfm_tmp_dev_pay }
-			change_variable = { which = gfm_firm_account_alloys value = gfm_tmp_dev_pay }
-			add_resource = { gfm_pool_minerals = -1 mult = @gfm_firm_setup_minerals }
-			add_resource = { gfm_pool_alloys = -1 mult = @gfm_firm_setup_alloys }
-		}
+		owner = { subtract_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash } }
 	}
 	else_if = {
 		limit = { owner = { check_variable = { which = gfm_firm_flow_$FIRM$ value < 0 } } }

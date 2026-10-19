@@ -8,41 +8,36 @@ gfm_px_calc_one = {
 	multiply_variable = { which = $VAR$ value = $BASE$ }
 }
 
-# 派生成交价：买入 = 中价×(1+fee)，卖出 = 中价×(1−fee)，民间应收/应付 = 中价。
-# $CIV$=民间中价变量，$RES$=资源名（用于变量后缀）。
+# 派生成交价：买入 = 中价×(1+fee)，卖出 = 中价×(1−fee)。
+# 单一市场下中价就是玩家侧落盘价 $MID$。$RES$=资源名（用于变量后缀）。
 gfm_px_derive_one = {
 	set_variable = { which = gfm_tmp_fee value = value:gfm_fee_markup_value }
-	multiply_variable = { which = gfm_tmp_fee value = $CIV$ }
+	multiply_variable = { which = gfm_tmp_fee value = $MID$ }
 	set_variable = { which = gfm_px_buy_$RES$ value = gfm_tmp_fee }
 	round_variable_to_closest = { which = gfm_px_buy_$RES$ value = 0.01 }
 	set_variable = { which = gfm_tmp_fee value = value:gfm_fee_discount_value }
-	multiply_variable = { which = gfm_tmp_fee value = $CIV$ }
+	multiply_variable = { which = gfm_tmp_fee value = $MID$ }
 	set_variable = { which = gfm_px_sell_$RES$ value = gfm_tmp_fee }
 	round_variable_to_closest = { which = gfm_px_sell_$RES$ value = 0.01 }
-	set_variable = { which = gfm_px_civbuy_$RES$ value = $CIV$ }
-	round_variable_to_closest = { which = gfm_px_civbuy_$RES$ value = 0.01 }
-	set_variable = { which = gfm_px_civsell_$RES$ value = $CIV$ }
-	round_variable_to_closest = { which = gfm_px_civsell_$RES$ value = 0.01 }
 }
 
-# 派生 11 类资源成交价（中价 = gfm_px_civ_*）。必须在 11 类价格落盘之后调用。
+# 派生 11 类资源成交价，中价取玩家侧 gfm_px_player_*。必须在 11 类价格落盘之后调用。
 gfm_px_derive_all = {
-	gfm_px_derive_one = { CIV = gfm_px_civ_energy RES = energy }
-	gfm_px_derive_one = { CIV = gfm_px_civ_minerals RES = minerals }
-	gfm_px_derive_one = { CIV = gfm_px_civ_food RES = food }
-	gfm_px_derive_one = { CIV = gfm_px_civ_consumer_goods RES = consumer_goods }
-	gfm_px_derive_one = { CIV = gfm_px_civ_alloys RES = alloys }
-	gfm_px_derive_one = { CIV = gfm_px_civ_volatile_motes RES = volatile_motes }
-	gfm_px_derive_one = { CIV = gfm_px_civ_exotic_gases RES = exotic_gases }
-	gfm_px_derive_one = { CIV = gfm_px_civ_rare_crystals RES = rare_crystals }
-	gfm_px_derive_one = { CIV = gfm_px_civ_sr_living_metal RES = sr_living_metal }
-	gfm_px_derive_one = { CIV = gfm_px_civ_sr_zro RES = sr_zro }
-	gfm_px_derive_one = { CIV = gfm_px_civ_sr_dark_matter RES = sr_dark_matter }
+	gfm_px_derive_one = { MID = gfm_px_player_energy RES = energy }
+	gfm_px_derive_one = { MID = gfm_px_player_minerals RES = minerals }
+	gfm_px_derive_one = { MID = gfm_px_player_food RES = food }
+	gfm_px_derive_one = { MID = gfm_px_player_consumer_goods RES = consumer_goods }
+	gfm_px_derive_one = { MID = gfm_px_player_alloys RES = alloys }
+	gfm_px_derive_one = { MID = gfm_px_player_volatile_motes RES = volatile_motes }
+	gfm_px_derive_one = { MID = gfm_px_player_exotic_gases RES = exotic_gases }
+	gfm_px_derive_one = { MID = gfm_px_player_rare_crystals RES = rare_crystals }
+	gfm_px_derive_one = { MID = gfm_px_player_sr_living_metal RES = sr_living_metal }
+	gfm_px_derive_one = { MID = gfm_px_player_sr_zro RES = sr_zro }
+	gfm_px_derive_one = { MID = gfm_px_player_sr_dark_matter RES = sr_dark_matter }
 }
 
-# 月度定价：11 类资源，先玩家侧后民间侧。作用域 = 国家。
+# 月度定价：11 类资源，全国家只有这一套价。作用域 = 国家。
 gfm_price_monthly = {
-	# 玩家侧
 	gfm_px_calc_one = { MULT = gfm_pxsu_player_energy_value VAR = gfm_px_player_energy BASE = @gfm_base_energy }
 	gfm_px_calc_one = { MULT = gfm_pxsu_player_minerals_value VAR = gfm_px_player_minerals BASE = @gfm_base_minerals }
 	gfm_px_calc_one = { MULT = gfm_pxsu_player_food_value VAR = gfm_px_player_food BASE = @gfm_base_food }
@@ -55,19 +50,6 @@ gfm_price_monthly = {
 	gfm_px_calc_one = { MULT = gfm_pxsu_player_sr_zro_value VAR = gfm_px_player_sr_zro BASE = @gfm_base_sr_zro }
 	gfm_px_calc_one = { MULT = gfm_pxsu_player_sr_dark_matter_value VAR = gfm_px_player_sr_dark_matter BASE = @gfm_base_sr_dark_matter }
 
-	# 民间侧
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_energy_value VAR = gfm_px_civ_energy BASE = @gfm_base_energy }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_minerals_value VAR = gfm_px_civ_minerals BASE = @gfm_base_minerals }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_food_value VAR = gfm_px_civ_food BASE = @gfm_base_food }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_consumer_goods_value VAR = gfm_px_civ_consumer_goods BASE = @gfm_base_consumer_goods }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_alloys_value VAR = gfm_px_civ_alloys BASE = @gfm_base_alloys }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_volatile_motes_value VAR = gfm_px_civ_volatile_motes BASE = @gfm_base_volatile_motes }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_exotic_gases_value VAR = gfm_px_civ_exotic_gases BASE = @gfm_base_exotic_gases }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_rare_crystals_value VAR = gfm_px_civ_rare_crystals BASE = @gfm_base_rare_crystals }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_sr_living_metal_value VAR = gfm_px_civ_sr_living_metal BASE = @gfm_base_sr_living_metal }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_sr_zro_value VAR = gfm_px_civ_sr_zro BASE = @gfm_base_sr_zro }
-	gfm_px_calc_one = { MULT = gfm_pxsu_civ_sr_dark_matter_value VAR = gfm_px_civ_sr_dark_matter BASE = @gfm_base_sr_dark_matter }
-
 	round_variable_to_closest = { which = gfm_px_player_energy value = 0.01 }
 	round_variable_to_closest = { which = gfm_px_player_minerals value = 0.01 }
 	round_variable_to_closest = { which = gfm_px_player_food value = 0.01 }
@@ -79,17 +61,6 @@ gfm_price_monthly = {
 	round_variable_to_closest = { which = gfm_px_player_sr_living_metal value = 0.01 }
 	round_variable_to_closest = { which = gfm_px_player_sr_zro value = 0.01 }
 	round_variable_to_closest = { which = gfm_px_player_sr_dark_matter value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_energy value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_minerals value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_food value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_consumer_goods value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_alloys value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_volatile_motes value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_exotic_gases value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_rare_crystals value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_sr_living_metal value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_sr_zro value = 0.01 }
-	round_variable_to_closest = { which = gfm_px_civ_sr_dark_matter value = 0.01 }
 
 	gfm_px_derive_all = yes
 }

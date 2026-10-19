@@ -1,12 +1,12 @@
 # 银河自由市场 — 民间开发用的自定义矿藏
-# 开采站只产货、不产钱：民间企业的现金来自人口消费与玩家买货，矿藏环节不产生货币。
+# 产出与维护都走玩家真实资源，由引擎结算并进价格分母。矿藏环节不产生货币。
 
 gfm_d_energy = {
 	icon = d_mining_station
 	resources = {
 		category = orbital_mining_deposits
 		produces = {
-			gfm_pool_energy = 1
+			energy = 1
 		}
 	}
 
@@ -23,10 +23,10 @@ gfm_d_minerals = {
 	resources = {
 		category = orbital_mining_deposits
 		produces = {
-			gfm_pool_minerals = 1
+			minerals = 1
 		}
 		upkeep = {
-			gfm_pool_energy = 1
+			energy = 1
 		}
 	}
 	custom_tooltip = test_desc
@@ -41,10 +41,10 @@ gfm_d_food = {
 	resources = {
 		category = orbital_mining_deposits
 		produces = {
-			gfm_pool_food = 1
+			food = 1
 		}
 		upkeep = {
-			gfm_pool_energy = 1
+			energy = 1
 		}
 	}
 	station = shipclass_mining_station
@@ -58,10 +58,10 @@ gfm_d_consumer_goods = {
 	resources = {
 		category = orbital_mining_deposits
 		produces = {
-			gfm_pool_consumer_goods = 1
+			consumer_goods = 1
 		}
 		upkeep = {
-			gfm_pool_minerals = 2
+			minerals = 2
 		}
 	}
 	station = shipclass_mining_station
@@ -75,10 +75,10 @@ gfm_d_alloys = {
 	resources = {
 		category = orbital_mining_deposits
 		produces = {
-			gfm_pool_alloys = 1
+			alloys = 1
 		}
 		upkeep = {
-			gfm_pool_minerals = 4
+			minerals = 4
 		}
 	}
 	station = shipclass_mining_station
@@ -87,7 +87,7 @@ gfm_d_alloys = {
 	drop_weight = { weight = 0 }
 }
 
-# 民间产业矿藏：殖民地民间企业，只提供岗位槽，产出与物料由五类企业岗位承担。
+# 民间产业矿藏：殖民地民间企业，只提供岗位槽，产出由五类企业岗位承担。
 # 槽位 = 100 × 该资源的企业家数（gfm_firm_n_*，gfm.6 每月按盈亏调整）。
 gfm_d_industry = {
 	icon = d_city
@@ -158,30 +158,7 @@ gfm_d_livelihood = {
 	potential = { always = no }
 	drop_weight = { weight = 0 }
 	custom_tooltip = gfm_d_livelihood_tt
-
-	# 满足率 → 稳定度
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_wfill
-		}
-		planet_stability_add = 5
-		mult = this.gfm_wfill
-	}
-
-	# 满足率过低 → 稳定度下降、犯罪度上升
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_wfill
-			check_variable = { which = gfm_wfill value < 0.5 }
-		}
-		planet_stability_add = -10
-		planet_crime_add = 10
-	}
-
+	# 稳定度修正已移除：原输入 gfm_wfill 随人口财富链一并删除，待民生监测重做。
 	# ── 按阶层上人口 buff：已实机验证可行，待民生监测定案后启用 ──
 	# for_species 的 potential 在 pop_group 作用域求值，可写 is_pop_category 按阶层分流；
 	# for_all 的 potential 在 colony 作用域，写了 is_pop_category 会报 Wrong scope，不能筛阶层。

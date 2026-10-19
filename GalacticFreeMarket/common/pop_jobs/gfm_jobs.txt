@@ -1,7 +1,8 @@
 # 银河自由市场 — 民间企业岗位
-# 每类资源一个岗位类型，各自对应一类企业：在岗人数即企业雇员，产出与物料照抄原版同级岗位。
-# 产出入 gfm_pool_* 民间仓库，物料由 upkeep 交给引擎扣，二者都不经脚本。
-# 企业盈亏与工资由 gfm.6 逐星逐资源结算，脚本只在岗位存在时才有人可雇。
+# 每类资源一个岗位类型，各自对应一类企业：在岗人数即企业雇员。
+# 产出与维护都走玩家真实资源，由引擎结算，人口消费即并入维护。
+# 五类维护互相依赖：能源吃合金、矿与食物吃能源、消费品与合金吃大量矿。
+# upkeep 里同名资源只能写一次，故各依赖项已与人口定额合并成单一常量，见 gfm_variables.txt。
 
 gfm_firm_energy = {
 	category = gfm_citizen
@@ -30,12 +31,14 @@ gfm_firm_energy = {
 	resources = {
 		category = planet_civilians
 		produces = {
-			gfm_pool_energy = 6
+			energy = @gfm_yield_energy
 		}
 		upkeep = {
-			gfm_pool_food = @gfm_civ_use_food
-			gfm_pool_energy = @gfm_civ_use_energy
-			gfm_pool_consumer_goods = @gfm_civ_use_consumer_goods
+			food = @gfm_civ_use_food
+			energy = @gfm_up_energy_energy
+			consumer_goods = @gfm_civ_use_consumer_goods
+			minerals = @gfm_civ_use_minerals
+			alloys = @gfm_civ_use_alloys
 		}
 	}
 }
@@ -67,12 +70,12 @@ gfm_firm_minerals = {
 	resources = {
 		category = planet_civilians
 		produces = {
-			gfm_pool_minerals = 4
+			minerals = @gfm_yield_minerals
 		}
 		upkeep = {
-			gfm_pool_food = @gfm_civ_use_food
-			gfm_pool_energy = @gfm_civ_use_energy
-			gfm_pool_consumer_goods = @gfm_civ_use_consumer_goods
+			food = @gfm_civ_use_food
+			energy = @gfm_up_minerals_energy
+			consumer_goods = @gfm_civ_use_consumer_goods
 		}
 	}
 }
@@ -104,12 +107,13 @@ gfm_firm_food = {
 	resources = {
 		category = planet_civilians
 		produces = {
-			gfm_pool_food = 6
+			food = @gfm_yield_food
 		}
 		upkeep = {
-			gfm_pool_food = @gfm_civ_use_food
-			gfm_pool_energy = @gfm_civ_use_energy
-			gfm_pool_consumer_goods = @gfm_civ_use_consumer_goods
+			food = @gfm_civ_use_food
+			energy = @gfm_up_food_energy
+			consumer_goods = @gfm_civ_use_consumer_goods
+			minerals = @gfm_civ_use_minerals
 		}
 	}
 }
@@ -141,13 +145,13 @@ gfm_firm_consumer_goods = {
 	resources = {
 		category = planet_civilians
 		produces = {
-			gfm_pool_consumer_goods = 6
+			consumer_goods = @gfm_yield_consumer_goods
 		}
 		upkeep = {
-			gfm_pool_minerals = 6
-			gfm_pool_food = @gfm_civ_use_food
-			gfm_pool_energy = @gfm_civ_use_energy
-			gfm_pool_consumer_goods = @gfm_civ_use_consumer_goods
+			food = @gfm_civ_use_food
+			energy = @gfm_civ_use_energy
+			consumer_goods = @gfm_civ_use_consumer_goods
+			minerals = @gfm_up_cg_minerals
 		}
 	}
 }
@@ -179,13 +183,13 @@ gfm_firm_alloys = {
 	resources = {
 		category = planet_civilians
 		produces = {
-			gfm_pool_alloys = 3
+			alloys = @gfm_yield_alloys
 		}
 		upkeep = {
-			gfm_pool_minerals = 6
-			gfm_pool_food = @gfm_civ_use_food
-			gfm_pool_energy = @gfm_civ_use_energy
-			gfm_pool_consumer_goods = @gfm_civ_use_consumer_goods
+			food = @gfm_civ_use_food
+			energy = @gfm_civ_use_energy
+			consumer_goods = @gfm_civ_use_consumer_goods
+			minerals = @gfm_up_alloys_minerals
 		}
 	}
 }

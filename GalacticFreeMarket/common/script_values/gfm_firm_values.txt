@@ -1,82 +1,267 @@
-# 银河自由市场 — 企业工资与物料（求值作用域 = 行星）
-# 输入全是本星脚本变量（gfm_fw_* 由 gfm.6 第一步导出），本文件只做算术。
+# 银河自由市场 — 企业毛利（求值作用域 = 行星）
+# 毛利按市价实时算：产出各项减维护各项，逐项乘各自价格后纯 add 求和。
+# 输入：gfm_fw_*（本星五类在岗人口，gfm.6 第一步导出）、owner.gfm_px_player_*（本月价）。
+# 脚本值的 add 不接受嵌套块，故每一项各自独立成值，求和处只做纯 add。
+# 系数 = 岗位定额 ÷ 100（岗位数值按每 100 人口计）。
 
-# 工资总额：每 100 在岗人口一份工资，与岗位产出的百人口口径一致。
-gfm_fwage_energy_value = {
+# ── 能源企业：产 9 能源，维护 1 食物 / 1 能源 / 0.25 消费品 / 1 矿 / 0.5 合金 ──
+gfm_fm_energy_prod_value = {
 	base = 0
 	add = gfm_fw_energy
-	divide = 100
-	multiply = @gfm_firm_wage
+	multiply = 0.09
+	multiply = owner.gfm_px_player_energy
 	min = 0
 }
 
-gfm_fwage_minerals_value = {
+gfm_fm_energy_use_value = {
+	base = 0
+	add = gfm_fw_energy
+	multiply = 0.01
+	multiply = owner.gfm_px_player_food
+	min = 0
+}
+
+gfm_fm_energy_use2_value = {
+	base = 0
+	add = gfm_fw_energy
+	multiply = 0.01
+	multiply = owner.gfm_px_player_energy
+	min = 0
+}
+
+gfm_fm_energy_use3_value = {
+	base = 0
+	add = gfm_fw_energy
+	multiply = 0.0025
+	multiply = owner.gfm_px_player_consumer_goods
+	min = 0
+}
+
+gfm_fm_energy_use4_value = {
+	base = 0
+	add = gfm_fw_energy
+	multiply = 0.01
+	multiply = owner.gfm_px_player_minerals
+	min = 0
+}
+
+gfm_fm_energy_use5_value = {
+	base = 0
+	add = gfm_fw_energy
+	multiply = 0.005
+	multiply = owner.gfm_px_player_alloys
+	min = 0
+}
+
+gfm_fmargin_energy_value = {
+	base = 0
+	add = value:gfm_fm_energy_prod_value
+	subtract = value:gfm_fm_energy_use_value
+	subtract = value:gfm_fm_energy_use2_value
+	subtract = value:gfm_fm_energy_use3_value
+	subtract = value:gfm_fm_energy_use4_value
+	subtract = value:gfm_fm_energy_use5_value
+}
+
+# ── 矿产企业：产 7 矿，维护 1 食物 / 2 能源 / 0.25 消费品 ──
+gfm_fm_minerals_prod_value = {
 	base = 0
 	add = gfm_fw_minerals
-	divide = 100
-	multiply = @gfm_firm_wage
+	multiply = 0.07
+	multiply = owner.gfm_px_player_minerals
 	min = 0
 }
 
-gfm_fwage_food_value = {
+gfm_fm_minerals_use_value = {
+	base = 0
+	add = gfm_fw_minerals
+	multiply = 0.01
+	multiply = owner.gfm_px_player_food
+	min = 0
+}
+
+gfm_fm_minerals_use2_value = {
+	base = 0
+	add = gfm_fw_minerals
+	multiply = 0.02
+	multiply = owner.gfm_px_player_energy
+	min = 0
+}
+
+gfm_fm_minerals_use3_value = {
+	base = 0
+	add = gfm_fw_minerals
+	multiply = 0.0025
+	multiply = owner.gfm_px_player_consumer_goods
+	min = 0
+}
+
+gfm_fmargin_minerals_value = {
+	base = 0
+	add = value:gfm_fm_minerals_prod_value
+	subtract = value:gfm_fm_minerals_use_value
+	subtract = value:gfm_fm_minerals_use2_value
+	subtract = value:gfm_fm_minerals_use3_value
+}
+
+# ── 食物企业：产 8 食物，维护 1 食物 / 2 能源 / 0.25 消费品 / 1 矿 ──
+gfm_fm_food_prod_value = {
 	base = 0
 	add = gfm_fw_food
-	divide = 100
-	multiply = @gfm_firm_wage
+	multiply = 0.08
+	multiply = owner.gfm_px_player_food
 	min = 0
 }
 
-gfm_fwage_consumer_goods_value = {
+gfm_fm_food_use_value = {
+	base = 0
+	add = gfm_fw_food
+	multiply = 0.01
+	multiply = owner.gfm_px_player_food
+	min = 0
+}
+
+gfm_fm_food_use2_value = {
+	base = 0
+	add = gfm_fw_food
+	multiply = 0.02
+	multiply = owner.gfm_px_player_energy
+	min = 0
+}
+
+gfm_fm_food_use3_value = {
+	base = 0
+	add = gfm_fw_food
+	multiply = 0.0025
+	multiply = owner.gfm_px_player_consumer_goods
+	min = 0
+}
+
+gfm_fm_food_use4_value = {
+	base = 0
+	add = gfm_fw_food
+	multiply = 0.01
+	multiply = owner.gfm_px_player_minerals
+	min = 0
+}
+
+gfm_fmargin_food_value = {
+	base = 0
+	add = value:gfm_fm_food_prod_value
+	subtract = value:gfm_fm_food_use_value
+	subtract = value:gfm_fm_food_use2_value
+	subtract = value:gfm_fm_food_use3_value
+	subtract = value:gfm_fm_food_use4_value
+}
+
+# ── 消费品企业：产 6 消费品，维护 1 食物 / 1 能源 / 0.25 消费品 / 6 矿 ──
+gfm_fm_cg_prod_value = {
 	base = 0
 	add = gfm_fw_consumer_goods
-	divide = 100
-	multiply = @gfm_firm_wage
+	multiply = 0.06
+	multiply = owner.gfm_px_player_consumer_goods
 	min = 0
 }
 
-gfm_fwage_alloys_value = {
+gfm_fm_cg_use_value = {
+	base = 0
+	add = gfm_fw_consumer_goods
+	multiply = 0.01
+	multiply = owner.gfm_px_player_food
+	min = 0
+}
+
+gfm_fm_cg_use2_value = {
+	base = 0
+	add = gfm_fw_consumer_goods
+	multiply = 0.01
+	multiply = owner.gfm_px_player_energy
+	min = 0
+}
+
+gfm_fm_cg_use3_value = {
+	base = 0
+	add = gfm_fw_consumer_goods
+	multiply = 0.0025
+	multiply = owner.gfm_px_player_consumer_goods
+	min = 0
+}
+
+gfm_fm_cg_use4_value = {
+	base = 0
+	add = gfm_fw_consumer_goods
+	multiply = 0.06
+	multiply = owner.gfm_px_player_minerals
+	min = 0
+}
+
+gfm_fmargin_consumer_goods_value = {
+	base = 0
+	add = value:gfm_fm_cg_prod_value
+	subtract = value:gfm_fm_cg_use_value
+	subtract = value:gfm_fm_cg_use2_value
+	subtract = value:gfm_fm_cg_use3_value
+	subtract = value:gfm_fm_cg_use4_value
+}
+
+# ── 合金企业：产 4 合金，维护 1 食物 / 1 能源 / 0.25 消费品 / 10 矿 ──
+gfm_fm_alloys_prod_value = {
 	base = 0
 	add = gfm_fw_alloys
-	divide = 100
-	multiply = @gfm_firm_wage
+	multiply = 0.04
+	multiply = owner.gfm_px_player_alloys
 	min = 0
 }
 
-# 本星工资总额，进人口财富。
-gfm_fwage_total_value = {
+gfm_fm_alloys_use_value = {
 	base = 0
-	add = value:gfm_fwage_energy_value
-	add = value:gfm_fwage_minerals_value
-	add = value:gfm_fwage_food_value
-	add = value:gfm_fwage_consumer_goods_value
-	add = value:gfm_fwage_alloys_value
+	add = gfm_fw_alloys
+	multiply = 0.01
+	multiply = owner.gfm_px_player_food
+	min = 0
+}
+
+gfm_fm_alloys_use2_value = {
+	base = 0
+	add = gfm_fw_alloys
+	multiply = 0.01
+	multiply = owner.gfm_px_player_energy
+	min = 0
+}
+
+gfm_fm_alloys_use3_value = {
+	base = 0
+	add = gfm_fw_alloys
+	multiply = 0.0025
+	multiply = owner.gfm_px_player_consumer_goods
+	min = 0
+}
+
+gfm_fm_alloys_use4_value = {
+	base = 0
+	add = gfm_fw_alloys
+	multiply = 0.1
+	multiply = owner.gfm_px_player_minerals
+	min = 0
+}
+
+gfm_fmargin_alloys_value = {
+	base = 0
+	add = value:gfm_fm_alloys_prod_value
+	subtract = value:gfm_fm_alloys_use_value
+	subtract = value:gfm_fm_alloys_use2_value
+	subtract = value:gfm_fm_alloys_use3_value
+	subtract = value:gfm_fm_alloys_use4_value
+}
+
+# 本星五类毛利合计。
+gfm_fmargin_total_value = {
+	base = 0
+	add = value:gfm_fmargin_energy_value
+	add = value:gfm_fmargin_minerals_value
+	add = value:gfm_fmargin_food_value
+	add = value:gfm_fmargin_consumer_goods_value
+	add = value:gfm_fmargin_alloys_value
 	min = 0
 	max = @gfm_var_cap
-}
-
-# 下游企业的物料采购款：每百人 3 矿，按矿物中价折钱，付给矿企账户。
-# 物料由引擎在 upkeep 块直接扣货，不经过脚本，故货款要单独算一遍。
-gfm_fmat_consumer_goods_value = {
-	base = 0
-	add = gfm_fw_consumer_goods
-	divide = 100
-	multiply = 3
-	multiply = owner.gfm_px_civ_minerals
-	min = 0
-}
-
-gfm_fmat_alloys_value = {
-	base = 0
-	add = gfm_fw_alloys
-	divide = 100
-	multiply = 3
-	multiply = owner.gfm_px_civ_minerals
-	min = 0
-}
-
-gfm_fmat_total_value = {
-	base = 0
-	add = value:gfm_fmat_consumer_goods_value
-	add = value:gfm_fmat_alloys_value
-	min = 0
 }

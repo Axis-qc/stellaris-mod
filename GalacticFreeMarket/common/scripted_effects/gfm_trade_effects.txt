@@ -1,5 +1,34 @@
 # 银河自由市场 — 买卖成交与月度订单结算
 
+# 把当前选中资源对应企业账户的余额写进 gfm_tmp_acct，供成交前判断够不够付。
+# 稀有资源没有对应企业，与付款一致落在矿产企业账上。
+gfm_firm_acct_selected = {
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 1 } }
+		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_energy }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 2 } }
+		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_minerals }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 3 } }
+		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_food }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 4 } }
+		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_consumer_goods }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 5 } }
+		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_alloys }
+	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value > 5 } }
+		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_minerals }
+	}
+}
+
 # 按 gfm_selected 把金额记到对应企业账户：$SIGN$ 为 1 表示收入、-1 表示支出。
 # 稀有资源没有对应企业，记在矿产企业账上（都由采掘业产出）。
 # 金额取 gfm_tmp_civrecv / gfm_tmp_civpaid 中已算好的那一份，由调用方先写好。
@@ -30,8 +59,7 @@ gfm_firm_credit_selected = {
 	}
 }
 
-# 成交：按 gfm_amount 买入选中资源，玩家得货、民间资源出货、付款进民间钱袋。
-# 两侧不等额：玩家按民间卖价付，民间按民间买价收，差额不回补也不落账户。
+# 成交：按 gfm_amount 买入选中资源，玩家付钱得货、企业账户收中价货款。
 gfm_do_buy = {
 	set_variable = { which = gfm_tmp_cost value = gfm_ui_price_buy }
 	multiply_variable = { which = gfm_tmp_cost value = gfm_amount }
@@ -106,8 +134,8 @@ gfm_do_buy = {
 	gfm_recalc_all = yes
 }
 
-# 按 gfm_amount 对当前选中资源卖出：玩家出货，民间资源收货。
-# 两侧不等额：玩家按玩家买价收，民间按玩家卖价付。
+# 按 gfm_amount 对当前选中资源卖出：玩家收钱出货，企业账户付中价货款。
+# 企业账户余额不足则拒绝成交，否则负值无下限会让玩家凭空刷钱。
 gfm_do_sell = {
 	set_variable = { which = gfm_tmp_gain value = gfm_ui_price_sell }
 	multiply_variable = { which = gfm_tmp_gain value = gfm_amount }
@@ -118,69 +146,76 @@ gfm_do_sell = {
 	multiply_variable = { which = gfm_tmp_civpaid value = gfm_amount }
 	gfm_clamp = { VAR = gfm_tmp_civpaid MIN = 0 MAX = 1000000 }
 	round_variable_to_closest = { which = gfm_tmp_civpaid value = 1 }
-	# 民间收货付款，从收货那类企业的账户里出。
-	set_variable = { which = gfm_tmp_credit value = gfm_tmp_civpaid }
-	multiply_variable = { which = gfm_tmp_credit value = -1 }
-	gfm_firm_credit_selected = yes
 
+	# 企业账户付得起才成交：付款额取中价货款，余额不足整个卖出动作不执行。
+	gfm_firm_acct_selected = yes
+	subtract_variable = { which = gfm_tmp_acct value = gfm_tmp_civpaid }
 	if = {
-		limit = { check_variable = { which = gfm_selected value = 1 } }
-		add_resource = { energy = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_energy = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 2 } }
-		add_resource = { minerals = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_minerals = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 3 } }
-		add_resource = { food = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_food = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 4 } }
-		add_resource = { consumer_goods = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_consumer_goods = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 5 } }
-		add_resource = { alloys = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_alloys = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 6 } }
-		add_resource = { volatile_motes = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_volatile_motes = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 7 } }
-		add_resource = { exotic_gases = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_exotic_gases = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 8 } }
-		add_resource = { rare_crystals = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_rare_crystals = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 9 } }
-		add_resource = { sr_living_metal = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_sr_living_metal = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 10 } }
-		add_resource = { sr_zro = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_sr_zro = 1 mult = gfm_amount }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 11 } }
-		add_resource = { sr_dark_matter = -1 mult = gfm_amount }
-		add_resource = { gfm_pool_sr_dark_matter = 1 mult = gfm_amount }
-	}
+		limit = { check_variable = { which = gfm_tmp_acct value >= 0 } }
+		# 民间收货付款，从收货那类企业的账户里出。
+		set_variable = { which = gfm_tmp_credit value = gfm_tmp_civpaid }
+		multiply_variable = { which = gfm_tmp_credit value = -1 }
+		gfm_firm_credit_selected = yes
 
-	add_resource = { trade = 1 mult = gfm_tmp_gain }
-	gfm_recalc_all = yes
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 1 } }
+			add_resource = { energy = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_energy = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 2 } }
+			add_resource = { minerals = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_minerals = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 3 } }
+			add_resource = { food = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_food = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 4 } }
+			add_resource = { consumer_goods = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_consumer_goods = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 5 } }
+			add_resource = { alloys = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_alloys = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 6 } }
+			add_resource = { volatile_motes = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_volatile_motes = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 7 } }
+			add_resource = { exotic_gases = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_exotic_gases = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 8 } }
+			add_resource = { rare_crystals = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_rare_crystals = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 9 } }
+			add_resource = { sr_living_metal = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_sr_living_metal = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 10 } }
+			add_resource = { sr_zro = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_sr_zro = 1 mult = gfm_amount }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_selected value = 11 } }
+			add_resource = { sr_dark_matter = -1 mult = gfm_amount }
+			add_resource = { gfm_pool_sr_dark_matter = 1 mult = gfm_amount }
+		}
+
+		add_resource = { trade = 1 mult = gfm_tmp_gain }
+		gfm_recalc_all = yes
+	}
 }
 
 # 月度结算：逐槽按当前价格与限价成交，民间资源与国库同步变动。
@@ -274,8 +309,8 @@ gfm_settle_one = {
 		}
 		round_variable_to_closest = { which = gfm_ord_cost value = 1 }
 		add_resource = { trade = -1 mult = gfm_ord_cost }
-		# 民间侧不等额入账：玩家按民间卖价付，民间按民间买价收。
-		set_variable = { which = gfm_ord_civ value = gfm_px_civsell_$RES$ }
+		# 企业按中价入账，与玩家付款之差即被抽走的中介费。
+		set_variable = { which = gfm_ord_civ value = gfm_px_player_$RES$ }
 		multiply_variable = { which = gfm_ord_civ value = gfm_ord_$N$_amt }
 		if = {
 			limit = { check_variable = { which = gfm_ord_civ value > 1000000 } }
@@ -331,20 +366,21 @@ gfm_settle_one = {
 			set_variable = { which = gfm_ord_gain value = 1000000 }
 		}
 		round_variable_to_closest = { which = gfm_ord_gain value = 1 }
-		# 民间侧不等额入账：玩家按玩家买价收，民间按玩家卖价付。
-		set_variable = { which = gfm_ord_civ value = gfm_px_civbuy_$RES$ }
+		# 企业按中价付账，与玩家收款之差即被抽走的中介费。
+		set_variable = { which = gfm_ord_civ value = gfm_px_player_$RES$ }
 		multiply_variable = { which = gfm_ord_civ value = gfm_ord_$N$_amt }
 		if = {
 			limit = { check_variable = { which = gfm_ord_civ value > 1000000 } }
 			set_variable = { which = gfm_ord_civ value = 1000000 }
 		}
 		round_variable_to_closest = { which = gfm_ord_civ value = 1 }
-		set_variable = { which = gfm_tmp_credit value = gfm_ord_civ }
-		multiply_variable = { which = gfm_tmp_credit value = -1 }
+
+		# 企业账户付得起才成交。这里不能调 gfm_firm_acct_selected：settle_one 已在第 4 层，
+		# 再调一层即触 5 层上限，故与下面的扣款同样内联按 IDX 分派。
 		set_variable = { which = gfm_tmp_credit_idx value = $IDX$ }
 		if = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 1 } }
-			change_variable = { which = gfm_firm_account_energy value = gfm_tmp_credit }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_energy }
 		}
 		else_if = {
 			limit = {
@@ -358,22 +394,57 @@ gfm_settle_one = {
 					check_variable = { which = gfm_tmp_credit_idx value = 11 }
 				}
 			}
-			change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_minerals }
 		}
 		else_if = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 3 } }
-			change_variable = { which = gfm_firm_account_food value = gfm_tmp_credit }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_food }
 		}
 		else_if = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 4 } }
-			change_variable = { which = gfm_firm_account_consumer_goods value = gfm_tmp_credit }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_consumer_goods }
 		}
 		else = {
-			change_variable = { which = gfm_firm_account_alloys value = gfm_tmp_credit }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_alloys }
 		}
-		add_resource = { $RES$ = -1 mult = gfm_ord_$N$_amt }
-		add_resource = { gfm_pool_$RES$ = 1 mult = gfm_ord_$N$_amt }
-		add_resource = { trade = 1 mult = gfm_ord_gain }
+		subtract_variable = { which = gfm_tmp_acct value = gfm_ord_civ }
+		if = {
+			limit = { check_variable = { which = gfm_tmp_acct value >= 0 } }
+			set_variable = { which = gfm_tmp_credit value = gfm_ord_civ }
+			multiply_variable = { which = gfm_tmp_credit value = -1 }
+			if = {
+				limit = { check_variable = { which = gfm_tmp_credit_idx value = 1 } }
+				change_variable = { which = gfm_firm_account_energy value = gfm_tmp_credit }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						check_variable = { which = gfm_tmp_credit_idx value = 2 }
+						check_variable = { which = gfm_tmp_credit_idx value = 6 }
+						check_variable = { which = gfm_tmp_credit_idx value = 7 }
+						check_variable = { which = gfm_tmp_credit_idx value = 8 }
+						check_variable = { which = gfm_tmp_credit_idx value = 9 }
+						check_variable = { which = gfm_tmp_credit_idx value = 10 }
+						check_variable = { which = gfm_tmp_credit_idx value = 11 }
+					}
+				}
+				change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
+			}
+			else_if = {
+				limit = { check_variable = { which = gfm_tmp_credit_idx value = 3 } }
+				change_variable = { which = gfm_firm_account_food value = gfm_tmp_credit }
+			}
+			else_if = {
+				limit = { check_variable = { which = gfm_tmp_credit_idx value = 4 } }
+				change_variable = { which = gfm_firm_account_consumer_goods value = gfm_tmp_credit }
+			}
+			else = {
+				change_variable = { which = gfm_firm_account_alloys value = gfm_tmp_credit }
+			}
+			add_resource = { $RES$ = -1 mult = gfm_ord_$N$_amt }
+			add_resource = { gfm_pool_$RES$ = 1 mult = gfm_ord_$N$_amt }
+			add_resource = { trade = 1 mult = gfm_ord_gain }
+		}
 	}
 }
 
