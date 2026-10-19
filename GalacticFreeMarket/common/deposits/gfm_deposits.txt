@@ -1,5 +1,5 @@
 # 银河自由市场 — 民间开发用的自定义矿藏
-# 货物与产业税分写两个 produces 块，mult 只作用于所在块。
+# 开采站只产货、不产钱：民间企业的现金来自人口消费与玩家买货，矿藏环节不产生货币。
 
 gfm_d_energy = {
 	icon = d_mining_station
@@ -7,14 +7,6 @@ gfm_d_energy = {
 		category = orbital_mining_deposits
 		produces = {
 			gfm_pool_energy = 1
-		}
-		produces = {
-			trade = 1
-			mult = value:gfm_tax_rate_value
-		}
-		upkeep = {
-			gfm_pool_alloys = 0.25
-			gfm_civ_trade = 0.5
 		}
 	}
 
@@ -33,13 +25,8 @@ gfm_d_minerals = {
 		produces = {
 			gfm_pool_minerals = 1
 		}
-		produces = {
-			trade = 1
-			mult = value:gfm_tax_rate_value
-		}
 		upkeep = {
 			gfm_pool_energy = 1
-			gfm_civ_trade = 0.5
 		}
 	}
 	custom_tooltip = test_desc
@@ -56,13 +43,8 @@ gfm_d_food = {
 		produces = {
 			gfm_pool_food = 1
 		}
-		produces = {
-			trade = 1
-			mult = value:gfm_tax_rate_value
-		}
 		upkeep = {
 			gfm_pool_energy = 1
-			gfm_civ_trade = 0.5
 		}
 	}
 	station = shipclass_mining_station
@@ -78,13 +60,8 @@ gfm_d_consumer_goods = {
 		produces = {
 			gfm_pool_consumer_goods = 1
 		}
-		produces = {
-			trade = 2
-			mult = value:gfm_tax_rate_value
-		}
 		upkeep = {
 			gfm_pool_minerals = 2
-			gfm_civ_trade = 0.5
 		}
 	}
 	station = shipclass_mining_station
@@ -100,13 +77,8 @@ gfm_d_alloys = {
 		produces = {
 			gfm_pool_alloys = 1
 		}
-		produces = {
-			trade = 4
-			mult = value:gfm_tax_rate_value
-		}
 		upkeep = {
 			gfm_pool_minerals = 4
-			gfm_civ_trade = 0.5
 		}
 	}
 	station = shipclass_mining_station
@@ -115,23 +87,65 @@ gfm_d_alloys = {
 	drop_weight = { weight = 0 }
 }
 
-# 民间产业矿藏：殖民地民间企业，只提供岗位槽，产出与消费由 gfm_civ_work 岗位承担。
-# 岗位槽 = 100 × 岗位规模（gfm_jobscale，gfm.6 每月维护，变动下月生效）。
+# 民间产业矿藏：殖民地民间企业，只提供岗位槽，产出与物料由五类企业岗位承担。
+# 槽位 = 100 × 该资源的企业家数（gfm_firm_n_*，gfm.6 每月按盈亏调整）。
 gfm_d_industry = {
 	icon = d_city
 	category = deposit_cat_rare
 	is_for_colonizable = yes
 	potential = { always = no }
 	drop_weight = { weight = 0 }
+	custom_tooltip = gfm_d_industry_tt
 
 	triggered_planet_modifier = {
 		potential = {
 			has_owner = yes
 			owner = { is_ai = no }
-			is_variable_set = gfm_jobscale
+			is_variable_set = gfm_firm_n_energy
+			check_variable = { which = gfm_firm_n_energy value > 0 }
 		}
-		job_gfm_civ_work_add = 100
-		mult = this.gfm_jobscale
+		job_gfm_firm_energy_add = 100
+		mult = this.gfm_firm_n_energy
+	}
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_firm_n_minerals
+			check_variable = { which = gfm_firm_n_minerals value > 0 }
+		}
+		job_gfm_firm_minerals_add = 100
+		mult = this.gfm_firm_n_minerals
+	}
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_firm_n_food
+			check_variable = { which = gfm_firm_n_food value > 0 }
+		}
+		job_gfm_firm_food_add = 100
+		mult = this.gfm_firm_n_food
+	}
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_firm_n_consumer_goods
+			check_variable = { which = gfm_firm_n_consumer_goods value > 0 }
+		}
+		job_gfm_firm_consumer_goods_add = 100
+		mult = this.gfm_firm_n_consumer_goods
+	}
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = { is_ai = no }
+			is_variable_set = gfm_firm_n_alloys
+			check_variable = { which = gfm_firm_n_alloys value > 0 }
+		}
+		job_gfm_firm_alloys_add = 100
+		mult = this.gfm_firm_n_alloys
 	}
 }
 
@@ -144,61 +158,6 @@ gfm_d_livelihood = {
 	potential = { always = no }
 	drop_weight = { weight = 0 }
 	custom_tooltip = gfm_d_livelihood_tt
-
-	# 食物档位 → 人口增长，每档 +1%
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_tier_food
-		}
-		logistic_growth_mult = 0.01
-		mult = this.gfm_tier_food
-	}
-
-	# 能源档位 → 住房，每档 +50住房
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_tier_energy
-		}
-		planet_housing_add = 50
-		mult = this.gfm_tier_energy
-	}
-
-	# 矿物档位 → 岗位效率，每档 +1%
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_tier_minerals
-		}
-		planet_jobs_produces_mult = 0.01
-		mult = this.gfm_tier_minerals
-	}
-
-	# 合金档位 → 岗位效率，每档 +1%（与矿物档叠加）
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_tier_alloys
-		}
-		planet_jobs_produces_mult = 0.01
-		mult = this.gfm_tier_alloys
-	}
-
-	# 消费品档位 → 幸福度，每档 +1%
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_tier_consumer_goods
-		}
-		pop_happiness = 0.01
-		mult = this.gfm_tier_consumer_goods
-	}
 
 	# 满足率 → 稳定度
 	triggered_planet_modifier = {
@@ -222,102 +181,4 @@ gfm_d_livelihood = {
 		planet_stability_add = -10
 		planet_crime_add = 10
 	}
-
-	# ── 按阶层上人口 buff：已实机验证可行，待民生监测定案后启用 ──
-	# for_species 的 potential 在 pop_group 作用域求值，可写 is_pop_category 按阶层分流；
-	# for_all 的 potential 在 colony 作用域，写了 is_pop_category 会报 Wrong scope，不能筛阶层。
-	# 下面三段是验证用的夸张数值，正式启用时须改回实际值。
-	#
-	# triggered_planet_pop_group_modifier_for_species = {
-	# 	potential = {
-	# 		is_pop_category = worker
-	# 	}
-	# 	pop_happiness = 0.50
-	# }
-	#
-	# triggered_planet_pop_group_modifier_for_species = {
-	# 	potential = {
-	# 		is_pop_category = specialist
-	# 	}
-	# 	pop_happiness = 0.30
-	# }
-	#
-	# triggered_planet_pop_group_modifier_for_species = {
-	# 	potential = {
-	# 		is_pop_category = ruler
-	# 	}
-	# 	pop_happiness = -0.30
-	# }
 }
-
-# 	icon = d_mining_station
-# 	resources = {
-# 		category = orbital_mining_deposits
-# 		produces = {
-# 			alloys = -1
-# 			mult = this.aaaa
-# 		}
-# 		produces = {
-# 			food = -1
-# 			mult = -1
-# 		}
-# 		upkeep = {  }
-# 	}
-#
-# 	triggered_planet_modifier = {
-# 		potential =
-# 		key =
-# 		show_if_not_potential =
-# 		not_potential_override_text_key =
-# 		modifier =
-# 		description =
-# 		description_parameters =
-# 		show_only_custom_tooltip =
-# 		custom_tooltip =
-# 		mult =
-# 		multiplier =
-# 	}
-# 	triggered_planet_modifier = {
-# 		potential =
-# 		key =
-# 		show_if_not_potential =
-# 		not_potential_override_text_key =
-# 		modifier =
-# 		description =
-# 		description_parameters =
-# 		show_only_custom_tooltip =
-# 		custom_tooltip =
-# 		mult =
-# 		multiplier =
-# 	}
-# 	triggered_planet_pop_group_modifier_for_all = {
-# 		potential =
-# 		key =
-# 		show_if_not_potential =
-# 		not_potential_override_text_key =
-# 		modifier =
-# 		description =
-# 		description_parameters =
-# 		show_only_custom_tooltip =
-# 		custom_tooltip =
-# 		mult =
-# 		multiplier =
-# 	}
-# triggered_planet_pop_group_modifier_for_species = {
-# 	potential =
-# 	divide_over_pop_groups =
-# 	key =
-# 	show_if_not_potential =
-# 	not_potential_override_text_key =
-# 	modifier =
-# 	description =
-# 	description_parameters =
-# 	show_only_custom_tooltip =
-# 	custom_tooltip =
-# 	mult =
-# 	multiplier =
-# }
-# 	is_for_colonizable = yes
-# 	potential = { always = no }
-# 	drop_weight = { weight = 0 }
-# }

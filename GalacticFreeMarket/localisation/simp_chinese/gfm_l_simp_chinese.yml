@@ -152,7 +152,7 @@
 
   # ── 民间市场建筑 ──
   building_gfm_market:0 "民间市场交易所"
-  building_gfm_market_desc:0 "民间自发形成的交易集散地。\n\n§g民间资金：£gfm_civ_trade£ §Y[This.Owner.gfm_ui_civ_purse]§!\n\n民间用这笔钱在你境内的天体上开矿建站，产出能源、矿产、食物、消费品与合金，直接计入你的国库，开发越多你的收入越高。"
+  building_gfm_market_desc:0 "民间自发形成的交易集散地。\n\n§g民间企业资金：§Y[This.Owner.gfm_ui_civ_purse]§!\n\n能源、矿产、食物、消费品与合金各有自己的企业，雇本星人口开工，给工人发工钱，把货物摆上货架。资金周转不开时，企业会一家家关门。"
 
   # ── 民间资源（对玩家隐藏，仅为消除校验警告）──
   gfm_pool_energy:0 "民间能源"
@@ -160,7 +160,7 @@
   gfm_pool_food:0 "民间食物"
   gfm_pool_consumer_goods:0 "民间消费品"
   gfm_pool_alloys:0 "民间合金"
-  gfm_civ_trade:0 "民间贸易额"
+  gfm_firm_account:0 "民间企业资金"
   gfm_pool_volatile_motes:0 "民间易爆微粒"
   gfm_pool_exotic_gases:0 "民间异星天然气"
   gfm_pool_rare_crystals:0 "民间稀有水晶"
@@ -175,8 +175,8 @@
   gfm_d_consumer_goods:0 "£consumer_goods£ +1"
   gfm_d_alloys:0 "£alloys£ +1"
   gfm_d_livelihood:0 "£pop£ 民生监测"
-  gfm_d_livelihood_desc: "本星球的民生由就业与消费决定：人口以劳动所得向民间市场购买食物、能源、矿物、消费品与合金，换来人口增长、住房、岗位效率、幸福度与稳定度。\n\n每项需求按档位计：民生宽裕且该资源价格平稳时档位逐月上升，入不敷出或价格过高则下降。档位越高需求越大、加成因之越高；档位为负时加成转为惩罚。"
-  gfm_d_livelihood_tt: "§Y民生存量§!：[This.gfm_planet_wealth]\n§Y就业人口§!：[This.gfm_planet_jobs]\n§Y综合满足率§!：[This.gfm_planet_fill]\n\n§Y本月民生开支§!：[This.gfm_planet_total]\n§Y收支满足率§!：[This.gfm_planet_budget]\n\n§Y档位§!\n人口增长：[This.gfm_planet_growth]\n住房：[This.gfm_planet_housing]\n岗位效率：矿物 [This.gfm_planet_jobseff] ＋ 合金 [This.gfm_planet_alloys]\n幸福度：[This.gfm_planet_happiness]"
+  gfm_d_livelihood_desc: "本星球的民生由就业与消费决定：人口拿着工钱向民间市场购买食物、能源、矿物与消费品，买得越多，本星越安稳。"
+  gfm_d_livelihood_tt: "§Y民生存量§!：[This.gfm_planet_wealth]\n§Y民间人口§!：[This.gfm_planet_jobs]\n§Y综合满足率§!：[This.gfm_planet_fill]\n\n§Y本月民生开支§!：[This.gfm_planet_total]\n§Y收支满足率§!：[This.gfm_planet_budget]"
 
   # ── 公民阶层 ──
   pop_cat_gfm_citizen:0 "公民"
@@ -184,14 +184,35 @@
   pop_cat_gfm_citizen_desc: "在本星民间企业里谋生的劳动者，靠一份工钱换取口粮与用度。他们不属于国家的编制，来去由自己，一旦没了活计便落回平民，等着下一份雇佣。"
   pop_category_gfm_citizen:0 "$pop_cat_gfm_citizen$生活标准"
 
-  # ── 民间产业矿藏与民间企业岗位 ──
+  # ── 民间产业矿藏与五类企业岗位 ──
+  job_gfm_firm_energy:0 "能源工"
+  job_gfm_firm_energy_plural:0 "能源工"
+  job_gfm_firm_energy_desc: "在民间能源企业里值勤的工人，守着反应堆与输电网，把电一车车送进民间货栈。"
+  job_gfm_firm_energy_effect_desc: "§Y每 100 工人§!产出 £energy£ 6"
+  mod_job_gfm_firm_energy_add:0 "$job_gfm_firm_energy$ 岗位"
+  job_gfm_firm_minerals:0 "采矿工"
+  job_gfm_firm_minerals_plural:0 "采矿工"
+  job_gfm_firm_minerals_desc: "受雇于民间矿业公司的矿工，在矿坑里把矿石挖出来，卖给本星与邻星的买家。"
+  job_gfm_firm_minerals_effect_desc: "§Y每 100 工人§!产出 £minerals£ 4"
+  mod_job_gfm_firm_minerals_add:0 "$job_gfm_firm_minerals$ 岗位"
+  job_gfm_firm_food:0 "农工"
+  job_gfm_firm_food_plural:0 "农工"
+  job_gfm_firm_food_desc: "民间农业企业雇来的农工，在农场与养殖场间劳作，产出直接进民间货栈。"
+  job_gfm_firm_food_effect_desc: "§Y每 100 工人§!产出 £food£ 6"
+  mod_job_gfm_firm_food_add:0 "$job_gfm_firm_food$ 岗位"
+  job_gfm_firm_consumer_goods:0 "轻工"
+  job_gfm_firm_consumer_goods_plural:0 "轻工"
+  job_gfm_firm_consumer_goods_desc: "民间轻工厂里的工人，把矿物加工成日用品，成品摆上货架等人来买。"
+  job_gfm_firm_consumer_goods_effect_desc: "§Y每 100 工人§!产出 £consumer_goods£ 6\n§Y每 100 工人§!消耗 £minerals£ 6"
+  mod_job_gfm_firm_consumer_goods_add:0 "$job_gfm_firm_consumer_goods$ 岗位"
+  job_gfm_firm_alloys:0 "冶金工"
+  job_gfm_firm_alloys_plural:0 "冶金工"
+  job_gfm_firm_alloys_desc: "民间冶炼厂的工人，把矿石炼成合金。这类厂子只卖给国库，不卖给平民。"
+  job_gfm_firm_alloys_effect_desc: "§Y每 100 工人§!产出 £alloys£ 3\n§Y每 100 工人§!消耗 £minerals£ 6"
+  mod_job_gfm_firm_alloys_add:0 "$job_gfm_firm_alloys$ 岗位"
   gfm_d_industry:0 "£housing£ 民间产业"
-  gfm_d_industry_desc: "作坊、矿场与流水线散布在这颗星球上，由民间资本雇佣本星人口经营运转。粮食与矿石从矿坑里运出来，成品从流水线下线，一车车汇入民间市场的货栈；货物过磅成交时，属于你的那份产业税也随之落账。"
-  job_gfm_civ_work:0 "民间雇工"
-  job_gfm_civ_work_plural:0 "民间雇工"
-  job_gfm_civ_work_desc: "受雇于本星民间企业的人口。他们在矿坑、作坊与流水线间劳作，产出汇入民间市场货栈，自己也从货栈里买走一份口粮与用度；余下的货物等着买家上门。"
-  job_gfm_civ_work_effect_desc: "§Y每 100 雇工§!产出 £food£ 4　£energy£ 4　£minerals£ 4　£consumer_goods£ 1\n§Y每 100 雇工§!消耗 £food£ 2　£energy£ 2　£minerals£ 2　£consumer_goods£ 0.5"
-  mod_job_gfm_civ_work_add:0 "$job_gfm_civ_work$ 岗位"
+  gfm_d_industry_desc: "作坊、矿场与流水线散布在这颗星球上，由民间资本雇佣本星人口经营运转。每类资源各有一批企业，赚到钱就再开一家，亏了本就关掉一家。"
+  gfm_d_industry_tt: "§Y能源企业§!　[This.gfm_plant_n_energy] 家 · [This.gfm_plant_w_energy] 名在岗\n工资 [This.gfm_plant_wage_energy]　账户 [Owner.gfm_firm_account_energy]　月流量 [Owner.gfm_firm_flow_energy]\n§Y矿产企业§!　[This.gfm_plant_n_minerals] 家 · [This.gfm_plant_w_minerals] 名在岗\n工资 [This.gfm_plant_wage_minerals]　账户 [Owner.gfm_firm_account_minerals]　月流量 [Owner.gfm_firm_flow_minerals]\n§Y食物企业§!　[This.gfm_plant_n_food] 家 · [This.gfm_plant_w_food] 名在岗\n工资 [This.gfm_plant_wage_food]　账户 [Owner.gfm_firm_account_food]　月流量 [Owner.gfm_firm_flow_food]\n§Y消费品企业§!　[This.gfm_plant_n_consumer_goods] 家 · [This.gfm_plant_w_consumer_goods] 名在岗\n工资 [This.gfm_plant_wage_consumer_goods]　账户 [Owner.gfm_firm_account_consumer_goods]　月流量 [Owner.gfm_firm_flow_consumer_goods]\n§Y合金企业§!　[This.gfm_plant_n_alloys] 家 · [This.gfm_plant_w_alloys] 名在岗\n工资 [This.gfm_plant_wage_alloys]　账户 [Owner.gfm_firm_account_alloys]　月流量 [Owner.gfm_firm_flow_alloys]"
 
   # ── 每月贸易订单列表 / 编辑面板 ──
   GFM_ORD_EMPTY:0 ""

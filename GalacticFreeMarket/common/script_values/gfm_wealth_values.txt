@@ -1,115 +1,48 @@
 # 银河自由市场 — 逐星人口财富（求值作用域 = 行星）
-# 只算不存：财富、岗位数、实得量存在星球脚本变量上，由 gfm.6 事件逐星写入。
+# 本文件只做算术：所有输入都是 gfm.6 第一步写好的本星脚本变量，不在这里跑触发器取值。
 # add 与 multiply 交替内联会逐项复合，故每个折价项各自独立成值，求和处只做纯 add。
 
-# 实际岗位数 = 100 × 岗位规模。变量缺失时按 1 档算，与 gfm.6 的初始化一致。
-gfm_jobs_total_value = {
-	base = 0
-	modifier = {
-		add = gfm_jobscale
-		is_variable_set = gfm_jobscale
-	}
-	modifier = {
-		add = 1
-		NOT = { is_variable_set = gfm_jobscale }
-	}
-	multiply = 100
-	min = 0
-	max = @gfm_var_cap
-}
-
-# ── 一、民间人口（平民池 + 公民）──
-# 财富与消费需求按民间总人口算：失业的平民同样买货。
-gfm_wjobs_value = {
-	base = 0
-	complex_trigger_modifier = {
-		trigger = count_owned_pop_amount
-		parameters = {
-			limit = {
-				OR = {
-					is_pop_category = civilian
-					is_pop_category = gfm_citizen
-				}
-			}
-		}
-		mode = add
-	}
-	min = 0
-	max = @gfm_var_cap
-}
-
-# 工作单位：每 100 民间人口计 1。人口侧数值一律乘它。
+# 工作单位：每 100 在岗人口计 1。人口侧数值一律乘它。
 gfm_wunit_value = {
 	base = 0
-	modifier = {
-		add = gfm_wjobs
-		is_variable_set = gfm_wjobs
-	}
+	add = gfm_fw_energy
+	add = gfm_fw_minerals
+	add = gfm_fw_food
+	add = gfm_fw_consumer_goods
+	add = gfm_fw_alloys
 	divide = 100
 	min = 0
 	max = @gfm_var_cap
 }
 
-# ── 二、本月财富增量 = 工作单位 × 每单位财富 ──
-gfm_wgain_value = {
-	base = 0
-	add = value:gfm_wunit_value
-	multiply = @gfm_pw_income
-	min = 0
-	max = @gfm_var_cap
-}
-
-# ── 三、本月各资源需求量 = 工作单位 × 消费定额 × max(档位, 1) ──
-# 定额与 gfm_civ_work 的 upkeep 同口径（@gfm_civ_use_*），故扣货与扣钱一致。
-# 档位存成整数，0 以下按 1 计：需求不能为负，且负档仍按 1 档买货。
-# 不能改回 min = 0：档位 ≤ 0 时应付会恒为 0，棘轮的「收入够付」条件永远成立。
-# 惩罚另由档位取负提供。
+# ── 二、本月各资源需求量 = 工作单位 × 消费定额 ──
+# 定额见 @gfm_civ_use_*；需求不随价格缩放，买不起由预算满足率降低实得量。
+# 预算来源是工资（gfm_wgain = 本星企业工资总额），买不起就按预算满足率少买。
 
 gfm_wwant_food_value = {
 	base = 0
-	modifier = {
-		add = gfm_tier_food
-		is_variable_set = gfm_tier_food
-	}
-	min = 1
+	add = value:gfm_wunit_value
 	multiply = @gfm_civ_use_food
-	multiply = value:gfm_wunit_value
 	min = 0
 }
 
 gfm_wwant_energy_value = {
 	base = 0
-	modifier = {
-		add = gfm_tier_energy
-		is_variable_set = gfm_tier_energy
-	}
-	min = 1
+	add = value:gfm_wunit_value
 	multiply = @gfm_civ_use_energy
-	multiply = value:gfm_wunit_value
 	min = 0
 }
 
+# 矿物：人口不买矿。矿与合金的出路是开发矿藏与开办新厂，走实物扣减，
+# 不经人口预算，故需求恒为 0；下游 p1 值的 min = 1 负责除零保护。
 gfm_wwant_minerals_value = {
 	base = 0
-	modifier = {
-		add = gfm_tier_minerals
-		is_variable_set = gfm_tier_minerals
-	}
-	min = 1
-	multiply = @gfm_civ_use_minerals
-	multiply = value:gfm_wunit_value
-	min = 0
 }
 
 gfm_wwant_consumer_goods_value = {
 	base = 0
-	modifier = {
-		add = gfm_tier_consumer_goods
-		is_variable_set = gfm_tier_consumer_goods
-	}
-	min = 1
+	add = value:gfm_wunit_value
 	multiply = @gfm_civ_use_consumer_goods
-	multiply = value:gfm_wunit_value
 	min = 0
 }
 
@@ -123,31 +56,31 @@ gfm_wwant_alloys_value = {
 # 需求量下限 1：避免除零，且让「有岗位就有需求」。
 gfm_wwant_food_p1_value = {
 	base = 0
-	add = value:gfm_wwant_food_value
+	add = gfm_wwant_food
 	min = 1
 }
 
 gfm_wwant_energy_p1_value = {
 	base = 0
-	add = value:gfm_wwant_energy_value
+	add = gfm_wwant_energy
 	min = 1
 }
 
 gfm_wwant_minerals_p1_value = {
 	base = 0
-	add = value:gfm_wwant_minerals_value
+	add = gfm_wwant_minerals
 	min = 1
 }
 
 gfm_wwant_consumer_goods_p1_value = {
 	base = 0
-	add = value:gfm_wwant_consumer_goods_value
+	add = gfm_wwant_consumer_goods
 	min = 1
 }
 
 gfm_wwant_alloys_p1_value = {
 	base = 0
-	add = value:gfm_wwant_alloys_value
+	add = gfm_wwant_alloys
 	min = 1
 }
 
@@ -203,7 +136,7 @@ gfm_wtotal_value = {
 # 分母保护：应付为 0 时取 1，避免除零。
 gfm_wtotal_p1_value = {
 	base = 0
-	add = value:gfm_wtotal_value
+	add = gfm_wtotal
 	min = 1
 }
 
@@ -219,60 +152,30 @@ gfm_wbudget_value = {
 	max = 1
 }
 
-# ── 六、国家民间仓库余量（行星作用域读国家资源，用 trigger_scope = owner）──
+# ── 六、国家民间仓库余量（由 gfm.6 第一步导出成本星变量 gfm_stock_*）──
 gfm_wstock_food_value = {
 	base = 0
-	complex_trigger_modifier = {
-		trigger = resource_stockpile_compare
-		trigger_scope = owner
-		parameters = { resource = gfm_pool_food }
-		mode = add
-	}
-	min = 0
+	add = gfm_stock_food
 }
 
 gfm_wstock_energy_value = {
 	base = 0
-	complex_trigger_modifier = {
-		trigger = resource_stockpile_compare
-		trigger_scope = owner
-		parameters = { resource = gfm_pool_energy }
-		mode = add
-	}
-	min = 0
+	add = gfm_stock_energy
 }
 
 gfm_wstock_minerals_value = {
 	base = 0
-	complex_trigger_modifier = {
-		trigger = resource_stockpile_compare
-		trigger_scope = owner
-		parameters = { resource = gfm_pool_minerals }
-		mode = add
-	}
-	min = 0
+	add = gfm_stock_minerals
 }
 
 gfm_wstock_consumer_goods_value = {
 	base = 0
-	complex_trigger_modifier = {
-		trigger = resource_stockpile_compare
-		trigger_scope = owner
-		parameters = { resource = gfm_pool_consumer_goods }
-		mode = add
-	}
-	min = 0
+	add = gfm_stock_consumer_goods
 }
 
 gfm_wstock_alloys_value = {
 	base = 0
-	complex_trigger_modifier = {
-		trigger = resource_stockpile_compare
-		trigger_scope = owner
-		parameters = { resource = gfm_pool_alloys }
-		mode = add
-	}
-	min = 0
+	add = gfm_stock_alloys
 }
 
 # ── 七、各资源满足率 = min(预算满足率, 仓库可满足率) ──
@@ -360,35 +263,35 @@ gfm_wfill_alloys_value = {
 # ── 八、本月各资源实得量 = 需求量 × 该资源满足率 ──
 gfm_wamt_food_value = {
 	base = 0
-	add = value:gfm_wwant_food_value
+	add = gfm_wwant_food
 	multiply = value:gfm_wfill_food_value
 	min = 0
 }
 
 gfm_wamt_energy_value = {
 	base = 0
-	add = value:gfm_wwant_energy_value
+	add = gfm_wwant_energy
 	multiply = value:gfm_wfill_energy_value
 	min = 0
 }
 
 gfm_wamt_minerals_value = {
 	base = 0
-	add = value:gfm_wwant_minerals_value
+	add = gfm_wwant_minerals
 	multiply = value:gfm_wfill_minerals_value
 	min = 0
 }
 
 gfm_wamt_consumer_goods_value = {
 	base = 0
-	add = value:gfm_wwant_consumer_goods_value
+	add = gfm_wwant_consumer_goods
 	multiply = value:gfm_wfill_consumer_goods_value
 	min = 0
 }
 
 gfm_wamt_alloys_value = {
 	base = 0
-	add = value:gfm_wwant_alloys_value
+	add = gfm_wwant_alloys
 	multiply = value:gfm_wfill_alloys_value
 	min = 0
 }
@@ -396,35 +299,35 @@ gfm_wamt_alloys_value = {
 # 本月实付财富 = Σ 实得量 × 买价（各自独立成值后纯 add）。
 gfm_wpaid_food_value = {
 	base = 0
-	add = value:gfm_wamt_food_value
+	add = gfm_want_food
 	multiply = owner.gfm_px_buy_food
 	min = 0
 }
 
 gfm_wpaid_energy_value = {
 	base = 0
-	add = value:gfm_wamt_energy_value
+	add = gfm_want_energy
 	multiply = owner.gfm_px_buy_energy
 	min = 0
 }
 
 gfm_wpaid_minerals_value = {
 	base = 0
-	add = value:gfm_wamt_minerals_value
+	add = gfm_want_minerals
 	multiply = owner.gfm_px_buy_minerals
 	min = 0
 }
 
 gfm_wpaid_consumer_goods_value = {
 	base = 0
-	add = value:gfm_wamt_consumer_goods_value
+	add = gfm_want_consumer_goods
 	multiply = owner.gfm_px_buy_consumer_goods
 	min = 0
 }
 
 gfm_wpaid_alloys_value = {
 	base = 0
-	add = value:gfm_wamt_alloys_value
+	add = gfm_want_alloys
 	multiply = owner.gfm_px_buy_alloys
 	min = 0
 }
@@ -445,35 +348,35 @@ gfm_wpaid_value = {
 # 两者之差即被抽走的中介费，不落任何账户。
 gfm_wciv_food_value = {
 	base = 0
-	add = value:gfm_wamt_food_value
+	add = gfm_want_food
 	multiply = owner.gfm_px_civ_food
 	min = 0
 }
 
 gfm_wciv_energy_value = {
 	base = 0
-	add = value:gfm_wamt_energy_value
+	add = gfm_want_energy
 	multiply = owner.gfm_px_civ_energy
 	min = 0
 }
 
 gfm_wciv_minerals_value = {
 	base = 0
-	add = value:gfm_wamt_minerals_value
+	add = gfm_want_minerals
 	multiply = owner.gfm_px_civ_minerals
 	min = 0
 }
 
 gfm_wciv_consumer_goods_value = {
 	base = 0
-	add = value:gfm_wamt_consumer_goods_value
+	add = gfm_want_consumer_goods
 	multiply = owner.gfm_px_civ_consumer_goods
 	min = 0
 }
 
 gfm_wciv_alloys_value = {
 	base = 0
-	add = value:gfm_wamt_alloys_value
+	add = gfm_want_alloys
 	multiply = owner.gfm_px_civ_alloys
 	min = 0
 }

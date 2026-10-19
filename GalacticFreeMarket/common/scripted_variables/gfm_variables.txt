@@ -33,18 +33,26 @@
 @gfm_yield_consumer_goods = 6
 @gfm_yield_alloys = 3
 
-# 人口财富：每 100 民间人口计 1 工作单位
-@gfm_pw_income = 10
+# 民间消费定额（每 100 在岗人口）。矿物不在此列：人口不买矿，矿由开发与办厂消耗。
+@gfm_civ_use_food = 1
+@gfm_civ_use_energy = 1
+@gfm_civ_use_consumer_goods = 0.25
 
-# 民间消费定额（每 100 在岗公民，与 gfm_civ_work 的 upkeep 同口径）。
-# 产出是它的两倍，差额留在民间仓库待售。
-@gfm_civ_use_food = 2
-@gfm_civ_use_energy = 2
-@gfm_civ_use_minerals = 2
-@gfm_civ_use_consumer_goods = 0.5
+# 民间开发：开一处矿藏、办一家厂各要多少物料，均从民间仓库扣实物。
+@gfm_dev_minerals = 20
+@gfm_dev_alloys = 10
+@gfm_firm_setup_minerals = 20
+@gfm_firm_setup_alloys = 10
 
-# 民间开发（刷矿藏 + 铺开采站）
-@gfm_dev_cost = 100
+# 企业：每 100 在岗人口的月工资、开局启动金。
+# 工资须低于最低那类企业的人均产值，否则全线亏损。
+@gfm_firm_wage = 3.5
+@gfm_firm_seed = 1000
+# 办一家厂需要的现金（物料款另计）。
+@gfm_firm_setup_cash = 200
 
-# 民间税收
-@gfm_tax_rate = 0.3
+# 开局规模：市场太小则库销比失真，价格会直接顶到上下限。
+# 库存按 12 倍月消耗配比，企业家数按平民池 ÷ 5 类 ÷ 100 槽向上取整。
+@gfm_init_stock = 200
+@gfm_init_stock_cg = 100
+@gfm_init_firm_n = 3

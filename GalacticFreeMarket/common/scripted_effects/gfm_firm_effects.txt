@@ -1,0 +1,32 @@
+# 银河自由市场 — 民间企业账户的月度结算（作用域 = 国家）
+
+# 本月净流量 = 期末余额 − 期初余额，只反映货款收入与工资支出。
+# 货卖不出去就没有货款，工资照付，流量转负即亏损。
+gfm_firm_flow = {
+	set_variable = { which = gfm_firm_flow_energy value = gfm_firm_account_energy }
+	subtract_variable = { which = gfm_firm_flow_energy value = gfm_firm_open_energy }
+	set_variable = { which = gfm_firm_flow_minerals value = gfm_firm_account_minerals }
+	subtract_variable = { which = gfm_firm_flow_minerals value = gfm_firm_open_minerals }
+	set_variable = { which = gfm_firm_flow_food value = gfm_firm_account_food }
+	subtract_variable = { which = gfm_firm_flow_food value = gfm_firm_open_food }
+	set_variable = { which = gfm_firm_flow_consumer_goods value = gfm_firm_account_consumer_goods }
+	subtract_variable = { which = gfm_firm_flow_consumer_goods value = gfm_firm_open_consumer_goods }
+	set_variable = { which = gfm_firm_flow_alloys value = gfm_firm_account_alloys }
+	subtract_variable = { which = gfm_firm_flow_alloys value = gfm_firm_open_alloys }
+
+	# 流量是小数，loc 无格式化语法，落盘时就取到 0.01。
+	round_variable_to_closest = { which = gfm_firm_flow_energy value = 0.01 }
+	round_variable_to_closest = { which = gfm_firm_flow_minerals value = 0.01 }
+	round_variable_to_closest = { which = gfm_firm_flow_food value = 0.01 }
+	round_variable_to_closest = { which = gfm_firm_flow_consumer_goods value = 0.01 }
+	round_variable_to_closest = { which = gfm_firm_flow_alloys value = 0.01 }
+}
+
+# 期初快照，在工资与货款结算之前调用。
+gfm_firm_snapshot = {
+	set_variable = { which = gfm_firm_open_energy value = gfm_firm_account_energy }
+	set_variable = { which = gfm_firm_open_minerals value = gfm_firm_account_minerals }
+	set_variable = { which = gfm_firm_open_food value = gfm_firm_account_food }
+	set_variable = { which = gfm_firm_open_consumer_goods value = gfm_firm_account_consumer_goods }
+	set_variable = { which = gfm_firm_open_alloys value = gfm_firm_account_alloys }
+}

@@ -1,0 +1,82 @@
+# 银河自由市场 — 企业工资与物料（求值作用域 = 行星）
+# 输入全是本星脚本变量（gfm_fw_* 由 gfm.6 第一步导出），本文件只做算术。
+
+# 工资总额：每 100 在岗人口一份工资，与岗位产出的百人口口径一致。
+gfm_fwage_energy_value = {
+	base = 0
+	add = gfm_fw_energy
+	divide = 100
+	multiply = @gfm_firm_wage
+	min = 0
+}
+
+gfm_fwage_minerals_value = {
+	base = 0
+	add = gfm_fw_minerals
+	divide = 100
+	multiply = @gfm_firm_wage
+	min = 0
+}
+
+gfm_fwage_food_value = {
+	base = 0
+	add = gfm_fw_food
+	divide = 100
+	multiply = @gfm_firm_wage
+	min = 0
+}
+
+gfm_fwage_consumer_goods_value = {
+	base = 0
+	add = gfm_fw_consumer_goods
+	divide = 100
+	multiply = @gfm_firm_wage
+	min = 0
+}
+
+gfm_fwage_alloys_value = {
+	base = 0
+	add = gfm_fw_alloys
+	divide = 100
+	multiply = @gfm_firm_wage
+	min = 0
+}
+
+# 本星工资总额，进人口财富。
+gfm_fwage_total_value = {
+	base = 0
+	add = value:gfm_fwage_energy_value
+	add = value:gfm_fwage_minerals_value
+	add = value:gfm_fwage_food_value
+	add = value:gfm_fwage_consumer_goods_value
+	add = value:gfm_fwage_alloys_value
+	min = 0
+	max = @gfm_var_cap
+}
+
+# 下游企业的物料采购款：每百人 3 矿，按矿物中价折钱，付给矿企账户。
+# 物料由引擎在 upkeep 块直接扣货，不经过脚本，故货款要单独算一遍。
+gfm_fmat_consumer_goods_value = {
+	base = 0
+	add = gfm_fw_consumer_goods
+	divide = 100
+	multiply = 3
+	multiply = owner.gfm_px_civ_minerals
+	min = 0
+}
+
+gfm_fmat_alloys_value = {
+	base = 0
+	add = gfm_fw_alloys
+	divide = 100
+	multiply = 3
+	multiply = owner.gfm_px_civ_minerals
+	min = 0
+}
+
+gfm_fmat_total_value = {
+	base = 0
+	add = value:gfm_fmat_consumer_goods_value
+	add = value:gfm_fmat_alloys_value
+	min = 0
+}
