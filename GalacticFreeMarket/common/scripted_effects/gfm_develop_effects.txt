@@ -120,20 +120,27 @@ gfm_develop = {
 
 # 单类企业的扩产与关停：$FIRM$ = 企业数变量后缀。
 # 盈亏读全国该类账户本月净流量，即毛利减厂房费后的结果。
-# 扩产另需本星还有闲置平民、账户付得起办厂钱；关停只看亏钱。
+# 扩产另需本星还有闲置平民、账户扣掉现金缓冲后仍够办厂钱；关停要亏损且缓冲已耗尽。
 # 流量由 gfm_monthly 在本效果之后结算，故判定用的是上月流量。
 gfm_firm_one = {
+	# 账户余额减去本类现金缓冲，正数才是可动用资金。缓冲由 gfm_monthly 按全国总资产算。
+	set_variable = { which = gfm_tmp_cushion value = owner.gfm_firm_account_$FIRM$ }
+	subtract_variable = { which = gfm_tmp_cushion value = owner.gfm_fbuf_$FIRM$ }
+
 	if = {
 		limit = {
 			owner = { check_variable = { which = gfm_firm_flow_$FIRM$ value > 0 } }
 			check_variable = { which = gfm_pop_pool value >= 100 }
-			owner = { check_variable = { which = gfm_firm_account_$FIRM$ value >= @gfm_firm_setup_cash } }
+			check_variable = { which = gfm_tmp_cushion value >= @gfm_firm_setup_cash }
 		}
 		change_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
 		owner = { subtract_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash } }
 	}
 	else_if = {
-		limit = { owner = { check_variable = { which = gfm_firm_flow_$FIRM$ value < 0 } } }
+		limit = {
+			owner = { check_variable = { which = gfm_firm_flow_$FIRM$ value < 0 } }
+			check_variable = { which = gfm_tmp_cushion value < 0 }
+		}
 		# 首都每类保底一家：归零后没有岗位就没有收支，流量恒为 0，再也不会重新开张。
 		if = {
 			limit = { is_capital = yes }

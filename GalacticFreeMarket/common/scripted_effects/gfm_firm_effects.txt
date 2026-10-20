@@ -30,3 +30,28 @@ gfm_firm_snapshot = {
 	set_variable = { which = gfm_firm_open_consumer_goods value = gfm_firm_account_consumer_goods }
 	set_variable = { which = gfm_firm_open_alloys value = gfm_firm_account_alloys }
 }
+
+# 分类统计全国该类企业的总资产，并算出占该资产一成的现金缓冲门槛。
+# 资产 = 已建矿藏 × 建造成本 + 办厂成本 × 企业家数，槽位按规模算、不看实际在岗。
+# 矿藏数用 count_planet_within_border 逐星汇总（原版 infernals_crisis_events.txt 有导出先例），故本效果限国家作用域。
+gfm_fbuf_count = {
+	export_trigger_value_to_variable = {
+		trigger = count_planet_within_border
+		parameters = { limit = { has_deposit = gfm_d_$DEP$ } }
+		variable = gfm_fbuf_$FIRM$
+	}
+	multiply_variable = { which = gfm_fbuf_$FIRM$ value = @gfm_dev_cost }
+	set_variable = { which = gfm_tmp_fbuild value = gfm_firm_n_$FIRM$ }
+	multiply_variable = { which = gfm_tmp_fbuild value = @gfm_firm_setup_cash }
+	change_variable = { which = gfm_fbuf_$FIRM$ value = gfm_tmp_fbuild }
+	multiply_variable = { which = gfm_fbuf_$FIRM$ value = @gfm_firm_buffer_rate }
+}
+
+# 五类逐类统计总资产与缓冲门槛。
+gfm_fbuf_all = {
+	gfm_fbuf_count = { FIRM = energy DEP = energy }
+	gfm_fbuf_count = { FIRM = minerals DEP = minerals }
+	gfm_fbuf_count = { FIRM = food DEP = food }
+	gfm_fbuf_count = { FIRM = consumer_goods DEP = consumer_goods }
+	gfm_fbuf_count = { FIRM = alloys DEP = alloys }
+}
