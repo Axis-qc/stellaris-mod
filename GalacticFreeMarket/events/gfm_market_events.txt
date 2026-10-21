@@ -2,6 +2,19 @@
 
 namespace = gfm
 
+# 民生档位上限，与政策 option 数一致。
+@gfm_liv_tier_max = 5
+
+# 阶层系数，在劳工基准档位上乘。
+@gfm_liv_coef_ruler = 3
+@gfm_liv_coef_specialist = 2
+@gfm_liv_coef_worker = 1
+@gfm_liv_coef_citizen = 1
+@gfm_liv_coef_civilian = 0
+
+# 平等档系数。
+@gfm_liv_coef_equal = 1.7
+
 # 开局：兜底规模倍率、播种 5 个民间资源。
 country_event = {
 	id = gfm.1
@@ -109,11 +122,7 @@ country_event = {
 }
 
 # 单颗行星的民生监测与民间产业结算：this = 行星（carrier），owner = 国家。
-# 由 gfm_monthly → gfm_firm_monthly 逐星派发（用 carrier_event，见该效果的说明）。
-# 单颗行星的民生监测与民间产业结算：this = 行星（carrier），owner = 国家。
-# 由 gfm_monthly → gfm_firm_monthly 逐星派发（用 carrier_event，见该效果的说明）。
-# 结构固定三步：一、把本星全部取值导出成脚本变量；二、用脚本值算公式并落盘；
-# 三、按结果动钱动货。公式文件里不跑触发器，取值只在第一步做一次。
+# 由 gfm_monthly → gfm_firm_monthly 逐星派发，必须用 carrier_event。
 carrier_event = {
 	id = gfm.6
 	hide_window = yes
@@ -197,12 +206,38 @@ carrier_event = {
 			set_variable = { which = gfm_firm_n_alloys value = @gfm_init_firm_n }
 		}
 
-		# ══════ 第一步：取值，全部导出成本星脚本变量 ══════
-		# 平民池人口。失业的平民不买货（没工钱），只用于判断能否扩产。
+		# 第一步：取值
+		# 平民池人口，用于判断能否扩产。
 		export_trigger_value_to_variable = {
 			trigger = count_owned_pop_amount
 			parameters = { limit = { is_pop_category = civilian } }
 			variable = gfm_pop_pool
+		}
+		# 五个阶层的本星人口。
+		export_trigger_value_to_variable = {
+			trigger = count_owned_pop_amount
+			parameters = { limit = { is_pop_category = ruler } }
+			variable = gfm_pop_ruler
+		}
+		export_trigger_value_to_variable = {
+			trigger = count_owned_pop_amount
+			parameters = { limit = { is_pop_category = specialist } }
+			variable = gfm_pop_spec
+		}
+		export_trigger_value_to_variable = {
+			trigger = count_owned_pop_amount
+			parameters = { limit = { is_pop_category = worker } }
+			variable = gfm_pop_worker
+		}
+		export_trigger_value_to_variable = {
+			trigger = count_owned_pop_amount
+			parameters = { limit = { is_pop_category = gfm_citizen } }
+			variable = gfm_pop_citizen
+		}
+		export_trigger_value_to_variable = {
+			trigger = count_owned_pop_amount
+			parameters = { limit = { is_pop_category = civilian } }
+			variable = gfm_pop_civ
 		}
 		# 五类岗位的实际在岗人口。
 		export_trigger_value_to_variable = {
@@ -230,54 +265,228 @@ carrier_event = {
 			parameters = { limit = { has_job_type = gfm_firm_alloys } }
 			variable = gfm_fw_alloys
 		}
-		# 全国民间仓库余量：在 owner 作用域取数落到 gfm_tmp_stock，再回行星写副本。
-		# 读的是 owner 的 gfm_tmp_stock，不能写 prev.*：导出结果落在国家上，不在行星上。
-		owner = {
-			export_trigger_value_to_variable = {
-				trigger = resource_stockpile_compare
-				parameters = { resource = gfm_pool_food }
-				variable = gfm_tmp_stock
-			}
-		}
-		set_variable = { which = gfm_stock_food value = owner.gfm_tmp_stock }
-		owner = {
-			export_trigger_value_to_variable = {
-				trigger = resource_stockpile_compare
-				parameters = { resource = gfm_pool_energy }
-				variable = gfm_tmp_stock
-			}
-		}
-		set_variable = { which = gfm_stock_energy value = owner.gfm_tmp_stock }
-		owner = {
-			export_trigger_value_to_variable = {
-				trigger = resource_stockpile_compare
-				parameters = { resource = gfm_pool_minerals }
-				variable = gfm_tmp_stock
-			}
-		}
-		set_variable = { which = gfm_stock_minerals value = owner.gfm_tmp_stock }
-		owner = {
-			export_trigger_value_to_variable = {
-				trigger = resource_stockpile_compare
-				parameters = { resource = gfm_pool_consumer_goods }
-				variable = gfm_tmp_stock
-			}
-		}
-		set_variable = { which = gfm_stock_consumer_goods value = owner.gfm_tmp_stock }
-		owner = {
-			export_trigger_value_to_variable = {
-				trigger = resource_stockpile_compare
-				parameters = { resource = gfm_pool_alloys }
-				variable = gfm_tmp_stock
-			}
-		}
-		set_variable = { which = gfm_stock_alloys value = owner.gfm_tmp_stock }
 
+		# 第二步：民生档位与阶层满足率
+		# 档位国家变量由 gfm.100 维护，此处只抄到本星；读档后首月可能尚未同步，缺值按最低档。
+		if = {
+			limit = { owner = { is_variable_set = gfm_liv_pay_tier } }
+			set_variable = { which = gfm_liv_pay_tier value = owner.gfm_liv_pay_tier }
+		}
+		else = {
+			set_variable = { which = gfm_liv_pay_tier value = 1 }
+		}
+		gfm_clamp = { VAR = gfm_liv_pay_tier MIN = 1 MAX = @gfm_liv_tier_max }
+		if = {
+			limit = { owner = { is_variable_set = gfm_liv_is_equal } }
+			set_variable = { which = gfm_liv_is_equal value = owner.gfm_liv_is_equal }
+		}
+		else = {
+			set_variable = { which = gfm_liv_is_equal value = 0 }
+		}
 
-		# ══════ 第二步：算企业利润 ══════
-		# 产出与物资维护已由岗位 upkeep 交给引擎，这里只算企业账户该进多少钱。
-		# 毛利逐项按市价折算（见 gfm_firm_values.txt），厂房费按在岗比例收，空岗不计费。
-		# 毛利随市价涨跌而厂房费跟着在岗人数走，二者之差为负即关厂。
+		# 各阶层实际档位；平等档全员乘平等系数。
+		set_variable = { which = gfm_liv_tier_ruler value = gfm_liv_pay_tier }
+		multiply_variable = { which = gfm_liv_tier_ruler value = @gfm_liv_coef_ruler }
+		set_variable = { which = gfm_liv_tier_spec value = gfm_liv_pay_tier }
+		multiply_variable = { which = gfm_liv_tier_spec value = @gfm_liv_coef_specialist }
+		set_variable = { which = gfm_liv_tier_worker value = gfm_liv_pay_tier }
+		multiply_variable = { which = gfm_liv_tier_worker value = @gfm_liv_coef_worker }
+		set_variable = { which = gfm_liv_tier_citizen value = gfm_liv_pay_tier }
+		multiply_variable = { which = gfm_liv_tier_citizen value = @gfm_liv_coef_citizen }
+		set_variable = { which = gfm_liv_tier_civ value = gfm_liv_pay_tier }
+		multiply_variable = { which = gfm_liv_tier_civ value = @gfm_liv_coef_civilian }
+		if = {
+			limit = { check_variable = { which = gfm_liv_is_equal value = 1 } }
+			set_variable = { which = gfm_liv_tier_ruler value = gfm_liv_pay_tier }
+			multiply_variable = { which = gfm_liv_tier_ruler value = @gfm_liv_coef_equal }
+			set_variable = { which = gfm_liv_tier_spec value = gfm_liv_pay_tier }
+			multiply_variable = { which = gfm_liv_tier_spec value = @gfm_liv_coef_equal }
+			set_variable = { which = gfm_liv_tier_worker value = gfm_liv_pay_tier }
+			multiply_variable = { which = gfm_liv_tier_worker value = @gfm_liv_coef_equal }
+			set_variable = { which = gfm_liv_tier_citizen value = gfm_liv_pay_tier }
+			multiply_variable = { which = gfm_liv_tier_citizen value = @gfm_liv_coef_equal }
+			set_variable = { which = gfm_liv_tier_civ value = gfm_liv_pay_tier }
+			multiply_variable = { which = gfm_liv_tier_civ value = @gfm_liv_coef_equal }
+		}
+
+		# 国家层缩放：档位 × 全星人口 ÷ 100。
+		set_variable = { which = gfm_liv_scale value = gfm_pop_ruler }
+		change_variable = { which = gfm_liv_scale value = gfm_pop_spec }
+		change_variable = { which = gfm_liv_scale value = gfm_pop_worker }
+		change_variable = { which = gfm_liv_scale value = gfm_pop_citizen }
+		change_variable = { which = gfm_liv_scale value = gfm_pop_civ }
+		divide_variable = { which = gfm_liv_scale value = 100 }
+		multiply_variable = { which = gfm_liv_scale value = gfm_liv_pay_tier }
+
+		# 各阶层本月应付货款，不乘档位。
+		set_variable = { which = gfm_wcost_ruler value = value:gfm_liv_welf_unit_value }
+		multiply_variable = { which = gfm_wcost_ruler value = gfm_pop_ruler }
+		divide_variable = { which = gfm_wcost_ruler value = 100 }
+		set_variable = { which = gfm_wcost_spec value = value:gfm_liv_welf_unit_value }
+		multiply_variable = { which = gfm_wcost_spec value = gfm_pop_spec }
+		divide_variable = { which = gfm_wcost_spec value = 100 }
+		set_variable = { which = gfm_wcost_worker value = value:gfm_liv_welf_unit_value }
+		multiply_variable = { which = gfm_wcost_worker value = gfm_pop_worker }
+		divide_variable = { which = gfm_wcost_worker value = 100 }
+		set_variable = { which = gfm_wcost_citizen value = value:gfm_liv_welf_unit_value }
+		multiply_variable = { which = gfm_wcost_citizen value = gfm_pop_citizen }
+		divide_variable = { which = gfm_wcost_citizen value = 100 }
+		set_variable = { which = gfm_wcost_civ value = value:gfm_liv_welf_unit_value }
+		multiply_variable = { which = gfm_wcost_civ value = gfm_pop_civ }
+		divide_variable = { which = gfm_wcost_civ value = 100 }
+
+		# 每 100 人口的发薪额就是档位值，阶层再乘自己的系数。
+		set_variable = { which = gfm_wage_ruler value = gfm_pop_ruler }
+		divide_variable = { which = gfm_wage_ruler value = 100 }
+		multiply_variable = { which = gfm_wage_ruler value = gfm_liv_tier_ruler }
+		set_variable = { which = gfm_wage_spec value = gfm_pop_spec }
+		divide_variable = { which = gfm_wage_spec value = 100 }
+		multiply_variable = { which = gfm_wage_spec value = gfm_liv_tier_spec }
+		set_variable = { which = gfm_wage_worker value = gfm_pop_worker }
+		divide_variable = { which = gfm_wage_worker value = 100 }
+		multiply_variable = { which = gfm_wage_worker value = gfm_liv_tier_worker }
+		set_variable = { which = gfm_wage_citizen value = gfm_pop_citizen }
+		divide_variable = { which = gfm_wage_citizen value = 100 }
+		multiply_variable = { which = gfm_wage_citizen value = gfm_liv_tier_citizen }
+		set_variable = { which = gfm_wage_civ value = gfm_pop_civ }
+		divide_variable = { which = gfm_wage_civ value = 100 }
+		multiply_variable = { which = gfm_wage_civ value = gfm_liv_tier_civ }
+
+		# 工资从国库 trade 支出，付不起则本星本月停发，人口只能花手里已有的财富。
+		# 逐星顺序扣，靠后的星可能因前面的星先花掉而停发。
+		set_variable = { which = gfm_wage_all value = gfm_wage_ruler }
+		change_variable = { which = gfm_wage_all value = gfm_wage_spec }
+		change_variable = { which = gfm_wage_all value = gfm_wage_worker }
+		change_variable = { which = gfm_wage_all value = gfm_wage_citizen }
+		change_variable = { which = gfm_wage_all value = gfm_wage_civ }
+		if = {
+			limit = {
+				owner = {
+					resource_stockpile_compare = { resource = trade value < 1 mult = root.gfm_wage_all }
+				}
+			}
+			set_variable = { which = gfm_wage_all value = 0 }
+			set_variable = { which = gfm_wage_ruler value = 0 }
+			set_variable = { which = gfm_wage_spec value = 0 }
+			set_variable = { which = gfm_wage_worker value = 0 }
+			set_variable = { which = gfm_wage_citizen value = 0 }
+			set_variable = { which = gfm_wage_civ value = 0 }
+		}
+		else = {
+			owner = {
+				add_resource = { trade = -1 mult = root.gfm_wage_all }
+			}
+		}
+
+		# 各阶层财富：累加工资。
+		if = {
+			limit = { NOT = { is_variable_set = gfm_wealth_ruler } }
+			set_variable = { which = gfm_wealth_ruler value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_wealth_spec } }
+			set_variable = { which = gfm_wealth_spec value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_wealth_worker } }
+			set_variable = { which = gfm_wealth_worker value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_wealth_citizen } }
+			set_variable = { which = gfm_wealth_citizen value = 0 }
+		}
+		if = {
+			limit = { NOT = { is_variable_set = gfm_wealth_civ } }
+			set_variable = { which = gfm_wealth_civ value = 0 }
+		}
+		change_variable = { which = gfm_wealth_ruler value = gfm_wage_ruler }
+		change_variable = { which = gfm_wealth_spec value = gfm_wage_spec }
+		change_variable = { which = gfm_wealth_worker value = gfm_wage_worker }
+		change_variable = { which = gfm_wealth_citizen value = gfm_wage_citizen }
+		change_variable = { which = gfm_wealth_civ value = gfm_wage_civ }
+
+		# 满足率 = 财富存量 ÷ 本月应付货款，钳在 0 到 1。
+		set_variable = { which = gfm_wfill_ruler value = 0 }
+		if = {
+			limit = { check_variable = { which = gfm_wcost_ruler value > 0 } }
+			set_variable = { which = gfm_wfill_ruler value = gfm_wealth_ruler }
+			divide_variable = { which = gfm_wfill_ruler value = gfm_wcost_ruler }
+			gfm_clamp = { VAR = gfm_wfill_ruler MIN = 0 MAX = 1 }
+		}
+		set_variable = { which = gfm_wfill_spec value = 0 }
+		if = {
+			limit = { check_variable = { which = gfm_wcost_spec value > 0 } }
+			set_variable = { which = gfm_wfill_spec value = gfm_wealth_spec }
+			divide_variable = { which = gfm_wfill_spec value = gfm_wcost_spec }
+			gfm_clamp = { VAR = gfm_wfill_spec MIN = 0 MAX = 1 }
+		}
+		set_variable = { which = gfm_wfill_worker value = 0 }
+		if = {
+			limit = { check_variable = { which = gfm_wcost_worker value > 0 } }
+			set_variable = { which = gfm_wfill_worker value = gfm_wealth_worker }
+			divide_variable = { which = gfm_wfill_worker value = gfm_wcost_worker }
+			gfm_clamp = { VAR = gfm_wfill_worker MIN = 0 MAX = 1 }
+		}
+		set_variable = { which = gfm_wfill_citizen value = 0 }
+		if = {
+			limit = { check_variable = { which = gfm_wcost_citizen value > 0 } }
+			set_variable = { which = gfm_wfill_citizen value = gfm_wealth_citizen }
+			divide_variable = { which = gfm_wfill_citizen value = gfm_wcost_citizen }
+			gfm_clamp = { VAR = gfm_wfill_citizen MIN = 0 MAX = 1 }
+		}
+		set_variable = { which = gfm_wfill_civ value = 0 }
+		if = {
+			limit = { check_variable = { which = gfm_wcost_civ value > 0 } }
+			set_variable = { which = gfm_wfill_civ value = gfm_wealth_civ }
+			divide_variable = { which = gfm_wfill_civ value = gfm_wcost_civ }
+			gfm_clamp = { VAR = gfm_wfill_civ MIN = 0 MAX = 1 }
+		}
+
+		# 扣掉本月实际消费：消费额 = 满足率 × 应付货款，从各阶层财富里减。
+		set_variable = { which = gfm_wpaid_ruler value = gfm_wcost_ruler }
+		multiply_variable = { which = gfm_wpaid_ruler value = gfm_wfill_ruler }
+		set_variable = { which = gfm_wpaid_spec value = gfm_wcost_spec }
+		multiply_variable = { which = gfm_wpaid_spec value = gfm_wfill_spec }
+		set_variable = { which = gfm_wpaid_worker value = gfm_wcost_worker }
+		multiply_variable = { which = gfm_wpaid_worker value = gfm_wfill_worker }
+		set_variable = { which = gfm_wpaid_citizen value = gfm_wcost_citizen }
+		multiply_variable = { which = gfm_wpaid_citizen value = gfm_wfill_citizen }
+		set_variable = { which = gfm_wpaid_civ value = gfm_wcost_civ }
+		multiply_variable = { which = gfm_wpaid_civ value = gfm_wfill_civ }
+		subtract_variable = { which = gfm_wealth_ruler value = gfm_wpaid_ruler }
+		subtract_variable = { which = gfm_wealth_spec value = gfm_wpaid_spec }
+		subtract_variable = { which = gfm_wealth_worker value = gfm_wpaid_worker }
+		subtract_variable = { which = gfm_wealth_citizen value = gfm_wpaid_citizen }
+		subtract_variable = { which = gfm_wealth_civ value = gfm_wpaid_civ }
+
+		# 各阶层花掉的钱等额回国库，国库净变化 = 货款 − 工资。
+		set_variable = { which = gfm_wpaid_all value = gfm_wpaid_ruler }
+		change_variable = { which = gfm_wpaid_all value = gfm_wpaid_spec }
+		change_variable = { which = gfm_wpaid_all value = gfm_wpaid_worker }
+		change_variable = { which = gfm_wpaid_all value = gfm_wpaid_citizen }
+		change_variable = { which = gfm_wpaid_all value = gfm_wpaid_civ }
+		owner = {
+			add_resource = { trade = 1 mult = root.gfm_wpaid_all }
+		}
+
+		# 阶层层缩放，供矿藏 multiplier 直读。
+		set_variable = { which = gfm_wscale_ruler value = gfm_pop_ruler }
+		divide_variable = { which = gfm_wscale_ruler value = 100 }
+		multiply_variable = { which = gfm_wscale_ruler value = gfm_wfill_ruler }
+		set_variable = { which = gfm_wscale_spec value = gfm_pop_spec }
+		divide_variable = { which = gfm_wscale_spec value = 100 }
+		multiply_variable = { which = gfm_wscale_spec value = gfm_wfill_spec }
+		set_variable = { which = gfm_wscale_worker value = gfm_pop_worker }
+		divide_variable = { which = gfm_wscale_worker value = 100 }
+		multiply_variable = { which = gfm_wscale_worker value = gfm_wfill_worker }
+		set_variable = { which = gfm_wscale_citizen value = gfm_pop_citizen }
+		divide_variable = { which = gfm_wscale_citizen value = 100 }
+		multiply_variable = { which = gfm_wscale_citizen value = gfm_wfill_citizen }
+		set_variable = { which = gfm_wscale_civ value = gfm_pop_civ }
+		divide_variable = { which = gfm_wscale_civ value = 100 }
+		multiply_variable = { which = gfm_wscale_civ value = gfm_wfill_civ }
+
+		# 第四步：算企业利润
 		set_variable = { which = gfm_fmargin value = value:gfm_fmargin_total_value }
 		set_variable = { which = gfm_foverhead value = 0 }
 		set_variable = { which = gfm_foh_energy value = gfm_fw_energy }
@@ -303,8 +512,7 @@ carrier_event = {
 		set_variable = { which = gfm_fprofit value = gfm_fmargin }
 		subtract_variable = { which = gfm_fprofit value = gfm_foverhead }
 
-		# ══════ 第三步：动钱 ══════
-		# 每类账户收自己那类毛利、扣自己那类厂房费，账户余额即累计盈亏。
+		# 第五步：动钱
 		set_variable = { which = gfm_tmp_pay value = value:gfm_fmargin_energy_value }
 		owner = {
 			change_variable = { which = gfm_firm_account_energy value = root.gfm_tmp_pay }
@@ -333,14 +541,6 @@ carrier_event = {
 		# 扩产与关停：本星该类企业赚钱且还有闲置平民就开一家，亏钱就关一家。
 		# 现金缓冲门槛已在 gfm_monthly 里按全国资产算好，此处直读 owner.gfm_fbuf_*。
 		gfm_firm_expand = yes
-
-		# ══════ 显示副本（取整，loc 无格式化语法）══════
-		set_variable = { which = gfm_planet_profit value = gfm_fprofit }
-		round_variable_to_closest = { which = gfm_planet_profit value = 0.01 }
-		set_variable = { which = gfm_planet_margin value = gfm_fmargin }
-		round_variable_to_closest = { which = gfm_planet_margin value = 0.01 }
-		set_variable = { which = gfm_planet_overhead value = gfm_foverhead }
-		round_variable_to_closest = { which = gfm_planet_overhead value = 0.01 }
 
 		set_variable = { which = gfm_plant_n_energy value = gfm_firm_n_energy }
 		set_variable = { which = gfm_plant_w_energy value = gfm_fw_energy }
@@ -498,3 +698,41 @@ carrier_event = {
 		}
 	}
 }
+
+# 民生政策同步：把政策档位落到国家变量，供矿藏与 gfm.6 读取。
+# 政策变更是主触发，年度脉冲兜底读档与漏触发。
+country_event = {
+	id = gfm.100
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+	}
+
+	immediate = {
+		set_variable = { which = gfm_liv_pay_tier value = 1 }
+		if = {
+			limit = { has_policy_flag = gfm_liv_pay_5 }
+			set_variable = { which = gfm_liv_pay_tier value = 5 }
+		}
+		else_if = {
+			limit = { has_policy_flag = gfm_liv_pay_4 }
+			set_variable = { which = gfm_liv_pay_tier value = 4 }
+		}
+		else_if = {
+			limit = { has_policy_flag = gfm_liv_pay_3 }
+			set_variable = { which = gfm_liv_pay_tier value = 3 }
+		}
+		else_if = {
+			limit = { has_policy_flag = gfm_liv_pay_2 }
+			set_variable = { which = gfm_liv_pay_tier value = 2 }
+		}
+		set_variable = { which = gfm_liv_is_equal value = 0 }
+		if = {
+			limit = { has_policy_flag = gfm_liv_dist_equal }
+			set_variable = { which = gfm_liv_is_equal value = 1 }
+		}
+	}
+}
+

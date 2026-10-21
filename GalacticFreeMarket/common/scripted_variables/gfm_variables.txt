@@ -1,6 +1,8 @@
-# 银河自由市场 — 可调常数
+# 银河自由市场 — 跨文件共用的可调常数
+# 只放被两个以上文件引用的值。单文件专用的常量写在该文件头部。
 
 # 基准价（trade / 单位），取自原版 market_price ÷ market_amount
+# 用于定价（gfm_price_effects）与统计（gfm_stats_values）两处。
 @gfm_base_energy = 1.0
 @gfm_base_minerals = 1.0
 @gfm_base_food = 1.0
@@ -27,28 +29,12 @@
 # 脚本变量上限约 92.2 万亿，超过即回绕为负，此处留余量。
 @gfm_var_cap = 90000000000000
 
-# 岗位产出（每 100 在岗人口），高于原版同级岗位，因为维护也比原版重。
-@gfm_yield_energy = 9
-@gfm_yield_minerals = 7
-@gfm_yield_food = 8
-@gfm_yield_consumer_goods = 6
-@gfm_yield_alloys = 4
-
-# 人口消费定额（每 100 在岗人口），并入岗位维护，由引擎从玩家国库扣。
-@gfm_civ_use_food = 1
-@gfm_civ_use_energy = 1
-@gfm_civ_use_consumer_goods = 0.25
-@gfm_civ_use_minerals = 1
-@gfm_civ_use_alloys = 0.5
-
-# 产业互依维护（每 100 在岗人口）。upkeep 里同名资源只能写一次，
-# 故各岗位的能源/矿物维护已把人口定额合并进来，不再单独相加。
-# 能源吃矿与合金（发电设备），矿与食物吃双份能源，消费品与合金吃大量矿。
-@gfm_up_energy_energy = 1
-@gfm_up_minerals_energy = 2
-@gfm_up_food_energy = 2
-@gfm_up_cg_minerals = 6
-@gfm_up_alloys_minerals = 10
+# 民生人口层的月需求（每 100 人口，不乘档位）。
+# 矿藏按它扣货、成本脚本值按它算钱，两处共用同一组数，改这里两边同步。
+# 食物给人口增长，能源与消费品给幸福度。
+@gfm_welf_use_food = 1.0
+@gfm_welf_use_energy = 1.0
+@gfm_welf_use_consumer_goods = 0.25
 
 # 民间开发：开一处矿藏、办一家厂各扣多少现金，钱直接消失不转给玩家。
 @gfm_dev_cost = 400

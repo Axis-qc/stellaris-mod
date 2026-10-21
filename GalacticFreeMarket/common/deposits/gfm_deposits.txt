@@ -1,5 +1,10 @@
 # 银河自由市场 — 民间开发用的自定义矿藏
-# 产出与维护都走玩家真实资源，由引擎结算并进价格分母。矿藏环节不产生货币。
+# 产出与维护都走玩家真实资源，由引擎结算并进价格分母。
+
+# 公共事业层月定额（每 100 人口，乘档位与本星人口）。
+@gfm_liv_use_energy = 0.3
+@gfm_liv_use_minerals = 0.2
+@gfm_liv_use_alloys = 0.05
 
 gfm_d_energy = {
 	icon = d_mining_station
@@ -108,17 +113,17 @@ gfm_d_industry = {
 
 	resources = {
 		category = planet_deposits
-		produces = { gfm_pool_energy = 1  mult = gfm_pw_energy }
-		produces = { gfm_pool_minerals = 1  mult = gfm_pw_minerals }
-		produces = { gfm_pool_food = 1  mult = gfm_pw_food }
-		produces = { gfm_pool_consumer_goods = 1  mult = gfm_pw_consumer_goods }
-		produces = { gfm_pool_alloys = 1  mult = gfm_pw_alloys }
-		produces = { gfm_pool_volatile_motes = 1  mult = gfm_pw_volatile_motes }
-		produces = { gfm_pool_exotic_gases = 1  mult = gfm_pw_exotic_gases }
-		produces = { gfm_pool_rare_crystals = 1  mult = gfm_pw_rare_crystals }
-		produces = { gfm_pool_sr_living_metal = 1  mult = gfm_pw_sr_living_metal }
-		produces = { gfm_pool_sr_zro = 1  mult = gfm_pw_sr_zro }
-		produces = { gfm_pool_sr_dark_matter = 1  mult = gfm_pw_sr_dark_matter }
+		produces = { gfm_pool_energy = 1 mult = gfm_pw_energy }
+		produces = { gfm_pool_minerals = 1 mult = gfm_pw_minerals }
+		produces = { gfm_pool_food = 1 mult = gfm_pw_food }
+		produces = { gfm_pool_consumer_goods = 1 mult = gfm_pw_consumer_goods }
+		produces = { gfm_pool_alloys = 1 mult = gfm_pw_alloys }
+		produces = { gfm_pool_volatile_motes = 1 mult = gfm_pw_volatile_motes }
+		produces = { gfm_pool_exotic_gases = 1 mult = gfm_pw_exotic_gases }
+		produces = { gfm_pool_rare_crystals = 1 mult = gfm_pw_rare_crystals }
+		produces = { gfm_pool_sr_living_metal = 1 mult = gfm_pw_sr_living_metal }
+		produces = { gfm_pool_sr_zro = 1 mult = gfm_pw_sr_zro }
+		produces = { gfm_pool_sr_dark_matter = 1 mult = gfm_pw_sr_dark_matter }
 	}
 
 	triggered_planet_modifier = {
@@ -173,8 +178,8 @@ gfm_d_industry = {
 	}
 }
 
-# 民生监测修正矿藏。数值由 gfm.6 写成本星球变量，此处用 this. 直读；
-# is_for_colonizable = yes 才能挂上行星修正。
+# 民生监测矿藏。数值由 gfm.6 写成本星球变量，此处直读；is_for_colonizable = yes 才能挂行星修正。
+# multiplier 只认行星裸变量名，不能写 this. 或 owner.。
 gfm_d_livelihood = {
 	icon = d_treasure_planet
 	category = deposit_cat_rare
@@ -182,32 +187,115 @@ gfm_d_livelihood = {
 	potential = { always = no }
 	drop_weight = { weight = 0 }
 	custom_tooltip = gfm_d_livelihood_tt
-	# 稳定度修正已移除：原输入 gfm_wfill 随人口财富链一并删除，待民生监测重做。
-	# ── 按阶层上人口 buff：已实机验证可行，待民生监测定案后启用 ──
-	# for_species 的 potential 在 pop_group 作用域求值，可写 is_pop_category 按阶层分流；
-	# for_all 的 potential 在 colony 作用域，写了 is_pop_category 会报 Wrong scope，不能筛阶层。
-	# 下面三段是验证用的夸张数值，正式启用时须改回实际值。
-	#
-	# triggered_planet_pop_group_modifier_for_species = {
-	# 	potential = {
-	# 		is_pop_category = worker
-	# 	}
-	# 	pop_happiness = 0.50
-	# }
-	#
-	# triggered_planet_pop_group_modifier_for_species = {
-	# 	potential = {
-	# 		is_pop_category = specialist
-	# 	}
-	# 	pop_happiness = 0.30
-	# }
-	#
-	# triggered_planet_pop_group_modifier_for_species = {
-	# 	potential = {
-	# 		is_pop_category = ruler
-	# 	}
-	# 	pop_happiness = -0.30
-	# }
+
+	resources = {
+		category = planet_deposits
+
+		# 公共事业层
+		upkeep = { energy = @gfm_liv_use_energy multiplier = gfm_liv_scale }
+		upkeep = { minerals = @gfm_liv_use_minerals multiplier = gfm_liv_scale }
+		upkeep = { alloys = @gfm_liv_use_alloys multiplier = gfm_liv_scale }
+
+		# 人口层
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_ruler }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_ruler }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_ruler }
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_spec }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_spec }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_spec }
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_worker }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_worker }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_worker }
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_citizen }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_citizen }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_citizen }
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_civ }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_civ }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_civ }
+	}
+
+	# 公共事业层 buff，mult 直读国家变量。
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = {
+				is_ai = no
+				is_variable_set = gfm_liv_pay_tier
+				check_variable = { which = gfm_liv_pay_tier value > 0 }
+			}
+		}
+		# 矿物档位
+		planet_building_build_speed_mult = 0.02
+		mult = owner.gfm_liv_pay_tier
+	}
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = {
+				is_ai = no
+				is_variable_set = gfm_liv_pay_tier
+				check_variable = { which = gfm_liv_pay_tier value > 0 }
+			}
+		}
+		# 能源档位
+		planet_housing_add = 100
+		mult = owner.gfm_liv_pay_tier
+	}
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			owner = {
+				is_ai = no
+				is_variable_set = gfm_liv_pay_tier
+				check_variable = { which = gfm_liv_pay_tier value > 0 }
+			}
+		}
+		# 合金档位
+		planet_army_build_speed_mult = 0.01
+		mult = owner.gfm_liv_pay_tier
+	}
+
+	# 人口层 buff。本块 this 是 pop_group，满足率变量在行星上，故用 planet. 前缀读。
+	triggered_planet_pop_group_modifier_for_species = {
+		potential = {
+			is_pop_category = ruler
+		}
+		pop_bonus_workforce_mult = 0.05
+		pop_happiness = 0.02
+		mult = planet.gfm_wfill_ruler
+	}
+	triggered_planet_pop_group_modifier_for_species = {
+		potential = {
+			is_pop_category = specialist
+		}
+		pop_bonus_workforce_mult = 0.05
+		pop_happiness = 0.02
+		mult = planet.gfm_wfill_spec
+	}
+	triggered_planet_pop_group_modifier_for_species = {
+		potential = {
+			is_pop_category = worker
+		}
+		logistic_growth_mult = 0.05
+		pop_happiness = 0.02
+		mult = planet.gfm_wfill_worker
+	}
+	triggered_planet_pop_group_modifier_for_species = {
+		potential = {
+			is_pop_category = gfm_citizen
+		}
+		logistic_growth_mult = 0.05
+		pop_happiness = 0.02
+		mult = planet.gfm_wfill_citizen
+	}
+	triggered_planet_pop_group_modifier_for_species = {
+		potential = {
+			is_pop_category = civilian
+		}
+		logistic_growth_mult = 0.02
+		pop_happiness = 0.02
+		mult = planet.gfm_wfill_civ
+	}
 }
 
 # 	icon = d_mining_station

@@ -1,8 +1,19 @@
 # 银河自由市场 — 民间企业岗位
-# 每类资源一个岗位类型，各自对应一类企业：在岗人数即企业雇员。
-# 产出与维护都走玩家真实资源，由引擎结算，人口消费即并入维护。
-# 五类维护互相依赖：能源吃合金、矿与食物吃能源、消费品与合金吃大量矿。
-# upkeep 里同名资源只能写一次，故各依赖项已与人口定额合并成单一常量，见 gfm_variables.txt。
+# resources 块的 category 必须用原版对应岗位的经济类别，否则科技与政策加成不生效。
+
+# 产出（每 100 在岗人口），高于原版同级岗位，维护也更重。
+@gfm_yield_energy = 9
+@gfm_yield_minerals = 7
+@gfm_yield_food = 8
+@gfm_yield_consumer_goods = 6
+@gfm_yield_alloys = 4
+
+# 产业互依维护（每 100 在岗人口）。
+@gfm_up_energy_energy = 1
+@gfm_up_minerals_energy = 2
+@gfm_up_food_energy = 2
+@gfm_up_cg_minerals = 6
+@gfm_up_alloys_minerals = 10
 
 gfm_firm_energy = {
 	category = gfm_citizen
@@ -11,7 +22,7 @@ gfm_firm_energy = {
 	swappable_data = {
 		default = {
 			icon = clerk
-			building_icon = building_residence
+			building_icon = building_energy_grid
 		}
 	}
 
@@ -29,16 +40,12 @@ gfm_firm_energy = {
 	}
 
 	resources = {
-		category = planet_civilians
+		category = planet_technician
 		produces = {
 			energy = @gfm_yield_energy
 		}
 		upkeep = {
-			food = @gfm_civ_use_food
 			energy = @gfm_up_energy_energy
-			consumer_goods = @gfm_civ_use_consumer_goods
-			minerals = @gfm_civ_use_minerals
-			alloys = @gfm_civ_use_alloys
 		}
 	}
 }
@@ -68,14 +75,12 @@ gfm_firm_minerals = {
 	}
 
 	resources = {
-		category = planet_civilians
+		category = planet_miners
 		produces = {
 			minerals = @gfm_yield_minerals
 		}
 		upkeep = {
-			food = @gfm_civ_use_food
 			energy = @gfm_up_minerals_energy
-			consumer_goods = @gfm_civ_use_consumer_goods
 		}
 	}
 }
@@ -105,15 +110,12 @@ gfm_firm_food = {
 	}
 
 	resources = {
-		category = planet_civilians
+		category = planet_farmers
 		produces = {
 			food = @gfm_yield_food
 		}
 		upkeep = {
-			food = @gfm_civ_use_food
 			energy = @gfm_up_food_energy
-			consumer_goods = @gfm_civ_use_consumer_goods
-			minerals = @gfm_civ_use_minerals
 		}
 	}
 }
@@ -143,14 +145,11 @@ gfm_firm_consumer_goods = {
 	}
 
 	resources = {
-		category = planet_civilians
+		category = planet_artisans
 		produces = {
 			consumer_goods = @gfm_yield_consumer_goods
 		}
 		upkeep = {
-			food = @gfm_civ_use_food
-			energy = @gfm_civ_use_energy
-			consumer_goods = @gfm_civ_use_consumer_goods
 			minerals = @gfm_up_cg_minerals
 		}
 	}
@@ -181,14 +180,11 @@ gfm_firm_alloys = {
 	}
 
 	resources = {
-		category = planet_civilians
+		category = planet_metallurgists
 		produces = {
 			alloys = @gfm_yield_alloys
 		}
 		upkeep = {
-			food = @gfm_civ_use_food
-			energy = @gfm_civ_use_energy
-			consumer_goods = @gfm_civ_use_consumer_goods
 			minerals = @gfm_up_alloys_minerals
 		}
 	}
