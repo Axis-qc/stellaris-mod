@@ -142,16 +142,19 @@ gfm_firm_one = {
 			check_variable = { which = gfm_tmp_cushion value < 0 }
 		}
 		# 首都每类保底一家：归零后没有岗位就没有收支，流量恒为 0，再也不会重新开张。
+		# 关厂退还办厂成本，与扩产扣款对称，否则账户留在负值再也回不来。
 		if = {
 			limit = { is_capital = yes }
 			if = {
 				limit = { check_variable = { which = gfm_firm_n_$FIRM$ value > 1 } }
 				subtract_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
+				owner = { change_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash } }
 			}
 		}
 		else_if = {
 			limit = { check_variable = { which = gfm_firm_n_$FIRM$ value > 0 } }
 			subtract_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
+			owner = { change_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash } }
 		}
 	}
 }
