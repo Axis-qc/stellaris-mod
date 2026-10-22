@@ -1,11 +1,6 @@
 # 银河自由市场 — 民间开发用的自定义矿藏
 # 产出与维护都走玩家真实资源，由引擎结算并进价格分母。
 
-# 公共事业层月定额（每 100 人口，乘档位与本星人口）。
-@gfm_liv_use_energy = 0.3
-@gfm_liv_use_minerals = 0.2
-@gfm_liv_use_alloys = 0.05
-
 gfm_d_energy = {
 	icon = d_mining_station
 	resources = {
@@ -99,8 +94,8 @@ gfm_d_alloys = {
 }
 
 # 民间产业矿藏：殖民地民间企业，提供岗位槽，并把玩家净收入的一成收进民间资源。
-# 槽位 = 100 × 该资源的企业家数（gfm_firm_n_*，gfm.6 每月按盈亏调整）。
-# 收储量 = 玩家全国该资源月净收入 × @gfm_seep_rate，由年度事件 gfm.7 写进 gfm_pw_*，此处直读。
+# 槽位 = 100 × gfm_cap_n_*，即该资源的企业家数经民间控制限额折算后的家数，由 gfm.6 每月写入本星。
+# 收储量 = 玩家全国该资源月净收入 × @gfm_seep_rate，由年度事件 gfm.9 写进 gfm_pw_*，此处直读。
 # 每颗星都收同一份，故星球越多民间储备涨得越快，这是设计意图。
 # 净收入为负时 produces 为负即扣储备，不要改成 upkeep。
 gfm_d_industry = {
@@ -130,55 +125,55 @@ gfm_d_industry = {
 		potential = {
 			has_owner = yes
 			owner = { is_ai = no }
-			is_variable_set = gfm_firm_n_energy
-			check_variable = { which = gfm_firm_n_energy value > 0 }
+			is_variable_set = gfm_cap_n_energy
+			check_variable = { which = gfm_cap_n_energy value > 0 }
 		}
 		job_gfm_firm_energy_add = 100
-		mult = this.gfm_firm_n_energy
+		mult = this.gfm_cap_n_energy
 	}
 	triggered_planet_modifier = {
 		potential = {
 			has_owner = yes
 			owner = { is_ai = no }
-			is_variable_set = gfm_firm_n_minerals
-			check_variable = { which = gfm_firm_n_minerals value > 0 }
+			is_variable_set = gfm_cap_n_minerals
+			check_variable = { which = gfm_cap_n_minerals value > 0 }
 		}
 		job_gfm_firm_minerals_add = 100
-		mult = this.gfm_firm_n_minerals
+		mult = this.gfm_cap_n_minerals
 	}
 	triggered_planet_modifier = {
 		potential = {
 			has_owner = yes
 			owner = { is_ai = no }
-			is_variable_set = gfm_firm_n_food
-			check_variable = { which = gfm_firm_n_food value > 0 }
+			is_variable_set = gfm_cap_n_food
+			check_variable = { which = gfm_cap_n_food value > 0 }
 		}
 		job_gfm_firm_food_add = 100
-		mult = this.gfm_firm_n_food
+		mult = this.gfm_cap_n_food
 	}
 	triggered_planet_modifier = {
 		potential = {
 			has_owner = yes
 			owner = { is_ai = no }
-			is_variable_set = gfm_firm_n_consumer_goods
-			check_variable = { which = gfm_firm_n_consumer_goods value > 0 }
+			is_variable_set = gfm_cap_n_consumer_goods
+			check_variable = { which = gfm_cap_n_consumer_goods value > 0 }
 		}
 		job_gfm_firm_consumer_goods_add = 100
-		mult = this.gfm_firm_n_consumer_goods
+		mult = this.gfm_cap_n_consumer_goods
 	}
 	triggered_planet_modifier = {
 		potential = {
 			has_owner = yes
 			owner = { is_ai = no }
-			is_variable_set = gfm_firm_n_alloys
-			check_variable = { which = gfm_firm_n_alloys value > 0 }
+			is_variable_set = gfm_cap_n_alloys
+			check_variable = { which = gfm_cap_n_alloys value > 0 }
 		}
 		job_gfm_firm_alloys_add = 100
-		mult = this.gfm_firm_n_alloys
+		mult = this.gfm_cap_n_alloys
 	}
 }
 
-# 民生监测矿藏。数值由 gfm.6 写成本星球变量，此处直读；is_for_colonizable = yes 才能挂行星修正。
+# 民生监测矿藏。数值由 gfm.5 写成本星球变量，此处直读；is_for_colonizable = yes 才能挂行星修正。
 # multiplier 只认行星裸变量名，不能写 this. 或 owner.。
 gfm_d_livelihood = {
 	icon = d_treasure_planet
@@ -191,111 +186,55 @@ gfm_d_livelihood = {
 	resources = {
 		category = planet_deposits
 
-		# 公共事业层
-		upkeep = { energy = @gfm_liv_use_energy multiplier = gfm_liv_scale }
-		upkeep = { minerals = @gfm_liv_use_minerals multiplier = gfm_liv_scale }
-		upkeep = { alloys = @gfm_liv_use_alloys multiplier = gfm_liv_scale }
+		# 公共事业层：每份住房补给扣 2 电力 + 2 矿物，每份舒适度补给扣 2 消费品。
+		# 份数由 gfm.5 按月按目标盈余增减，故这里只写单价。
+		upkeep = { energy = 2 multiplier = gfm_liv_house_n }
+		upkeep = { minerals = 2 multiplier = gfm_liv_house_n }
+		upkeep = { consumer_goods = 2 multiplier = gfm_liv_amen_n }
 
-		# 人口层
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_ruler }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_ruler }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_ruler }
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_spec }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_spec }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_spec }
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_worker }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_worker }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_worker }
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_citizen }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_citizen }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_citizen }
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_wscale_civ }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_wscale_civ }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_wscale_civ }
+		# 人口层：定额是每人基础量，乘该阶层的供养倍率（档位 × 阶层系数）。
+		# 平民倍率恒为 0，其消费由原版人口维护费承担，这里不重复扣。
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_ruler }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_ruler }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_ruler }
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_spec }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_spec }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_spec }
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_worker }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_worker }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_worker }
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_citizen }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_citizen }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_citizen }
+		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_civ }
+		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_civ }
+		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_civ }
 	}
 
-	# 公共事业层 buff，mult 直读国家变量。
+	# 公共事业层补给的实物：一份 @gfm_liv_unit 点。份数为 0 时整块不显示。
+	# potential 先判 is_variable_set：铺矿藏当帧变量尚未写入，直接 check_variable 会刷报错。
 	triggered_planet_modifier = {
 		potential = {
 			has_owner = yes
-			owner = {
-				is_ai = no
-				is_variable_set = gfm_liv_pay_tier
-				check_variable = { which = gfm_liv_pay_tier value > 0 }
-			}
+			is_variable_set = gfm_liv_house_n
+			check_variable = { which = gfm_liv_house_n value > 0 }
 		}
-		# 矿物档位
-		planet_building_build_speed_mult = 0.02
-		mult = owner.gfm_liv_pay_tier
-	}
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = {
-				is_ai = no
-				is_variable_set = gfm_liv_pay_tier
-				check_variable = { which = gfm_liv_pay_tier value > 0 }
-			}
-		}
-		# 能源档位
-		planet_housing_add = 100
-		mult = owner.gfm_liv_pay_tier
+		planet_housing_add = @gfm_liv_unit
+		mult = gfm_liv_house_n
 	}
 	triggered_planet_modifier = {
 		potential = {
 			has_owner = yes
-			owner = {
-				is_ai = no
-				is_variable_set = gfm_liv_pay_tier
-				check_variable = { which = gfm_liv_pay_tier value > 0 }
-			}
+			is_variable_set = gfm_liv_amen_n
+			check_variable = { which = gfm_liv_amen_n value > 0 }
 		}
-		# 合金档位
-		planet_army_build_speed_mult = 0.01
-		mult = owner.gfm_liv_pay_tier
+		planet_amenities_add = @gfm_liv_unit
+		mult = gfm_liv_amen_n
 	}
 
-	# 人口层 buff。本块 this 是 pop_group，满足率变量在行星上，故用 planet. 前缀读。
-	triggered_planet_pop_group_modifier_for_species = {
-		potential = {
-			is_pop_category = ruler
-		}
-		pop_bonus_workforce_mult = 0.05
-		pop_happiness = 0.02
-		mult = planet.gfm_wfill_ruler
-	}
-	triggered_planet_pop_group_modifier_for_species = {
-		potential = {
-			is_pop_category = specialist
-		}
-		pop_bonus_workforce_mult = 0.05
-		pop_happiness = 0.02
-		mult = planet.gfm_wfill_spec
-	}
-	triggered_planet_pop_group_modifier_for_species = {
-		potential = {
-			is_pop_category = worker
-		}
-		logistic_growth_mult = 0.05
-		pop_happiness = 0.02
-		mult = planet.gfm_wfill_worker
-	}
-	triggered_planet_pop_group_modifier_for_species = {
-		potential = {
-			is_pop_category = gfm_citizen
-		}
-		logistic_growth_mult = 0.05
-		pop_happiness = 0.02
-		mult = planet.gfm_wfill_citizen
-	}
-	triggered_planet_pop_group_modifier_for_species = {
-		potential = {
-			is_pop_category = civilian
-		}
-		logistic_growth_mult = 0.02
-		pop_happiness = 0.02
-		mult = planet.gfm_wfill_civ
-	}
+	# 人口层加成不在这里给：triggered_planet_pop_group_modifier_for_species 块内的 mult 实测不生效
+	# （裸名 / planet. / owner. / planet.value: 四种写法全被按 1 处理，且不报错），
+	# 故改由 gfm.6 用 add_modifier 按阶层逐个挂载，修正定义见 gfm_liv_modifiers.txt。
 }
 
 # 	icon = d_mining_station

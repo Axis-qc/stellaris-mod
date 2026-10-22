@@ -3,59 +3,77 @@
 # 把当前选中资源对应企业账户的余额写进 gfm_tmp_acct，供成交前判断够不够付。
 # 稀有资源没有对应企业，与付款一致落在矿产企业账上。
 gfm_firm_acct_selected = {
+	set_variable = { which = gfm_tmp_credit_idx value = gfm_selected }
+	gfm_firm_acct_idx = yes
+}
+
+# 按 gfm_selected 把金额记到对应企业账户。
+# 稀有资源没有对应企业，记在矿产企业账上（都由采掘业产出）。
+# 金额取 gfm_tmp_civrecv / gfm_tmp_civpaid 中已算好的那一份，由调用方先写好 gfm_tmp_credit。
+gfm_firm_credit_selected = {
+	set_variable = { which = gfm_tmp_credit_idx value = gfm_selected }
+	gfm_firm_credit_idx = yes
+}
+
+# 按 gfm_tmp_credit_idx（1..11 的资源序号）把 gfm_tmp_credit 记到对应企业账户。
+# 稀有资源没有自己的企业，与矿产同记在矿产账上。调用方先写 gfm_tmp_credit 与 gfm_tmp_credit_idx。
+# 序号不在 1..11 时整段不动：账户记错比不记更糟。
+gfm_firm_credit_idx = {
 	if = {
-		limit = { check_variable = { which = gfm_selected value = 1 } }
-		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_energy }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 2 } }
-		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_minerals }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 3 } }
-		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_food }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 4 } }
-		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_consumer_goods }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 5 } }
-		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_alloys }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value > 5 } }
-		set_variable = { which = gfm_tmp_acct value = gfm_firm_account_minerals }
+		limit = {
+			check_variable = { which = gfm_tmp_credit_idx value >= 1 }
+			check_variable = { which = gfm_tmp_credit_idx value <= 11 }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 1 } }
+			change_variable = { which = gfm_firm_account_energy value = gfm_tmp_credit }
+		}
+		else_if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 3 } }
+			change_variable = { which = gfm_firm_account_food value = gfm_tmp_credit }
+		}
+		else_if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 4 } }
+			change_variable = { which = gfm_firm_account_consumer_goods value = gfm_tmp_credit }
+		}
+		else_if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 5 } }
+			change_variable = { which = gfm_firm_account_alloys value = gfm_tmp_credit }
+		}
+		else = {
+			change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
+		}
 	}
 }
 
-# 按 gfm_selected 把金额记到对应企业账户：$SIGN$ 为 1 表示收入、-1 表示支出。
-# 稀有资源没有对应企业，记在矿产企业账上（都由采掘业产出）。
-# 金额取 gfm_tmp_civrecv / gfm_tmp_civpaid 中已算好的那一份，由调用方先写好。
-gfm_firm_credit_selected = {
+# 按 gfm_tmp_credit_idx 把对应企业账户的余额写进 gfm_tmp_acct，供成交前判断够不够付。
+# 序号不在 1..11 时 gfm_tmp_acct 记 0，调用方据此判为付不起。
+gfm_firm_acct_idx = {
+	set_variable = { which = gfm_tmp_acct value = 0 }
 	if = {
-		limit = { check_variable = { which = gfm_selected value = 1 } }
-		change_variable = { which = gfm_firm_account_energy value = gfm_tmp_credit }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 2 } }
-		change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 3 } }
-		change_variable = { which = gfm_firm_account_food value = gfm_tmp_credit }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 4 } }
-		change_variable = { which = gfm_firm_account_consumer_goods value = gfm_tmp_credit }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value = 5 } }
-		change_variable = { which = gfm_firm_account_alloys value = gfm_tmp_credit }
-	}
-	if = {
-		limit = { check_variable = { which = gfm_selected value > 5 } }
-		change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
+		limit = {
+			check_variable = { which = gfm_tmp_credit_idx value >= 1 }
+			check_variable = { which = gfm_tmp_credit_idx value <= 11 }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 1 } }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_energy }
+		}
+		else_if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 3 } }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_food }
+		}
+		else_if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 4 } }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_consumer_goods }
+		}
+		else_if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 5 } }
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_alloys }
+		}
+		else = {
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_minerals }
+		}
 	}
 }
 
@@ -302,7 +320,7 @@ gfm_settle_one = {
 		}
 		set_variable = { which = gfm_ord_cost value = gfm_px_buy_$RES$ }
 		multiply_variable = { which = gfm_ord_cost value = gfm_ord_$N$_amt }
-		# 内联封顶：gfm_settle_one 已在第 4 层，再调 gfm_clamp 即第 5 层触顶。
+		# 内联封顶：settle_one 已在第 4 层，再调 gfm_clamp 即第 5 层触顶。
 		if = {
 			limit = { check_variable = { which = gfm_ord_cost value > 1000000 } }
 			set_variable = { which = gfm_ord_cost value = 1000000 }
@@ -319,23 +337,10 @@ gfm_settle_one = {
 		round_variable_to_closest = { which = gfm_ord_civ value = 1 }
 		set_variable = { which = gfm_tmp_credit value = gfm_ord_civ }
 		set_variable = { which = gfm_tmp_credit_idx value = $IDX$ }
+		# 内联分派：本效果已在第 4 层，调 gfm_firm_credit_idx 即第 5 层会触顶。
 		if = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 1 } }
 			change_variable = { which = gfm_firm_account_energy value = gfm_tmp_credit }
-		}
-		else_if = {
-			limit = {
-				OR = {
-					check_variable = { which = gfm_tmp_credit_idx value = 2 }
-					check_variable = { which = gfm_tmp_credit_idx value = 6 }
-					check_variable = { which = gfm_tmp_credit_idx value = 7 }
-					check_variable = { which = gfm_tmp_credit_idx value = 8 }
-					check_variable = { which = gfm_tmp_credit_idx value = 9 }
-					check_variable = { which = gfm_tmp_credit_idx value = 10 }
-					check_variable = { which = gfm_tmp_credit_idx value = 11 }
-				}
-			}
-			change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
 		}
 		else_if = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 3 } }
@@ -345,10 +350,13 @@ gfm_settle_one = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 4 } }
 			change_variable = { which = gfm_firm_account_consumer_goods value = gfm_tmp_credit }
 		}
-		else = {
+		else_if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 5 } }
 			change_variable = { which = gfm_firm_account_alloys value = gfm_tmp_credit }
 		}
-		add_resource = { $RES$ = 1 mult = gfm_ord_$N$_amt }
+		else = {
+			change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
+		}		add_resource = { $RES$ = 1 mult = gfm_ord_$N$_amt }
 		add_resource = { gfm_pool_$RES$ = -1 mult = gfm_ord_$N$_amt }
 	}
 # 卖出方向：要求国库有货，收款来自民间钱袋。
@@ -360,7 +368,7 @@ gfm_settle_one = {
 		}
 		set_variable = { which = gfm_ord_gain value = gfm_px_sell_$RES$ }
 		multiply_variable = { which = gfm_ord_gain value = gfm_ord_$N$_amt }
-		# 内联封顶，避免第 5 层。
+		# 内联封顶，理由同上。
 		if = {
 			limit = { check_variable = { which = gfm_ord_gain value > 1000000 } }
 			set_variable = { which = gfm_ord_gain value = 1000000 }
@@ -375,26 +383,12 @@ gfm_settle_one = {
 		}
 		round_variable_to_closest = { which = gfm_ord_civ value = 1 }
 
-		# 企业账户付得起才成交。这里不能调 gfm_firm_acct_selected：settle_one 已在第 4 层，
-		# 再调一层即触 5 层上限，故与下面的扣款同样内联按 IDX 分派。
+		# 企业账户付得起才成交。内联分派，理由同上。
 		set_variable = { which = gfm_tmp_credit_idx value = $IDX$ }
+		set_variable = { which = gfm_tmp_acct value = 0 }
 		if = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 1 } }
 			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_energy }
-		}
-		else_if = {
-			limit = {
-				OR = {
-					check_variable = { which = gfm_tmp_credit_idx value = 2 }
-					check_variable = { which = gfm_tmp_credit_idx value = 6 }
-					check_variable = { which = gfm_tmp_credit_idx value = 7 }
-					check_variable = { which = gfm_tmp_credit_idx value = 8 }
-					check_variable = { which = gfm_tmp_credit_idx value = 9 }
-					check_variable = { which = gfm_tmp_credit_idx value = 10 }
-					check_variable = { which = gfm_tmp_credit_idx value = 11 }
-				}
-			}
-			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_minerals }
 		}
 		else_if = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 3 } }
@@ -404,8 +398,12 @@ gfm_settle_one = {
 			limit = { check_variable = { which = gfm_tmp_credit_idx value = 4 } }
 			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_consumer_goods }
 		}
-		else = {
+		else_if = {
+			limit = { check_variable = { which = gfm_tmp_credit_idx value = 5 } }
 			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_alloys }
+		}
+		else = {
+			set_variable = { which = gfm_tmp_acct value = gfm_firm_account_minerals }
 		}
 		subtract_variable = { which = gfm_tmp_acct value = gfm_ord_civ }
 		if = {
@@ -417,20 +415,6 @@ gfm_settle_one = {
 				change_variable = { which = gfm_firm_account_energy value = gfm_tmp_credit }
 			}
 			else_if = {
-				limit = {
-					OR = {
-						check_variable = { which = gfm_tmp_credit_idx value = 2 }
-						check_variable = { which = gfm_tmp_credit_idx value = 6 }
-						check_variable = { which = gfm_tmp_credit_idx value = 7 }
-						check_variable = { which = gfm_tmp_credit_idx value = 8 }
-						check_variable = { which = gfm_tmp_credit_idx value = 9 }
-						check_variable = { which = gfm_tmp_credit_idx value = 10 }
-						check_variable = { which = gfm_tmp_credit_idx value = 11 }
-					}
-				}
-				change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
-			}
-			else_if = {
 				limit = { check_variable = { which = gfm_tmp_credit_idx value = 3 } }
 				change_variable = { which = gfm_firm_account_food value = gfm_tmp_credit }
 			}
@@ -438,8 +422,12 @@ gfm_settle_one = {
 				limit = { check_variable = { which = gfm_tmp_credit_idx value = 4 } }
 				change_variable = { which = gfm_firm_account_consumer_goods value = gfm_tmp_credit }
 			}
-			else = {
+			else_if = {
+				limit = { check_variable = { which = gfm_tmp_credit_idx value = 5 } }
 				change_variable = { which = gfm_firm_account_alloys value = gfm_tmp_credit }
+			}
+			else = {
+				change_variable = { which = gfm_firm_account_minerals value = gfm_tmp_credit }
 			}
 			add_resource = { $RES$ = -1 mult = gfm_ord_$N$_amt }
 			add_resource = { gfm_pool_$RES$ = 1 mult = gfm_ord_$N$_amt }
@@ -471,6 +459,5 @@ gfm_settle_orders = {
 	gfm_settle_slot = { N = 18 }
 	gfm_settle_slot = { N = 19 }
 	gfm_settle_slot = { N = 20 }
-	gfm_recalc_all = yes
 }
 

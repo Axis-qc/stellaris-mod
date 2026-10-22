@@ -175,7 +175,7 @@ gfm_sync_display = {
 }
 
 # 由显示单价算第 $N$ 档（数量 $AMT$）的总价与总收益。
-# clamp 内联：本效果处于月度链第 4 层，再调 gfm_clamp 即第 5 层触顶。
+# clamp 内联：本效果在按钮链第 4 层，再调 gfm_clamp 即第 5 层触顶。
 gfm_disp_tier = {
 	set_variable = { which = gfm_ui_cost_$N$ value = gfm_ui_price_buy }
 	multiply_variable = { which = gfm_ui_cost_$N$ value = $AMT$ }
@@ -230,24 +230,9 @@ gfm_ensure_defaults = {
 	}
 }
 
-# 显示层刷新（sync_display + 档位 + 总计 + 民间资源显示），recalc_all 与月度共用。
-gfm_disp_refresh = {
-	gfm_sync_display = yes
-	gfm_disp_tier = { N = 100 AMT = 100 }
-	gfm_disp_tier = { N = 500 AMT = 500 }
-	gfm_disp_tier = { N = 1000 AMT = 1000 }
-	gfm_disp_tier = { N = 5000 AMT = 5000 }
-	gfm_disp_tier = { N = 10000 AMT = 10000 }
-	gfm_disp_totals = yes
-	gfm_sync_reserve_disp = yes
-}
-
 # 全量重算（显示层）。价格由 gfm.4 每月单独算一次，这里只读不重算。
-# 注意 1：不放 gfm_firm_monthly——本效果被每次界面点击触发，
-# 逐星结算由 gfm_init / gfm_monthly 负责，这里重复跑 every_owned_planet 纯浪费。
-# 注意 2：此处必须内联显示刷新而不能调 gfm_disp_refresh——引擎对 scripted
-# effect 初始化嵌套深度上限 5 层，select_res → recalc_all → disp_refresh →
-# disp_tier → clamp 已到 6 层会令 gfm_clamp 未初始化。
+# 不放 gfm_firm_monthly：本效果被每次界面点击触发，逐星结算由 gfm_init 与 gfm.4 负责。
+# 调用方最深的链是按钮 → select_res → 本效果 → disp_tier → clamp，共 4 层，未触 5 层上限。
 gfm_recalc_all = {
 	gfm_ensure_defaults = yes
 	gfm_sync_display = yes

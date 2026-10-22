@@ -12,12 +12,60 @@ gfm_clamp = {
 	}
 }
 
-# 逐星派发企业利润结算（事件内 this = 行星，owner = 国家）。
+# 单阶层供养倍率 = 国家供养档位 × 阶层系数。作用域 = 行星。
+# 这个倍率同时喂给矿藏的人口层 upkeep（扣货）与人口组 buff（加成），两边口径不可能脱钩。
+# $CLS$ 取 ruler / spec / worker / citizen / civ。
+gfm_poplv_one = {
+	set_variable = { which = gfm_poplv_$CLS$ value = gfm_liv_pay_tier }
+	multiply_variable = { which = gfm_poplv_$CLS$ value = $COEF$ }
+}
+
+# 单阶层加成挂载：给本星属于 $CAT$ 阶层的人口组挂上 $MOD$。
+# 作用域 = 行星。同名修正直接覆盖，不必先 remove，故每月重挂无副作用。
+# 倍率先写进 pop_group 自己的变量再传 multiplier：该字段在 pop_group 作用域求值，
+# 跨作用域引用（root./prev./planet.）在这一层不可靠，与 mult 踩过同一个坑。
+# $CAT$ 取 pop_category 名（ruler / specialist / worker / gfm_citizen / civilian）。
+gfm_liv_buff_one = {
+	every_owned_pop_group = {
+		limit = { is_pop_category = $CAT$ }
+		set_variable = { which = gfm_tmp_buff value = prev.gfm_poplv_$CLS$ }
+		add_modifier = {
+			modifier = $MOD$
+			multiplier = gfm_tmp_buff
+		}
+	}
+}
+
+# 单资源收储量，国家侧算一次。作用域 = 国家，结果落 gfm_pwv_$RES$。
+gfm_pw_one = {
+	export_trigger_value_to_variable = {
+		trigger = resource_income_compare
+		parameters = { resource = $RES$ }
+		variable = gfm_pwv_$RES$
+	}
+	multiply_variable = { which = gfm_pwv_$RES$ value = @gfm_seep_rate }
+	round_variable_to_closest = { which = gfm_pwv_$RES$ value = 0.01 }
+}
+
+# 把国家侧收储量抄到本星。作用域 = 行星，故须用 owner 中转。
+gfm_pw_copy = {
+	set_variable = { which = gfm_pw_$RES$ value = owner.gfm_pwv_$RES$ }
+}
+
+# 收储量兜底为 0：矿藏直读 gfm_pw_$RES$，未定义时界面会刷 Unknown property。
+gfm_pw_default = {
+	if = {
+		limit = { NOT = { is_variable_set = gfm_pw_$RES$ } }
+		set_variable = { which = gfm_pw_$RES$ value = 0 }
+	}
+}
+
+# 逐星派发导出（事件内 this = 行星，owner = 国家）。
 # every_owned_planet 内必须用 carrier_event：planet_event 的作用域是纯 planet，
 # 引擎在 owned planet 上判为作用域错误且静默不触发，必须用 carrier_event。
 gfm_firm_monthly = {
 	every_owned_planet = {
-		carrier_event = { id = gfm.6 }
+		carrier_event = { id = gfm.5 }
 	}
 }
 
@@ -58,30 +106,24 @@ gfm_init = {
 	set_variable = { which = gfm_firm_flow_food value = 0 }
 	set_variable = { which = gfm_firm_flow_consumer_goods value = 0 }
 	set_variable = { which = gfm_firm_flow_alloys value = 0 }
+	# 缓冲门槛初值：首月 gfm.6 判定要读它，而 gfm.7 要等收尾才第一次算。
+	set_variable = { which = gfm_fbuf_energy value = 0 }
+	set_variable = { which = gfm_fbuf_minerals value = 0 }
+	set_variable = { which = gfm_fbuf_food value = 0 }
+	set_variable = { which = gfm_fbuf_consumer_goods value = 0 }
+	set_variable = { which = gfm_fbuf_alloys value = 0 }
+	# 开局先把上限比例落到国家变量，否则首月 gfm.5 算配额时读不到 gfm_cap_rate。
+	country_event = { id = gfm.100 }
 	# 开局先定一次价：界面首帧要有价可读，快照也在此写第一版。
 	gfm_price_monthly = yes
-	# 开局逐星铺一次民间矿藏并算出首月企业利润。
+	# 开局逐星铺矿藏并导出人口，逐星计算排到次日，首帧民生数字由下面的显示刷新兜底。
 	gfm_firm_monthly = yes
+	# 缓冲门槛不在这里算：厂位合计要等上面的 carrier_event 逐星累加完才有值，
+	# 同一帧内直读会拿到未定义变量。gfm.7 收尾时自然会算一次。
+	# 次日逐星算完后收尾，把真实民生数据刷到界面。
+	country_event = { id = gfm.7 days = 2 }
 	# 订单槽位兜底：保证界面首帧就有 gfm_ord_*/gfm_ed_* 变量可读。
 	gfm_ord_ensure = yes
 	gfm_recalc_all = yes
-}
-
-# 国家作用域：月度推进。
-gfm_monthly = {
-	# 民间经济结算，顺序有依赖不能随意调换。
-	# 自动每月贸易：逐槽按限价成交，成交后民间资源与国库同步变动。
-	gfm_settle_orders = yes
-	# 各企业自己掏钱给自家资源刷矿藏、铺开采站。
-	gfm_develop = yes
-	# 现金缓冲门槛按全国总资产算，必须在企业扩缩之前落定。
-	gfm_fbuf_all = yes
-	# 逐星结算：按市场价算毛利、扣厂房费、按盈亏增减企业家数。
-	gfm_firm_monthly = yes
-	# 结算完再快照：本月期初余额与当前余额之差即本月净流量，下月据此扩产关停。
-	# 开局只快照不算流量，故第一个月没有流量数据。
-	gfm_firm_flow = yes
-	gfm_firm_snapshot = yes
-	gfm_disp_refresh = yes
 }
 

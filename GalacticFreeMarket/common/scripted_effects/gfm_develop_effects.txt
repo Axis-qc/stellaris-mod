@@ -1,8 +1,8 @@
-# 银河自由市场 — 民间开发与企业扩缩
+# 银河自由市场 — 民间开发的抽签与企业自主建设
 
-# 开发一处矿藏：从发起方账户扣 @gfm_dev_cost，钱直接消失不转给玩家。
-# $PURSE$ = 发起方账户后缀（energy/minerals/food/consumer_goods/alloys）。
-# 账户钱不够就不动工，全有企业财政自己约束。
+# 开发一处矿藏：从该类企业账户扣 @gfm_dev_cost，钱直接消失不转给玩家。
+# $PURSE$ = 企业账户后缀（energy/minerals/food/consumer_goods/alloys）。
+# 账户钱不够就不动工，企业财政自己约束。
 gfm_dev_one = {
 	if = {
 		limit = { check_variable = { which = gfm_firm_account_$PURSE$ value >= @gfm_dev_cost } }
@@ -11,11 +11,59 @@ gfm_dev_one = {
 	}
 }
 
-# 民间开发：五类企业各自掏钱给自己那类资源刷矿藏、铺开采站。
+# 单类企业的月度开发抽签，结果写 gfm_dev_roll_$FIRM$：0 = 走太空开发，1 = 走星球扩张。
+# 权重由开发重心档位决定，太空优先 90/10、星球优先 10/90、均衡 50/50。
+# 用 else 兜底均衡，取不到政策时也落在均衡上。作用域 = 国家。
+gfm_dev_roll_one = {
+	if = {
+		limit = { has_policy_flag = gfm_dev_focus_planet }
+		random_list = {
+			10 = { set_variable = { which = gfm_dev_roll_$FIRM$ value = 0 } }
+			90 = { set_variable = { which = gfm_dev_roll_$FIRM$ value = 1 } }
+		}
+	}
+	else_if = {
+		limit = { has_policy_flag = gfm_dev_focus_space }
+		random_list = {
+			90 = { set_variable = { which = gfm_dev_roll_$FIRM$ value = 0 } }
+			10 = { set_variable = { which = gfm_dev_roll_$FIRM$ value = 1 } }
+		}
+	}
+	else = {
+		random_list = {
+			50 = { set_variable = { which = gfm_dev_roll_$FIRM$ value = 0 } }
+			50 = { set_variable = { which = gfm_dev_roll_$FIRM$ value = 1 } }
+		}
+	}
+}
+
+# 五类各抽一次签，每月一轮。作用域 = 国家，由 gfm.4 调用。
+gfm_dev_roll = {
+	gfm_dev_roll_one = { FIRM = energy }
+	gfm_dev_roll_one = { FIRM = minerals }
+	gfm_dev_roll_one = { FIRM = food }
+	gfm_dev_roll_one = { FIRM = consumer_goods }
+	gfm_dev_roll_one = { FIRM = alloys }
+}
+
+# 单类开发闸门：抽中太空且经济政策不是计划经济，才扣钱，结果落 gfm_tmp_dev_ok。
+# 抽中星球扩张的类留给 gfm_firm_open 在行星层开厂，两边互斥，不会同月两头开发。
+gfm_dev_pay = {
+	set_variable = { which = gfm_tmp_dev_ok value = 0 }
+	if = {
+		limit = {
+			NOT = { has_policy_flag = gfm_econ_mode_planned }
+			check_variable = { which = gfm_dev_roll_$FIRM$ value = 0 }
+		}
+		gfm_dev_one = { PURSE = $FIRM$ }
+	}
+}
+
+# 太空开发：五类企业各自掏钱给自己那类资源刷矿藏、铺开采站。
+# 天体类型条件按类不同，只能逐类写；付钱与闸门走 gfm_dev_pay，此处只负责挑天体。
 gfm_develop = {
 	# 能源
-	set_variable = { which = gfm_tmp_dev_ok value = 0 }
-	gfm_dev_one = { PURSE = energy }
+	gfm_dev_pay = { FIRM = energy }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
 		random_planet_within_border = {
@@ -33,8 +81,7 @@ gfm_develop = {
 	}
 
 	# 矿产
-	set_variable = { which = gfm_tmp_dev_ok value = 0 }
-	gfm_dev_one = { PURSE = minerals }
+	gfm_dev_pay = { FIRM = minerals }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
 		random_planet_within_border = {
@@ -52,8 +99,7 @@ gfm_develop = {
 	}
 
 	# 食物
-	set_variable = { which = gfm_tmp_dev_ok value = 0 }
-	gfm_dev_one = { PURSE = food }
+	gfm_dev_pay = { FIRM = food }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
 		random_planet_within_border = {
@@ -71,8 +117,7 @@ gfm_develop = {
 	}
 
 	# 消费品
-	set_variable = { which = gfm_tmp_dev_ok value = 0 }
-	gfm_dev_one = { PURSE = consumer_goods }
+	gfm_dev_pay = { FIRM = consumer_goods }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
 		random_planet_within_border = {
@@ -93,8 +138,7 @@ gfm_develop = {
 	}
 
 	# 合金
-	set_variable = { which = gfm_tmp_dev_ok value = 0 }
-	gfm_dev_one = { PURSE = alloys }
+	gfm_dev_pay = { FIRM = alloys }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
 		random_planet_within_border = {
@@ -116,54 +160,4 @@ gfm_develop = {
 			}
 		}
 	}
-}
-
-# 单类企业的扩产与关停：$FIRM$ = 企业数变量后缀。
-# 盈亏读全国该类账户本月净流量，即毛利减厂房费后的结果。
-# 扩产另需本星还有闲置平民、账户扣掉现金缓冲后仍够办厂钱；关停要亏损且缓冲已耗尽。
-# 流量由 gfm_monthly 在本效果之后结算，故判定用的是上月流量。
-gfm_firm_one = {
-	# 账户余额减去本类现金缓冲，正数才是可动用资金。缓冲由 gfm_monthly 按全国总资产算。
-	set_variable = { which = gfm_tmp_cushion value = owner.gfm_firm_account_$FIRM$ }
-	subtract_variable = { which = gfm_tmp_cushion value = owner.gfm_fbuf_$FIRM$ }
-
-	if = {
-		limit = {
-			owner = { check_variable = { which = gfm_firm_flow_$FIRM$ value > 0 } }
-			check_variable = { which = gfm_pop_pool value >= 100 }
-			check_variable = { which = gfm_tmp_cushion value >= @gfm_firm_setup_cash }
-		}
-		change_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
-		owner = { subtract_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash } }
-	}
-	else_if = {
-		limit = {
-			owner = { check_variable = { which = gfm_firm_flow_$FIRM$ value < 0 } }
-			check_variable = { which = gfm_tmp_cushion value < 0 }
-		}
-		# 首都每类保底一家：归零后没有岗位就没有收支，流量恒为 0，再也不会重新开张。
-		# 关厂退还办厂成本，与扩产扣款对称，否则账户留在负值再也回不来。
-		if = {
-			limit = { is_capital = yes }
-			if = {
-				limit = { check_variable = { which = gfm_firm_n_$FIRM$ value > 1 } }
-				subtract_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
-				owner = { change_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash } }
-			}
-		}
-		else_if = {
-			limit = { check_variable = { which = gfm_firm_n_$FIRM$ value > 0 } }
-			subtract_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
-			owner = { change_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash } }
-		}
-	}
-}
-
-# 五类企业逐类判定。
-gfm_firm_expand = {
-	gfm_firm_one = { FIRM = energy }
-	gfm_firm_one = { FIRM = minerals }
-	gfm_firm_one = { FIRM = food }
-	gfm_firm_one = { FIRM = consumer_goods }
-	gfm_firm_one = { FIRM = alloys }
 }
