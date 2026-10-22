@@ -10,27 +10,20 @@ on_monthly_pulse_country = {
 	events = {
 		gfm.2
 		gfm.3
-		# 定价须在 gfm.2 之后：本月资源变动全部落定后才能算库存差。
-		gfm.4
 	}
 }
 
-# 民间收储量按年重算，挂在逐星脉冲上，引擎自己遍历行星。
-on_colony_yearly_pulse = {
-	events = {
-		gfm.7
-	}
-}
-
-# 民生档位：改政策即时同步，年度脉冲兜底读档与漏触发。
+# 民生与民间企业政策：改政策即时同步，年度脉冲兜底读档与漏触发。
 on_policy_changed = {
 	events = {
 		gfm.100
 	}
 }
 
+# 民间收储量按年重算：国家侧算一次，事件内部再逐星写副本。
 on_yearly_pulse_country = {
 	events = {
+		gfm.9
 		gfm.100
 	}
 }
