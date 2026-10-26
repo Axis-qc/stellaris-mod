@@ -118,119 +118,121 @@
 #}
 #
 
-leader_trait_add_1 = {
-    leader_trait_type = destiny                # 定义该特质为命运特质类型
-    ethic_destiny_trait = yes                  # 标记为命定特质，可能与特定伦理或飞升相关
+# 命定：纳米共生。领袖自身产纳米，随所辖星球人口或舰队规模缩放，并强化纳米舰船。
+lx_leader_destiny_nanotech = {
+	leader_trait_type = destiny
+	ethic_destiny_trait = yes
 
-    inline_script = {
-        # 内联脚本，用于定义特质的基础属性
-        script = trait/icon                    # 使用 trait/icon 脚本模板
-        CLASS = leader                         # 指定为领袖特质
-        ICON = "GFX_leader_trait_robotist"     # 特质图标
-        RARITY = paragon                       # 特质稀有度为典范级（最高稀有度）
-        COUNCIL = no                           # 不可通过议会获得
-        TIER = none                            # 无等级划分
-    }
+	inline_script = {
+		script = trait/icon
+		CLASS = leader
+		ICON = "GFX_leader_trait_robotist"
+		RARITY = paragon
+		COUNCIL = no
+		TIER = none
+	}
 
-    on_gained_effect = {
-        # 获得该特质时触发的效果
-        # owner = {
-        #     country_event = { id = timeline.50 } # 触发时间线事件：第一个拥有命运特质的领袖
-        # }
-    }
+	leader_potential_add = {
+		has_machine_age_dlc = yes
+		exists = owner
+		owner = {
+			has_tradition = tr_nanotech_adopt
+		}
+	}
 
-    leader_potential_add = {
-        # 可获得该特质的前置条件
-        # has_paragon_dlc = yes                  # 需要安装典范扩展包
-        # OR = {
-        #     # 满足以下任一条件：
-        #     has_trait = subclass_scientist_governor  # 拥有科学家总督子类型
-        #     has_trait = subclass_official_governor   # 拥有官员总督子类型
-        #     has_trait = subclass_commander_governor  # 拥有指挥官总督子类型
-        # }
-        exists = owner                         # 领袖必须有所属国家
-    }
+	# 官员：按所辖星球人口数缩放
+	triggered_self_modifier = {
+		potential = {
+			leader_class = official
+			exists = planet
+		}
+		leader_officials_nanites_produces_add = 0.02
+		mult = planet.trigger:count_owned_pop_amount
+	}
 
-    triggered_system_modifier = {
-        ship_armor_add = 1000
-        mult = trigger:has_total_skill
-    }
-    triggered_councilor_modifier = {
-        # country_admin_cap_add = 100
-    }
-    triggered_self_modifier = {
-        leader_commanders_influence_produces_add = 1
-        leader_officials_influence_produces_add = 1
-        leader_scientists_influence_produces_add = 1
-        country_admin_cap_add = 100
-    }
-    triggered_modifier = {
-    }
+	# 指挥官：按所辖舰队舰船数缩放
+	triggered_self_modifier = {
+		potential = {
+			leader_class = commander
+			exists = fleet
+		}
+		leader_commanders_nanites_produces_add = 0.1
+		mult = fleet.trigger:num_ships
+	}
 
-    planet_modifier = {
-        # 对星球的修正效果
-        robotic_pop_bonus_workforce_mult = 0.2  # 机器人人口工作效率+20%
-        planet_pops_robotics_upkeep_mult = -0.2  # 机器人人口维护费用-20%
-        cyborg_pop_bonus_workforce_mult = 0.2   # 半机械人人口工作效率+20%
-        planet_pops_cyborgs_upkeep_mult = -0.2  # 半机械人人口维护费用-20%
-    }
+	triggered_self_modifier = {
+		potential = {
+			leader_class = scientist
+		}
+		leader_scientists_nanites_produces_add = 0.1
+	}
 
-    sector_modifier = {
-        # 对星域的修正效果（范围更广）
-        robotic_pop_bonus_workforce_mult = 0.1  # 机器人人口工作效率+10%
-        planet_pops_robotics_upkeep_mult = -0.1  # 机器人人口维护费用-10%
-        cyborg_pop_bonus_workforce_mult = 0.1   # 半机械人人口工作效率+10%
-        planet_pops_cyborgs_upkeep_mult = -0.1  # 半机械人人口维护费用-10%
-    }
+	# 内阁时全国生效：纳米舰船战斗与成本、纳米储量上限
+	councilor_modifier = {
+		shipsize_nanite_swarmer_evasion_mult = 0.20
+		shipsize_nanite_swarmer_tracking_mult = 0.20
+		shipsize_nanite_swarmer_fire_rate_mult = 0.15
+		shipsize_nanite_interdictor_evasion_mult = 0.15
+		shipsize_nanite_interdictor_tracking_mult = 0.15
+		shipsize_nanite_interdictor_fire_rate_mult = 0.10
+		shipsize_nanite_swarmer_build_speed_mult = 0.30
+		shipsize_nanite_interdictor_build_speed_mult = 0.25
+	}
 
-    leader_class = { official scientist commander }  # 可获得该特质的领袖类型：官员、科学家、指挥官
+	# 总督所辖星球：纳米相关建设、人口与合金效率
+	planet_modifier = {
+		planet_building_nanite_transmuter_build_speed_mult = 0.50
+		planet_jobs_alloys_produces_mult = 0.10
+		pop_bonus_workforce_mult = 0.05
+	}
 
-    selectable_weight = {
-        # 特质的选择权重（影响随机获得的概率）
-        weight = 0        # 基础权重
-    }
+	leader_class = { official scientist commander }
 
-    background_icon = "GFX_leader_background_destiny_1"  # 领袖背景图标，用于命运特质领袖
+	selectable_weight = {
+		weight = 0
+	}
+
+	background_icon = "GFX_leader_background_destiny_1"
 }
 
 exleader_leader_trait_shroudshaper = {
-    immortal_leaders = yes
-    inline_script = {
-        script = trait/icon_psionic
-        CLASS = leader
-        ICON = "GFX_leader_trait_shroudshaper"
-        RARITY = common
-        COUNCIL = triggered
-        TIER = none
-    }
+	immortal_leaders = yes
+	inline_script = {
+		script = trait/icon_psionic
+		CLASS = leader
+		ICON = "GFX_leader_trait_shroudshaper"
+		RARITY = common
+		COUNCIL = triggered
+		TIER = none
+	}
 
-    leader_potential_add = {
+	leader_potential_add = {
 
-    }
-    triggered_planet_modifier = {
-        potential = {
-            is_ruler = no
-            trait_is_gestalt_check = no
-        }
-        # job_telepath_add = 20
-        job_telepath_per_pop = 0.02  #0.5是2人口 0.05是20
-        planet_telepaths_sr_zro_produces_add = 0.2
-        # mult = trigger:has_total_skill
-    }
-    triggered_planet_modifier = {
-        potential = {
-            is_ruler = no
-            trait_is_gestalt_check = yes
-        }
-        # job_telepath_drone_add = 20
-        job_telepath_drone_per_pop = 0.02
-        planet_telepaths_sr_zro_produces_add = 0.2
-        # mult = trigger:has_total_skill
-    }
-    planet_modifier = {
+	}
+	triggered_planet_modifier = {
+		potential = {
+			is_ruler = no
+			trait_is_gestalt_check = no
+		}
+		# job_telepath_add = 20
+		job_telepath_per_pop = 0.02  #0.5是2人口 0.05是20
+		planet_telepaths_sr_zro_produces_add = 0.2
+		# mult = trigger:has_total_skill
+	}
+	triggered_planet_modifier = {
+		potential = {
+			is_ruler = no
+			trait_is_gestalt_check = yes
+		}
+		# job_telepath_drone_add = 20
+		job_telepath_drone_per_pop = 0.02
+		planet_telepaths_sr_zro_produces_add = 0.2
+		# mult = trigger:has_total_skill
+	}
+	planet_modifier = {
 
-    }
-    leader_class = { commander scientist official }
-    initial = no
-    randomized = no
+	}
+	leader_class = { commander scientist official }
+	initial = no
+	randomized = no
 }

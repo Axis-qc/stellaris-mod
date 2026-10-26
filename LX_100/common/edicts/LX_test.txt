@@ -1,0 +1,68 @@
+# 测试用法令。potential 为 always = no，对玩家隐藏；测试时改成 always = yes 即会在法令列表出现。冷却 1 天。
+# 带 traits 的测试内容放 common/traits/LX_test_traits.txt，事件放 events/LX_test_events.txt。
+
+lx_test_nanotech_trait = {
+    length = 1
+    icon = "GFX_icon_leader"
+
+    potential = {
+        always = no
+    }
+
+    resources = {
+        category = edicts
+    }
+
+    effect = {
+        custom_tooltip = edict_lx_test_nanotech_trait_effect
+        hidden_effect = {
+            every_owned_leader = {
+                limit = {
+                    NOT = { has_trait = lx_leader_destiny_nanotech }
+                    OR = {
+                        leader_class = commander
+                        leader_class = official
+                        leader_class = scientist
+                    }
+                }
+                add_trait = {
+                    trait = lx_leader_destiny_nanotech
+                    show_message = no
+                }
+            }
+        }
+    }
+
+    ai_weight = {
+        weight = 0
+    }
+}
+
+lx_test_nanotech_trait_remove = {
+    length = 1
+    icon = "GFX_icon_leader"
+
+    potential = {
+        always = no
+    }
+
+    resources = {
+        category = edicts
+    }
+
+    effect = {
+        custom_tooltip = edict_lx_test_nanotech_trait_remove_effect
+        hidden_effect = {
+            every_owned_leader = {
+                limit = {
+                    has_trait = lx_leader_destiny_nanotech
+                }
+                remove_trait = lx_leader_destiny_nanotech
+            }
+        }
+    }
+
+    ai_weight = {
+        weight = 0
+    }
+}
