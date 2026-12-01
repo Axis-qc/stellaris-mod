@@ -1,0 +1,84 @@
+# # 覆盖 GSM（创意工坊 3813910097）的 gsm_gen_sample_country，把资源价格源从原版银河市场价换成 GFM 玩家侧库销比价。
+# # 文件名必须以 zz_ 开头：common/scripted_effects 是 LIOS，须排在 GSM 的 gsm_gen_industry_effects.txt 之后才生效。
+# # GSM 采样的是每单位单价，gfm_px_player_* 也是每单位单价，基准价与 GSM 兜底值逐个相等，不需要换算。
+# gsm_gen_sample_country = {
+# 	set_variable = { which = gsm_t_pu value = 1 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_energy }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_energy }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_energy value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 1 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_minerals }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_minerals }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_minerals value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 1 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_food }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_food }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_food value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 2 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_consumer_goods }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_consumer_goods }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_consumer_goods value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 4 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_alloys }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_alloys }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_alloys value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 10 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_volatile_motes }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_volatile_motes }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_volatile_motes value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 10 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_exotic_gases }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_exotic_gases }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_exotic_gases value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 10 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_rare_crystals }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_rare_crystals }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_rare_crystals value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 20 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_sr_living_metal }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_sr_living_metal }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_sr_living_metal value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 20 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_sr_zro }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_sr_zro }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_sr_zro value = prev.gsm_t_pu } }
+#
+# 	set_variable = { which = gsm_t_pu value = 20 }
+# 	if = {
+# 		limit = { is_variable_set = gfm_px_player_sr_dark_matter }
+# 		set_variable = { which = gsm_t_pu value = gfm_px_player_sr_dark_matter }
+# 	}
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_ps_sr_dark_matter value = prev.gsm_t_pu } }
+#
+# 	# GSM 的 gsm_gen_sample_prices 靠这个计数对 gsm_t_ps_* 求平均，漏写会把单价算成 1/N。
+# 	event_target:gsm_exchange = { change_variable = { which = gsm_t_pn value = 1 } }
+# }

@@ -1,0 +1,146 @@
+# 银河自由市场 — 民间船队的测试法令
+# 仅用于验证「轨道修正能否真正影响轨道矿藏产出」与「multiplier 按船数缩放」。
+# 验证通过后整份删除，正式功能走船到位自动挂载，不靠法令。
+
+# 全局调试开关，始终可见。其余测试法令都以它为门控。
+gfm_test_toggle_debug = {
+	icon = "GFX_edict_type_policy"
+	length = 1
+	resources = {
+		category = edicts
+		cost = {
+		}
+	}
+	potential = {
+		always = yes
+	}
+	allow = {
+		always = yes
+	}
+	effect = {
+		if = {
+			limit = { has_country_flag = gfm_debug_mode }
+			remove_country_flag = gfm_debug_mode
+		}
+		else = {
+			set_country_flag = gfm_debug_mode
+		}
+	}
+	ai_weight = {
+		weight = 0
+	}
+}
+
+# 刷一批民间船队：境内每个已开发矿点放一支。
+gfm_test_fleet_spawn = {
+	icon = "GFX_edict_type_policy"
+	length = 1
+	resources = {
+		category = edicts
+		cost = {
+		}
+	}
+	potential = {
+		has_country_flag = gfm_debug_mode
+	}
+	allow = {
+		always = yes
+	}
+	effect = {
+		country_event = { id = gfm.300 }
+	}
+	ai_weight = {
+		weight = 0
+	}
+}
+
+# 给境内所有带采集矿藏的非殖民天体挂上五类加成，每类按 2 船算。
+gfm_test_fleet_apply = {
+	icon = "GFX_edict_type_policy"
+	length = 1
+	resources = {
+		category = edicts
+		cost = {
+		}
+	}
+	potential = {
+		has_country_flag = gfm_debug_mode
+	}
+	allow = {
+		always = yes
+	}
+	effect = {
+		every_planet_within_border = {
+			limit = {
+				colonizable_planet = no
+				has_deposit_for = shipclass_mining_station
+			}
+			add_modifier = {
+				modifier = gfm_fleet_bonus_energy
+				multiplier = 2
+				days = -1
+			}
+			add_modifier = {
+				modifier = gfm_fleet_bonus_minerals
+				multiplier = 2
+				days = -1
+			}
+			add_modifier = {
+				modifier = gfm_fleet_bonus_food
+				multiplier = 2
+				days = -1
+			}
+			add_modifier = {
+				modifier = gfm_fleet_bonus_consumer_goods
+				multiplier = 2
+				days = -1
+			}
+			add_modifier = {
+				modifier = gfm_fleet_bonus_alloys
+				multiplier = 2
+				days = -1
+			}
+		}
+	}
+	ai_weight = {
+		weight = 0
+	}
+}
+
+# 撤掉上面挂的全部修正，五类都要清，漏一类就会留下永久加成。
+gfm_test_fleet_clear = {
+	icon = "GFX_edict_type_policy"
+	length = 1
+	resources = {
+		category = edicts
+		cost = {
+		}
+	}
+	potential = {
+		has_country_flag = gfm_debug_mode
+	}
+	allow = {
+		always = yes
+	}
+	effect = {
+		every_planet_within_border = {
+			limit = {
+				OR = {
+					has_modifier = gfm_fleet_bonus_energy
+					has_modifier = gfm_fleet_bonus_minerals
+					has_modifier = gfm_fleet_bonus_food
+					has_modifier = gfm_fleet_bonus_consumer_goods
+					has_modifier = gfm_fleet_bonus_alloys
+				}
+			}
+			remove_modifier = gfm_fleet_bonus_energy
+			remove_modifier = gfm_fleet_bonus_minerals
+			remove_modifier = gfm_fleet_bonus_food
+			remove_modifier = gfm_fleet_bonus_consumer_goods
+			remove_modifier = gfm_fleet_bonus_alloys
+		}
+	}
+	ai_weight = {
+		weight = 0
+	}
+}
