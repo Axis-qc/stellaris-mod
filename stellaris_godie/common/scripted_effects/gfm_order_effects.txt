@@ -3,20 +3,58 @@
 # 槽位兜底（读档国家没有这些变量）。
 gfm_ord_ensure_slot = {
 	if = {
-		limit = { NOT = { check_variable = { which = gfm_ord_$N$_res value >= 0 } } }
+		limit = { NOT = { is_variable_set = gfm_ord_$N$_res } }
 		set_variable = { which = gfm_ord_$N$_res value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_$N$_dir } }
+		set_variable = { which = gfm_ord_$N$_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_$N$_amt } }
+		set_variable = { which = gfm_ord_$N$_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_$N$_price } }
+		set_variable = { which = gfm_ord_$N$_price value = 0 }
 	}
 }
 
 gfm_ord_ensure = {
 	if = {
-		limit = { NOT = { check_variable = { which = gfm_ord_count value >= 0 } } }
+		limit = { NOT = { is_variable_set = gfm_ord_count } }
 		set_variable = { which = gfm_ord_count value = 0 }
 	}
 	if = {
-		limit = { NOT = { check_variable = { which = gfm_ordedit_active value >= 0 } } }
+		limit = { NOT = { is_variable_set = gfm_ordedit_active } }
 		set_variable = { which = gfm_ordedit_active value = 0 }
 	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ordedit_grain } }
+		set_variable = { which = gfm_ordedit_grain value = 10 }
+	}
+	# 面板常驻，未编辑任何订单时也要有一份可显示的初值（按新建处理）。
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ordedit_slot } }
+		set_variable = { which = gfm_ordedit_slot value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ordedit_res } }
+		set_variable = { which = gfm_ordedit_res value = gfm_selected }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ordedit_dir } }
+		set_variable = { which = gfm_ordedit_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ordedit_amt } }
+		set_variable = { which = gfm_ordedit_amt value = 100 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ordedit_price } }
+		set_variable = { which = gfm_ordedit_price value = 0 }
+	}
+	# 槽号 = 资源号，固定不变：01 能源币 … 11 暗物质。
 	gfm_ord_ensure_slot = { N = 01 }
 	gfm_ord_ensure_slot = { N = 02 }
 	gfm_ord_ensure_slot = { N = 03 }
@@ -29,20 +67,173 @@ gfm_ord_ensure = {
 	gfm_ord_ensure_slot = { N = 10 }
 	gfm_ord_ensure_slot = { N = 11 }
 	gfm_ord_ensure_slot = { N = 12 }
-	gfm_ord_ensure_slot = { N = 13 }
-	gfm_ord_ensure_slot = { N = 14 }
-	gfm_ord_ensure_slot = { N = 15 }
-	gfm_ord_ensure_slot = { N = 16 }
-	gfm_ord_ensure_slot = { N = 17 }
-	gfm_ord_ensure_slot = { N = 18 }
-	gfm_ord_ensure_slot = { N = 19 }
-	gfm_ord_ensure_slot = { N = 20 }
+	gfm_ord_seed_res = yes
 }
 
-# 清空槽 $N$。
+# 清空槽 $N$ 的交易设置。res 是固定绑定（槽号=资源号），不清。
+
+# 槽号固定绑定资源号：01 能源币 … 11 暗物质；方向 0=买 1=卖 2=未启用。
+gfm_ord_seed_res = {
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_01_dir } }
+		set_variable = { which = gfm_ord_01_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_01_amt } }
+		set_variable = { which = gfm_ord_01_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_01_price } }
+		set_variable = { which = gfm_ord_01_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_02_dir } }
+		set_variable = { which = gfm_ord_02_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_02_amt } }
+		set_variable = { which = gfm_ord_02_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_02_price } }
+		set_variable = { which = gfm_ord_02_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_03_dir } }
+		set_variable = { which = gfm_ord_03_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_03_amt } }
+		set_variable = { which = gfm_ord_03_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_03_price } }
+		set_variable = { which = gfm_ord_03_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_04_dir } }
+		set_variable = { which = gfm_ord_04_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_04_amt } }
+		set_variable = { which = gfm_ord_04_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_04_price } }
+		set_variable = { which = gfm_ord_04_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_05_dir } }
+		set_variable = { which = gfm_ord_05_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_05_amt } }
+		set_variable = { which = gfm_ord_05_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_05_price } }
+		set_variable = { which = gfm_ord_05_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_06_dir } }
+		set_variable = { which = gfm_ord_06_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_06_amt } }
+		set_variable = { which = gfm_ord_06_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_06_price } }
+		set_variable = { which = gfm_ord_06_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_07_dir } }
+		set_variable = { which = gfm_ord_07_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_07_amt } }
+		set_variable = { which = gfm_ord_07_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_07_price } }
+		set_variable = { which = gfm_ord_07_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_08_dir } }
+		set_variable = { which = gfm_ord_08_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_08_amt } }
+		set_variable = { which = gfm_ord_08_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_08_price } }
+		set_variable = { which = gfm_ord_08_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_09_dir } }
+		set_variable = { which = gfm_ord_09_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_09_amt } }
+		set_variable = { which = gfm_ord_09_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_09_price } }
+		set_variable = { which = gfm_ord_09_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_10_dir } }
+		set_variable = { which = gfm_ord_10_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_10_amt } }
+		set_variable = { which = gfm_ord_10_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_10_price } }
+		set_variable = { which = gfm_ord_10_price value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_11_dir } }
+		set_variable = { which = gfm_ord_11_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_11_amt } }
+		set_variable = { which = gfm_ord_11_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_11_price } }
+		set_variable = { which = gfm_ord_11_price value = 0 }
+	}
+	set_variable = { which = gfm_ord_01_res value = 1 }
+	set_variable = { which = gfm_ord_02_res value = 2 }
+	set_variable = { which = gfm_ord_03_res value = 3 }
+	set_variable = { which = gfm_ord_04_res value = 4 }
+	set_variable = { which = gfm_ord_05_res value = 5 }
+	set_variable = { which = gfm_ord_06_res value = 6 }
+	set_variable = { which = gfm_ord_07_res value = 7 }
+	set_variable = { which = gfm_ord_08_res value = 8 }
+	set_variable = { which = gfm_ord_09_res value = 9 }
+	set_variable = { which = gfm_ord_10_res value = 10 }
+	set_variable = { which = gfm_ord_11_res value = 11 }
+	set_variable = { which = gfm_ord_12_res value = 12 }
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_12_dir } }
+		set_variable = { which = gfm_ord_12_dir value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_12_amt } }
+		set_variable = { which = gfm_ord_12_amt value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ord_12_price } }
+		set_variable = { which = gfm_ord_12_price value = 0 }
+	}
+}
+
 gfm_ord_clear = {
-	set_variable = { which = gfm_ord_$N$_res value = 0 }
-	set_variable = { which = gfm_ord_$N$_dir value = 0 }
+	set_variable = { which = gfm_ord_$N$_dir value = 2 }
 	set_variable = { which = gfm_ord_$N$_amt value = 0 }
 	set_variable = { which = gfm_ord_$N$_price value = 0 }
 }
@@ -274,10 +465,11 @@ gfm_ord_compact = {
 # 编辑面板：重置订单编辑槽到初始状态。
 gfm_ed_reset = {
 	set_variable = { which = gfm_ordedit_slot value = 0 }
-	set_variable = { which = gfm_ordedit_res value = 1 }
+	set_variable = { which = gfm_ordedit_res value = gfm_selected }
 	set_variable = { which = gfm_ordedit_dir value = 0 }
 	set_variable = { which = gfm_ordedit_amt value = 100 }
 	set_variable = { which = gfm_ordedit_price value = 0 }
+	set_variable = { which = gfm_ordedit_grain value = 10 }
 	set_variable = { which = gfm_ordedit_active value = 1 }
 	gfm_ed_refresh = yes
 }
@@ -349,6 +541,10 @@ gfm_ed_refresh = {
 		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_sr_dark_matter }
 	}
 	if = {
+		limit = { check_variable = { which = gfm_ordedit_res value = 12 } }
+		set_variable = { which = gfm_ordedit_price_disp value = gfm_px_buy_nanites }
+	}
+	if = {
 		limit = { check_variable = { which = gfm_ordedit_dir value = 1 } }
 		if = {
 			limit = { check_variable = { which = gfm_ordedit_res value = 1 } }
@@ -394,6 +590,10 @@ gfm_ed_refresh = {
 			limit = { check_variable = { which = gfm_ordedit_res value = 11 } }
 			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_sr_dark_matter }
 		}
+		if = {
+			limit = { check_variable = { which = gfm_ordedit_res value = 12 } }
+			set_variable = { which = gfm_ordedit_price_disp value = gfm_px_sell_nanites }
+		}
 	}
 	set_variable = { which = gfm_ordedit_total value = gfm_ordedit_price_disp }
 	multiply_variable = { which = gfm_ordedit_total value = gfm_ordedit_amt }
@@ -406,28 +606,22 @@ gfm_ed_refresh = {
 	round_variable_to_closest = { which = gfm_ordedit_price value = 0.01 }
 }
 
-# 数量档位（与原版 10/100/1000/5000 同量级）。
-gfm_ed_amt_calc = {
-	set_variable = { which = gfm_ordedit_step value = 10 }
-	if = { limit = { check_variable = { which = gfm_ordedit_amt value >= 100 } }
-		set_variable = { which = gfm_ordedit_step value = 100 } }
-	if = { limit = { check_variable = { which = gfm_ordedit_amt value >= 1000 } }
-		set_variable = { which = gfm_ordedit_step value = 1000 } }
-	if = { limit = { check_variable = { which = gfm_ordedit_amt value >= 10000 } }
-		set_variable = { which = gfm_ordedit_step value = 5000 } }
-}
-
+# 数量粒度由玩家手动选（1k / 100 / 10 / 1），不再按当前数量自动换档。
 gfm_ed_amt_up = {
-	gfm_ed_amt_calc = yes
-	change_variable = { which = gfm_ordedit_amt value = gfm_ordedit_step }
+	change_variable = { which = gfm_ordedit_amt value = gfm_ordedit_grain }
 	gfm_clamp = { VAR = gfm_ordedit_amt MIN = 1 MAX = 100000 }
 	gfm_ed_refresh = yes
 }
 
 gfm_ed_amt_down = {
-	gfm_ed_amt_calc = yes
-	subtract_variable = { which = gfm_ordedit_amt value = gfm_ordedit_step }
+	subtract_variable = { which = gfm_ordedit_amt value = gfm_ordedit_grain }
 	gfm_clamp = { VAR = gfm_ordedit_amt MIN = 1 MAX = 100000 }
+	gfm_ed_refresh = yes
+}
+
+# 选择数量粒度，$G$ 取 1 / 10 / 100 / 1000。
+gfm_ed_set_grain = {
+	set_variable = { which = gfm_ordedit_grain value = $G$ }
 	gfm_ed_refresh = yes
 }
 
@@ -459,11 +653,17 @@ gfm_ed_set_dir = {
 	gfm_ed_refresh = yes
 }
 
+# 面板里不再单独选资源，资源由中栏表格选定后同步到这里。
 gfm_ed_set_res = {
-	set_variable = { which = gfm_ordedit_res value = $R$ }
+	set_variable = { which = gfm_ordedit_res value = gfm_selected }
 	gfm_ed_refresh = yes
 }
 
+# 旧的按参数设定资源（保留给残留引用），不参与界面展示。
+gfm_ed_set_res_param = {
+	set_variable = { which = gfm_ordedit_res value = $R$ }
+	gfm_ed_refresh = yes
+}
 # 提交：slot=0 表示新建（追加到末尾），否则写入指定槽。
 # 提交：slot=0 表示新建（写入第一个空槽；标记删除允许空洞），否则写入指定槽。
 gfm_ed_commit = {
@@ -760,7 +960,25 @@ gfm_ed_commit = {
 	set_variable = { which = gfm_ordedit_active value = 0 }
 }
 
-gfm_ed_cancel = {
+# 添加：每次新建前把编辑槽归零，commit 才会去找空槽而不是覆盖当前那条。
+# 面板常驻时 slot 会一直停在刚编辑过的槽号上，这个归零不能省。
+gfm_ed_new = {
+	set_variable = { which = gfm_ordedit_slot value = 0 }
+	set_variable = { which = gfm_ordedit_res value = gfm_selected }
+	set_variable = { which = gfm_ordedit_dir value = 0 }
+	set_variable = { which = gfm_ordedit_amt value = 100 }
+	set_variable = { which = gfm_ordedit_price value = 0 }
+	set_variable = { which = gfm_ordedit_grain value = 10 }
+	gfm_ed_commit = yes
+}
+
+# 编辑已有订单后按确定：只写回该槽，不新建。
+gfm_ed_save_edit = {
+	gfm_ed_commit = yes
+}
+
+# 删除正在编辑的那条订单（面板里「删除」按钮）。
+gfm_ed_delete = {
 	if = {
 		limit = { check_variable = { which = gfm_ordedit_slot value = 1 } }
 		gfm_ord_remove = { N = 01 }

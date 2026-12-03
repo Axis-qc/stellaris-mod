@@ -1,28 +1,72 @@
 # 银河自由市场 — 经济统计面板（GDP、CPI、排行）
 
-# 国家 GDP 计算：结果存 gfm_gdp_nominal / gfm_gdp_real / gfm_cpi / gfm_vout_*。
+# 国家 GDP 计算：12 资源折价落盘 → 求和得实际 GDP → 乘以价格倍数得名义 → CPI。
+# 全部用脚本变量算，script_values 只提供单层折价公式（见 gfm_stats_values.txt）。
 gfm_stats_calc = {
-	set_variable = { which = gfm_gdp_nominal value = value:gfm_stats_gdp_nominal_value }
-	gfm_clamp = { VAR = gfm_gdp_nominal MIN = 0 MAX = @gfm_var_cap }
-	round_variable_to_closest = { which = gfm_gdp_nominal value = 1 }
+	# 一、12 资源月产出折基准价落盘
+	set_variable = { which = gfm_vout_energy value = value:gfm_vout_energy_value }
+	set_variable = { which = gfm_vout_minerals value = value:gfm_vout_minerals_value }
+	set_variable = { which = gfm_vout_food value = value:gfm_vout_food_value }
+	set_variable = { which = gfm_vout_consumer_goods value = value:gfm_vout_consumer_goods_value }
+	set_variable = { which = gfm_vout_alloys value = value:gfm_vout_alloys_value }
+	set_variable = { which = gfm_vout_volatile_motes value = value:gfm_vout_volatile_motes_value }
+	set_variable = { which = gfm_vout_exotic_gases value = value:gfm_vout_exotic_gases_value }
+	set_variable = { which = gfm_vout_rare_crystals value = value:gfm_vout_rare_crystals_value }
+	set_variable = { which = gfm_vout_sr_living_metal value = value:gfm_vout_sr_living_metal_value }
+	set_variable = { which = gfm_vout_sr_zro value = value:gfm_vout_sr_zro_value }
+	set_variable = { which = gfm_vout_sr_dark_matter value = value:gfm_vout_sr_dark_matter_value }
+	set_variable = { which = gfm_vout_nanites value = value:gfm_vout_nanites_value }
+	set_variable = { which = gfm_vout_unity value = value:gfm_stats_unity_value }
 
-	set_variable = { which = gfm_gdp_real value = value:gfm_stats_gdp_real_value }
+	# 二、名义折价落盘（12 资源，读玩家侧价格快照）
+	set_variable = { which = gfm_vnom_energy value = value:gfm_vnom_energy_value }
+	set_variable = { which = gfm_vnom_minerals value = value:gfm_vnom_minerals_value }
+	set_variable = { which = gfm_vnom_food value = value:gfm_vnom_food_value }
+	set_variable = { which = gfm_vnom_consumer_goods value = value:gfm_vnom_consumer_goods_value }
+	set_variable = { which = gfm_vnom_alloys value = value:gfm_vnom_alloys_value }
+
+	# 三、实际 GDP = 12 资源 + unity 折价之和
+	set_variable = { which = gfm_gdp_real value = gfm_vout_energy }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_minerals }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_food }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_consumer_goods }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_alloys }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_volatile_motes }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_exotic_gases }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_rare_crystals }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_sr_living_metal }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_sr_zro }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_sr_dark_matter }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_nanites }
+	change_variable = { which = gfm_gdp_real value = gfm_vout_unity }
 	gfm_clamp = { VAR = gfm_gdp_real MIN = 0 MAX = @gfm_var_cap }
 	round_variable_to_closest = { which = gfm_gdp_real value = 1 }
 
-	set_variable = { which = gfm_cpi value = value:gfm_cpi_value }
-	round_variable_to_closest = { which = gfm_cpi value = 1 }
+	# 四、末项 = 100 - 前 11 项格数之和，保证 12 项精确合计 100
+	set_variable = { which = gfm_share_nsum11 value = gfm_share_n_energy }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_minerals }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_consumer_goods }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_food }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_alloys }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_volatile_motes }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_exotic_gases }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_rare_crystals }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_nanites }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_sr_living_metal }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_sr_zro }
+	set_variable = { which = gfm_share_n_sr_dark_matter value = 100 }
+	change_variable = { which = gfm_share_n_sr_dark_matter value = gfm_share_nsum11 }
+	multiply_variable = { which = gfm_share_n_sr_dark_matter value = -1 }
 
-	set_variable = { which = gfm_gdp_out_energy value = value:gfm_vout_energy_value }
-	round_variable_to_closest = { which = gfm_gdp_out_energy value = 1 }
-	set_variable = { which = gfm_gdp_out_minerals value = value:gfm_vout_minerals_value }
-	round_variable_to_closest = { which = gfm_gdp_out_minerals value = 1 }
-	set_variable = { which = gfm_gdp_out_food value = value:gfm_vout_food_value }
-	round_variable_to_closest = { which = gfm_gdp_out_food value = 1 }
-	set_variable = { which = gfm_gdp_out_consumer_goods value = value:gfm_vout_consumer_goods_value }
-	round_variable_to_closest = { which = gfm_gdp_out_consumer_goods value = 1 }
-	set_variable = { which = gfm_gdp_out_alloys value = value:gfm_vout_alloys_value }
-	round_variable_to_closest = { which = gfm_gdp_out_alloys value = 1 }
+# 五、CPI = 名义 ÷ 实际 × 100（先乘后除保精度，实际 GDP 已钳到 ≥0，除零单独护）
+	set_variable = { which = gfm_cpi value = 0 }
+	if = {
+		limit = { check_variable = { which = gfm_gdp_real value > 0 } }
+		set_variable = { which = gfm_cpi value = gfm_gdp_nominal }
+		multiply_variable = { which = gfm_cpi value = 100 }
+		divide_variable = { which = gfm_cpi value = gfm_gdp_real }
+	}
+	round_variable_to_closest = { which = gfm_cpi value = 1 }
 }
 
 # 数出符合条件的国家总数（GDP>0 且为自己或已建交），供各槽位判断 position 是否越界。
@@ -222,10 +266,289 @@ gfm_stats_fill_page_4 = {
 	gfm_stats_rank_slot = { N = 10 POS = 49 }
 }
 
-# 打开统计窗口的数据准备（由 gfm.999 immediate 调用）：算玩家 GDP → 填排行。
-# 打开事件窗口本身由 button_effects 的 gfm_tab_stats_click 完成。
+# 占比计算：全部在效果层用脚本变量算，不依赖嵌套 script_value 做除法。
+# 步骤：11 资源折价落盘 → 求和成总值 → 每项 ×10000 ÷ 总值得基点 → 前缀累计。
+# 累计末项强制 10000，保证占比条 100 格全被覆盖。
+gfm_stats_share_calc = {
+	# 一、总值 = 12 资源折价之和（不含 unity）
+	set_variable = { which = gfm_share_total value = gfm_vout_energy }
+	change_variable = { which = gfm_share_total value = gfm_vout_minerals }
+	change_variable = { which = gfm_share_total value = gfm_vout_consumer_goods }
+	change_variable = { which = gfm_share_total value = gfm_vout_food }
+	change_variable = { which = gfm_share_total value = gfm_vout_alloys }
+	change_variable = { which = gfm_share_total value = gfm_vout_volatile_motes }
+	change_variable = { which = gfm_share_total value = gfm_vout_exotic_gases }
+	change_variable = { which = gfm_share_total value = gfm_vout_rare_crystals }
+	change_variable = { which = gfm_share_total value = gfm_vout_nanites }
+	change_variable = { which = gfm_share_total value = gfm_vout_sr_living_metal }
+	change_variable = { which = gfm_share_total value = gfm_vout_sr_zro }
+	change_variable = { which = gfm_share_total value = gfm_vout_sr_dark_matter }
+
+	# 二、防除零
+	if = {
+		limit = { NOT = { check_variable = { which = gfm_share_total value > 0 } } }
+		set_variable = { which = gfm_share_total value = 1 }
+	}
+
+	# 三、每项格数（整数 0..100）：vout × 100 ÷ total，四舍五入
+	# 显示值 = 格数 × 1%，保证 12 项格数之和精确为 100
+	set_variable = { which = gfm_share_n_energy value = gfm_vout_energy }
+	multiply_variable = { which = gfm_share_n_energy value = 100 }
+	divide_variable = { which = gfm_share_n_energy value = gfm_share_total }
+	set_variable = { which = gfm_share_n_minerals value = gfm_vout_minerals }
+	multiply_variable = { which = gfm_share_n_minerals value = 100 }
+	divide_variable = { which = gfm_share_n_minerals value = gfm_share_total }
+	set_variable = { which = gfm_share_n_consumer_goods value = gfm_vout_consumer_goods }
+	multiply_variable = { which = gfm_share_n_consumer_goods value = 100 }
+	divide_variable = { which = gfm_share_n_consumer_goods value = gfm_share_total }
+	set_variable = { which = gfm_share_n_food value = gfm_vout_food }
+	multiply_variable = { which = gfm_share_n_food value = 100 }
+	divide_variable = { which = gfm_share_n_food value = gfm_share_total }
+	set_variable = { which = gfm_share_n_alloys value = gfm_vout_alloys }
+	multiply_variable = { which = gfm_share_n_alloys value = 100 }
+	divide_variable = { which = gfm_share_n_alloys value = gfm_share_total }
+	set_variable = { which = gfm_share_n_volatile_motes value = gfm_vout_volatile_motes }
+	multiply_variable = { which = gfm_share_n_volatile_motes value = 100 }
+	divide_variable = { which = gfm_share_n_volatile_motes value = gfm_share_total }
+	set_variable = { which = gfm_share_n_exotic_gases value = gfm_vout_exotic_gases }
+	multiply_variable = { which = gfm_share_n_exotic_gases value = 100 }
+	divide_variable = { which = gfm_share_n_exotic_gases value = gfm_share_total }
+	set_variable = { which = gfm_share_n_rare_crystals value = gfm_vout_rare_crystals }
+	multiply_variable = { which = gfm_share_n_rare_crystals value = 100 }
+	divide_variable = { which = gfm_share_n_rare_crystals value = gfm_share_total }
+	set_variable = { which = gfm_share_n_nanites value = gfm_vout_nanites }
+	multiply_variable = { which = gfm_share_n_nanites value = 100 }
+	divide_variable = { which = gfm_share_n_nanites value = gfm_share_total }
+	set_variable = { which = gfm_share_n_sr_living_metal value = gfm_vout_sr_living_metal }
+	multiply_variable = { which = gfm_share_n_sr_living_metal value = 100 }
+	divide_variable = { which = gfm_share_n_sr_living_metal value = gfm_share_total }
+	set_variable = { which = gfm_share_n_sr_zro value = gfm_vout_sr_zro }
+	multiply_variable = { which = gfm_share_n_sr_zro value = 100 }
+	divide_variable = { which = gfm_share_n_sr_zro value = gfm_share_total }
+	set_variable = { which = gfm_share_n_sr_dark_matter value = gfm_vout_sr_dark_matter }
+	multiply_variable = { which = gfm_share_n_sr_dark_matter value = 100 }
+	divide_variable = { which = gfm_share_n_sr_dark_matter value = gfm_share_total }
+
+	# 四、格数之和与 100 的差额补到末项（整数补差，无浮点误差）
+	# 末项 = 100 - 前 11 项之和，保证 12 项格数精确合计 100
+	set_variable = { which = gfm_share_nsum11 value = gfm_share_n_energy }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_minerals }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_consumer_goods }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_food }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_alloys }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_volatile_motes }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_exotic_gases }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_rare_crystals }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_nanites }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_sr_living_metal }
+	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_sr_zro }
+	set_variable = { which = gfm_share_n_sr_dark_matter value = 100 }
+	change_variable = { which = gfm_share_n_sr_dark_matter value = gfm_share_nsum11 }
+	multiply_variable = { which = gfm_share_n_sr_dark_matter value = -1 }
+
+	# 五、区间上界累加（cell_<res> = 该项最后一格的编号）
+	set_variable = { which = gfm_share_cell_energy value = gfm_share_n_energy }
+	set_variable = { which = gfm_share_cell_minerals value = gfm_share_n_minerals }
+	change_variable = { which = gfm_share_cell_minerals value = gfm_share_cell_energy }
+	set_variable = { which = gfm_share_cell_consumer_goods value = gfm_share_n_consumer_goods }
+	change_variable = { which = gfm_share_cell_consumer_goods value = gfm_share_cell_minerals }
+	set_variable = { which = gfm_share_cell_food value = gfm_share_n_food }
+	change_variable = { which = gfm_share_cell_food value = gfm_share_cell_consumer_goods }
+	set_variable = { which = gfm_share_cell_alloys value = gfm_share_n_alloys }
+	change_variable = { which = gfm_share_cell_alloys value = gfm_share_cell_food }
+	set_variable = { which = gfm_share_cell_volatile_motes value = gfm_share_n_volatile_motes }
+	change_variable = { which = gfm_share_cell_volatile_motes value = gfm_share_cell_alloys }
+	set_variable = { which = gfm_share_cell_exotic_gases value = gfm_share_n_exotic_gases }
+	change_variable = { which = gfm_share_cell_exotic_gases value = gfm_share_cell_volatile_motes }
+	set_variable = { which = gfm_share_cell_rare_crystals value = gfm_share_n_rare_crystals }
+	change_variable = { which = gfm_share_cell_rare_crystals value = gfm_share_cell_exotic_gases }
+	set_variable = { which = gfm_share_cell_nanites value = gfm_share_n_nanites }
+	change_variable = { which = gfm_share_cell_nanites value = gfm_share_cell_rare_crystals }
+	set_variable = { which = gfm_share_cell_sr_living_metal value = gfm_share_n_sr_living_metal }
+	change_variable = { which = gfm_share_cell_sr_living_metal value = gfm_share_cell_nanites }
+	set_variable = { which = gfm_share_cell_sr_zro value = gfm_share_n_sr_zro }
+	change_variable = { which = gfm_share_cell_sr_zro value = gfm_share_cell_sr_living_metal }
+	set_variable = { which = gfm_share_cell_sr_dark_matter value = gfm_share_n_sr_dark_matter }
+	change_variable = { which = gfm_share_cell_sr_dark_matter value = gfm_share_cell_sr_zro }
+
+	# 六、显示用百分比（两位小数，独立于格数，按原口径 vout × 10000 ÷ total × 0.01）
+	set_variable = { which = gfm_share_energy value = gfm_vout_energy }
+	multiply_variable = { which = gfm_share_energy value = 10000 }
+	divide_variable = { which = gfm_share_energy value = gfm_share_total }
+	multiply_variable = { which = gfm_share_energy value = 0.01 }
+	set_variable = { which = gfm_share_minerals value = gfm_vout_minerals }
+	multiply_variable = { which = gfm_share_minerals value = 10000 }
+	divide_variable = { which = gfm_share_minerals value = gfm_share_total }
+	multiply_variable = { which = gfm_share_minerals value = 0.01 }
+	set_variable = { which = gfm_share_consumer_goods value = gfm_vout_consumer_goods }
+	multiply_variable = { which = gfm_share_consumer_goods value = 10000 }
+	divide_variable = { which = gfm_share_consumer_goods value = gfm_share_total }
+	multiply_variable = { which = gfm_share_consumer_goods value = 0.01 }
+	set_variable = { which = gfm_share_food value = gfm_vout_food }
+	multiply_variable = { which = gfm_share_food value = 10000 }
+	divide_variable = { which = gfm_share_food value = gfm_share_total }
+	multiply_variable = { which = gfm_share_food value = 0.01 }
+	set_variable = { which = gfm_share_alloys value = gfm_vout_alloys }
+	multiply_variable = { which = gfm_share_alloys value = 10000 }
+	divide_variable = { which = gfm_share_alloys value = gfm_share_total }
+	multiply_variable = { which = gfm_share_alloys value = 0.01 }
+	set_variable = { which = gfm_share_volatile_motes value = gfm_vout_volatile_motes }
+	multiply_variable = { which = gfm_share_volatile_motes value = 10000 }
+	divide_variable = { which = gfm_share_volatile_motes value = gfm_share_total }
+	multiply_variable = { which = gfm_share_volatile_motes value = 0.01 }
+	set_variable = { which = gfm_share_exotic_gases value = gfm_vout_exotic_gases }
+	multiply_variable = { which = gfm_share_exotic_gases value = 10000 }
+	divide_variable = { which = gfm_share_exotic_gases value = gfm_share_total }
+	multiply_variable = { which = gfm_share_exotic_gases value = 0.01 }
+	set_variable = { which = gfm_share_rare_crystals value = gfm_vout_rare_crystals }
+	multiply_variable = { which = gfm_share_rare_crystals value = 10000 }
+	divide_variable = { which = gfm_share_rare_crystals value = gfm_share_total }
+	multiply_variable = { which = gfm_share_rare_crystals value = 0.01 }
+	set_variable = { which = gfm_share_nanites value = gfm_vout_nanites }
+	multiply_variable = { which = gfm_share_nanites value = 10000 }
+	divide_variable = { which = gfm_share_nanites value = gfm_share_total }
+	multiply_variable = { which = gfm_share_nanites value = 0.01 }
+	set_variable = { which = gfm_share_sr_living_metal value = gfm_vout_sr_living_metal }
+	multiply_variable = { which = gfm_share_sr_living_metal value = 10000 }
+	divide_variable = { which = gfm_share_sr_living_metal value = gfm_share_total }
+	multiply_variable = { which = gfm_share_sr_living_metal value = 0.01 }
+	set_variable = { which = gfm_share_sr_zro value = gfm_vout_sr_zro }
+	multiply_variable = { which = gfm_share_sr_zro value = 10000 }
+	divide_variable = { which = gfm_share_sr_zro value = gfm_share_total }
+	multiply_variable = { which = gfm_share_sr_zro value = 0.01 }
+	set_variable = { which = gfm_share_sr_dark_matter value = gfm_vout_sr_dark_matter }
+	multiply_variable = { which = gfm_share_sr_dark_matter value = 10000 }
+	divide_variable = { which = gfm_share_sr_dark_matter value = gfm_share_total }
+	multiply_variable = { which = gfm_share_sr_dark_matter value = 0.01 }
+
+	# 七、显示副本（直接引用 gfm_share_*，两位小数）
+	set_variable = { which = gfm_share_disp_energy value = gfm_share_energy }
+	set_variable = { which = gfm_share_disp_minerals value = gfm_share_minerals }
+	set_variable = { which = gfm_share_disp_consumer_goods value = gfm_share_consumer_goods }
+	set_variable = { which = gfm_share_disp_food value = gfm_share_food }
+	set_variable = { which = gfm_share_disp_alloys value = gfm_share_alloys }
+	set_variable = { which = gfm_share_disp_volatile_motes value = gfm_share_volatile_motes }
+	set_variable = { which = gfm_share_disp_exotic_gases value = gfm_share_exotic_gases }
+	set_variable = { which = gfm_share_disp_rare_crystals value = gfm_share_rare_crystals }
+	set_variable = { which = gfm_share_disp_nanites value = gfm_share_nanites }
+	set_variable = { which = gfm_share_disp_sr_living_metal value = gfm_share_sr_living_metal }
+	set_variable = { which = gfm_share_disp_sr_zro value = gfm_share_sr_zro }
+	set_variable = { which = gfm_share_disp_sr_dark_matter value = gfm_share_sr_dark_matter }
+}
+
+# 数出 GDP 更高的国家数，本国排名 = 该数 + 1。判据与排行一致（GDP>0 且已接触）。
+gfm_stats_myrank = {
+	set_variable = { which = gfm_stats_myrank_better value = 0 }
+	set_variable = { which = gfm_stats_myrank value = 0 }
+	save_event_target_as = gfm_stats_root
+	every_country = {
+		limit = {
+			check_variable = { which = gfm_gdp_real value > event_target:gfm_stats_root.gfm_gdp_real }
+			OR = {
+				is_same_value = event_target:gfm_stats_root
+				has_communications = event_target:gfm_stats_root
+			}
+		}
+		event_target:gfm_stats_root = { change_variable = { which = gfm_stats_myrank_better value = 1 } }
+	}
+	change_variable = { which = gfm_stats_myrank value = gfm_stats_myrank_better }
+	change_variable = { which = gfm_stats_myrank value = 1 }
+}
+
+# 银河经济总量与本国占比：只数已接触国家（榜单口径）。
+gfm_stats_galactic = {
+	set_variable = { which = gfm_gdp_galactic value = 0 }
+	save_event_target_as = gfm_stats_root
+	every_country = {
+		limit = {
+			check_variable = { which = gfm_gdp_real value > 0 }
+			OR = {
+				is_same_value = event_target:gfm_stats_root
+				has_communications = event_target:gfm_stats_root
+			}
+		}
+		event_target:gfm_stats_root = {
+			change_variable = { which = gfm_gdp_galactic value = prev.gfm_gdp_real }
+		}
+	}
+	# 本国占银河比重（百分比，两位小数）：GDP × 10000 ÷ 银河总量 = 基点，再 ÷100 转百分比。
+	# ÷100 用 multiply 0.01 而非 divide，避免整数除法把小数位截掉。
+	set_variable = { which = gfm_share_myrank_bp value = 0 }
+	if = {
+		limit = { check_variable = { which = gfm_gdp_galactic value > 0 } }
+		set_variable = { which = gfm_share_myrank_bp value = gfm_gdp_real }
+		multiply_variable = { which = gfm_share_myrank_bp value = 10000 }
+		divide_variable = { which = gfm_share_myrank_bp value = gfm_gdp_galactic }
+		multiply_variable = { which = gfm_share_myrank_bp value = 0.01 }
+		# 取整到两位小数，否则本地化会把定点尾数整串印出来。
+		round_variable_to_closest = { which = gfm_share_myrank_bp value = 0.01 }
+	}
+}
+
+# 11 资源库存导出（资源总览「存量」列，原版 export effect）。
+gfm_stats_export_stock = {
+	export_resource_stockpile_to_variable = { resource = energy variable = gfm_stock_energy }
+	export_resource_stockpile_to_variable = { resource = minerals variable = gfm_stock_minerals }
+	export_resource_stockpile_to_variable = { resource = food variable = gfm_stock_food }
+	export_resource_stockpile_to_variable = { resource = consumer_goods variable = gfm_stock_consumer_goods }
+	export_resource_stockpile_to_variable = { resource = alloys variable = gfm_stock_alloys }
+	export_resource_stockpile_to_variable = { resource = volatile_motes variable = gfm_stock_volatile_motes }
+	export_resource_stockpile_to_variable = { resource = exotic_gases variable = gfm_stock_exotic_gases }
+	export_resource_stockpile_to_variable = { resource = rare_crystals variable = gfm_stock_rare_crystals }
+	export_resource_stockpile_to_variable = { resource = sr_living_metal variable = gfm_stock_sr_living_metal }
+	export_resource_stockpile_to_variable = { resource = sr_zro variable = gfm_stock_sr_zro }
+	export_resource_stockpile_to_variable = { resource = sr_dark_matter variable = gfm_stock_sr_dark_matter }
+	export_resource_stockpile_to_variable = { resource = nanites variable = gfm_stock_nanites }
+	round_variable_to_closest = { which = gfm_stock_energy value = 1 }
+	round_variable_to_closest = { which = gfm_stock_minerals value = 1 }
+	round_variable_to_closest = { which = gfm_stock_food value = 1 }
+	round_variable_to_closest = { which = gfm_stock_consumer_goods value = 1 }
+	round_variable_to_closest = { which = gfm_stock_alloys value = 1 }
+	round_variable_to_closest = { which = gfm_stock_volatile_motes value = 1 }
+	round_variable_to_closest = { which = gfm_stock_exotic_gases value = 1 }
+	round_variable_to_closest = { which = gfm_stock_rare_crystals value = 1 }
+	round_variable_to_closest = { which = gfm_stock_sr_living_metal value = 1 }
+	round_variable_to_closest = { which = gfm_stock_sr_zro value = 1 }
+	round_variable_to_closest = { which = gfm_stock_sr_dark_matter value = 1 }
+	round_variable_to_closest = { which = gfm_stock_nanites value = 1 }
+}
+
+# 占比显示副本（百分比整数）：gfm_share_* 已是单项基点，÷100 即百分比。
+gfm_stats_share_display = {
+	set_variable = { which = gfm_share_disp_energy value = gfm_share_energy }
+	set_variable = { which = gfm_share_disp_minerals value = gfm_share_minerals }
+	set_variable = { which = gfm_share_disp_food value = gfm_share_food }
+	set_variable = { which = gfm_share_disp_consumer_goods value = gfm_share_consumer_goods }
+	set_variable = { which = gfm_share_disp_alloys value = gfm_share_alloys }
+	set_variable = { which = gfm_share_disp_volatile_motes value = gfm_share_volatile_motes }
+	set_variable = { which = gfm_share_disp_exotic_gases value = gfm_share_exotic_gases }
+	set_variable = { which = gfm_share_disp_rare_crystals value = gfm_share_rare_crystals }
+	set_variable = { which = gfm_share_disp_sr_living_metal value = gfm_share_sr_living_metal }
+	set_variable = { which = gfm_share_disp_sr_zro value = gfm_share_sr_zro }
+	set_variable = { which = gfm_share_disp_sr_dark_matter value = gfm_share_sr_dark_matter }
+	set_variable = { which = gfm_share_disp_nanites value = gfm_share_nanites }
+	round_variable_to_closest = { which = gfm_share_disp_energy value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_minerals value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_food value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_consumer_goods value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_alloys value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_volatile_motes value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_exotic_gases value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_rare_crystals value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_sr_living_metal value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_sr_zro value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_sr_dark_matter value = 0.01 }
+	round_variable_to_closest = { which = gfm_share_disp_nanites value = 0.01 }
+}
+
+# 打开统计窗口的数据准备（由 gfm.999 immediate 调用）：算玩家 GDP → 占比 → 排行 → 汇总行。
 gfm_stats_open = {
 	gfm_stats_calc = yes
+	gfm_stats_share_calc = yes
+	gfm_stats_export_stock = yes
+	gfm_stats_share_display = yes
 	gfm_stats_fill_rank = yes
+	gfm_stats_myrank = yes
+	gfm_stats_galactic = yes
 }
 

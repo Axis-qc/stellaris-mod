@@ -2678,22 +2678,89 @@ gfm_ed_open_new = {
 	}
 }
 
-# ── 编辑面板（gfm_ordedit_active = 1 时显示）──
+# 当前资源显示：资源由中栏表格选定，这里点一下也回到中栏对应行。
+# ── 编辑面板（常驻显示；未选中订单时按新建处理）──
+
+# 数量粒度：四个按钮互斥，potential 判当前粒度决定哪个显示选中态。
+gfm_ed_grain_1 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { gfm_ed_set_grain = { G = 1 } } } }
+}
+
+gfm_ed_grain_10 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { gfm_ed_set_grain = { G = 10 } } } }
+}
+
+gfm_ed_grain_100 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { gfm_ed_set_grain = { G = 100 } } } }
+}
+
+gfm_ed_grain_1000 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { gfm_ed_set_grain = { G = 1000 } } } }
+}
+
+# 粒度选中高亮，覆盖在对应按钮上。
+gfm_ed_grain_1_on = {
+	potential = {
+		from? = {
+			check_variable = { which = gfm_ordedit_grain value = 1 }
+		}
+	}
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { gfm_ed_set_grain = { G = 1 } } } }
+}
+
+gfm_ed_grain_10_on = {
+	potential = {
+		from? = {
+			check_variable = { which = gfm_ordedit_grain value = 10 }
+		}
+	}
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { gfm_ed_set_grain = { G = 10 } } } }
+}
+
+gfm_ed_grain_100_on = {
+	potential = {
+		from? = {
+			check_variable = { which = gfm_ordedit_grain value = 100 }
+		}
+	}
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { gfm_ed_set_grain = { G = 100 } } } }
+}
+
+gfm_ed_grain_1000_on = {
+	potential = {
+		from? = {
+			check_variable = { which = gfm_ordedit_grain value = 1000 }
+		}
+	}
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { gfm_ed_set_grain = { G = 1000 } } } }
+}
 
 gfm_ed_noop = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { }
 }
 
 gfm_ed_dir_buy = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { from = { hidden_effect = { gfm_ed_set_dir = { D = 0 } } } }
 }
 
 gfm_ed_dir_sell = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { from = { hidden_effect = { gfm_ed_set_dir = { D = 1 } } } }
 }
@@ -2701,7 +2768,6 @@ gfm_ed_dir_sell = {
 gfm_ed_hl_buy = {
 	potential = {
 		from? = {
-			check_variable = { which = gfm_ordedit_active value = 1 }
 			check_variable = { which = gfm_ordedit_dir value = 0 }
 		}
 	}
@@ -2712,7 +2778,6 @@ gfm_ed_hl_buy = {
 gfm_ed_hl_sell = {
 	potential = {
 		from? = {
-			check_variable = { which = gfm_ordedit_active value = 1 }
 			check_variable = { which = gfm_ordedit_dir value = 1 }
 		}
 	}
@@ -2721,302 +2786,154 @@ gfm_ed_hl_sell = {
 }
 
 gfm_ed_res_1 = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 1 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 1 } } } }
 }
 
 gfm_ed_hl_res_1 = {
 	potential = {
 		from? = {
-			check_variable = { which = gfm_ordedit_active value = 1 }
 			check_variable = { which = gfm_ordedit_res value = 1 }
 		}
 	}
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 1 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 1 } } } }
 }
 
 gfm_ed_res_2 = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 2 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 2 } } } }
 }
 
 gfm_ed_hl_res_2 = {
 	potential = {
 		from? = {
-			check_variable = { which = gfm_ordedit_active value = 1 }
 			check_variable = { which = gfm_ordedit_res value = 2 }
 		}
 	}
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 2 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 2 } } } }
 }
 
 gfm_ed_res_3 = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 3 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 3 } } } }
 }
 
 gfm_ed_hl_res_3 = {
 	potential = {
 		from? = {
-			check_variable = { which = gfm_ordedit_active value = 1 }
 			check_variable = { which = gfm_ordedit_res value = 3 }
 		}
 	}
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 3 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 3 } } } }
 }
 
 gfm_ed_res_4 = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 4 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 4 } } } }
 }
 
 gfm_ed_hl_res_4 = {
 	potential = {
 		from? = {
-			check_variable = { which = gfm_ordedit_active value = 1 }
 			check_variable = { which = gfm_ordedit_res value = 4 }
 		}
 	}
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 4 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 4 } } } }
 }
 
 gfm_ed_res_5 = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 5 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 5 } } } }
 }
 
 gfm_ed_hl_res_5 = {
 	potential = {
 		from? = {
-			check_variable = { which = gfm_ordedit_active value = 1 }
 			check_variable = { which = gfm_ordedit_res value = 5 }
 		}
 	}
 	allow = { always = yes }
-	effect = { from = { hidden_effect = { gfm_ed_set_res = { R = 5 } } } }
+	effect = { from = { hidden_effect = { gfm_ed_set_res_param = { R = 5 } } } }
 }
 
 gfm_ed_amt_inc = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { from = { hidden_effect = { gfm_ed_amt_up = yes } } }
 }
 
 gfm_ed_amt_dec = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { from = { hidden_effect = { gfm_ed_amt_down = yes } } }
 }
 
 gfm_ed_prc_inc = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { from = { hidden_effect = { gfm_ed_prc_up = yes } } }
 }
 
 gfm_ed_prc_dec = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = { exists = from }
 	allow = { always = yes }
 	effect = { from = { hidden_effect = { gfm_ed_prc_down = yes } } }
 }
 
+# 添加：新建一条订单（先归零编辑槽，再提交）。
+gfm_ed_add = {
+	potential = { from? = { check_variable = { which = gfm_ord_count value < 20 } } }
+	allow = { always = yes }
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_ORD_NEW
+			hidden_effect = { gfm_ed_new = yes }
+		}
+	}
+}
+
+# 保存：把面板当前内容写回正在编辑的那条订单。
 gfm_ed_save = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+	potential = {
+		from? = {
+			check_variable = { which = gfm_ordedit_slot value >= 1 }
+		}
+	}
 	allow = { always = yes }
 	effect = {
 		from = {
 			custom_tooltip = GFM_TT_ED_SAVE
-			hidden_effect = { gfm_ed_commit = yes }
+			hidden_effect = { gfm_ed_save_edit = yes }
 		}
 	}
 }
 
-gfm_ed_cancel = {
-	potential = { from? = { check_variable = { which = gfm_ordedit_active value = 1 } } }
+# 删除当前正在编辑的订单；只在编辑已有订单（slot>=1）时有意义。
+gfm_ed_delete = {
+	potential = {
+		from? = {
+			check_variable = { which = gfm_ordedit_slot value >= 1 }
+		}
+	}
 	allow = { always = yes }
 	effect = {
 		from = {
-			custom_tooltip = GFM_TT_ED_CANCEL
-			hidden_effect = { gfm_ed_cancel = yes }
+			custom_tooltip = GFM_TT_ED_DELETE
+			hidden_effect = { gfm_ed_delete = yes }
 		}
 	}
 }
 
 
-# ── 经济统计面板按钮 ──
-# 统计窗口为 custom_gui 事件窗口（gfm_ui.1），引擎承载开关，无需显隐变量。
-
-# 纯展示元素共用（事件窗口内无显隐需求）。
-gfm_stats_noop = {
-	potential = { exists = from }
-	allow = { always = yes }
-	effect = { }
-}
-
-# 点「经济统计」按钮：打开统计事件窗口并刷新数据。
-gfm_tab_stats_click = {
-	potential = { exists = from }
-	allow = { always = yes }
-	effect = {
-		from = {
-			# 每次打开都复位到第 1 页，避免上次翻到中途、这次打开直接落在半截。
-			set_variable = { which = gfm_rank_page value = 0 }
-			custom_tooltip = GFM_TT_STATS_OPEN
-			hidden_effect = { country_event = { id = gfm.999 } }
-		}
-	}
-}
-
-# 泛星系市场入口（占位：界面未实现）。
-# 按钮恒禁用：potential 只判存在，allow 用 always = no 恒失败。
-# 悬停提示只能放 allow 的 custom_tooltip fail_text，.gui 节点上写 tooltip 键会加载崩溃。
-gfm_galactic_noop = {
-	potential = { exists = from }
-	allow = {
-		custom_tooltip = {
-			fail_text = GFM_TT_GALACTIC
-			always = no
-		}
-	}
-	effect = { }
-}
-
-# ── 排行槽显隐：分页版，每页固定 10 行（对应 .gui 里 gfm_stats_row_01..10）──
-# potential 为假时整个按钮不渲染，空槽整行消失。
-# 判据 gfm_rank_NN_val：由 gfm_stats_rank_slot 写入，空槽置 0。
-# potential 只挡渲染不挡布局占位，行数必须靠 .gui 写死。
-
-gfm_stats_01 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_01_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_02 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_02_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_03 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_03_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_04 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_04_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_05 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_05_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_06 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_06_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_07 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_07_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_08 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_08_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_09 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_09_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-gfm_stats_10 = {
-	potential = {
-		from? = { check_variable = { which = gfm_rank_10_val value > 0 } }
-	}
-	allow = { always = yes }
-	effect = { }
-}
-
-# ── 翻页 ──
-# 页号 gfm_rank_page 从 0 起算。按钮改页号后立即重调 gfm_stats_fill_rank 重填本页 10 槽，
-# 不重开事件窗口（工坊 ER mod 的同窗口按钮即「改国家变量 → 窗口文本原地刷新」，
-# 见 ER_button_effects.txt 的 difficulty_selection_increasing 改 regular_difficulty_value）。
-# 不可翻时 allow 失败 → 按钮灰显不可点。
-gfm_stats_prev_page = {
-	potential = { exists = from }
-	allow = {
-		from = { check_variable = { which = gfm_rank_page value > 0 } }
-	}
-	effect = {
-		# hidden_effect：按钮 effect 的内容会被引擎当悬停提示渲染出来
-		# （gfm_stats_fill_rank 展开后逐国逐变量列一遍，长到离谱），
-		# 包一层 hidden_effect 即不显示提示，执行语义不变。
-		hidden_effect = {
-			from = {
-				change_variable = { which = gfm_rank_page value = -1 }
-				gfm_stats_fill_rank = yes
-			}
-		}
-	}
-}
-
-# 下一页判据：本页起点 (page+1)*10 仍小于总数 gfm_rank_count。
-# gfm_rank_page_next 由 gfm_stats_fill_rank 算好；未定义时 check_variable 恒假 → 按钮灰显，
-# 翻过一次后即正常。窗口刚打开时 gfm.999 的 immediate 已先跑过 fill_rank，故实际上必有值。
-gfm_stats_next_page = {
-	potential = { exists = from }
-	allow = {
-		from = {
-			check_variable = { which = gfm_rank_count value > gfm_rank_page_next }
-		}
-	}
-	effect = {
-		hidden_effect = {
-			from = {
-				change_variable = { which = gfm_rank_page value = 1 }
-				gfm_stats_fill_rank = yes
-			}
-		}
-	}
-}
 
 
 # ── 稀有资源（11 种统一显示，不按科技隐藏）──
@@ -4728,8 +4645,20 @@ gfm_price_buy_sr_dark_matter = {
 	effect = { custom_tooltip = GFM_TT_BUY }
 }
 
+gfm_price_buy_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_BUY }
+}
+
 gfm_price_sell_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_SELL }
+}
+
+gfm_price_sell_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_SELL }
 }
@@ -4740,8 +4669,20 @@ gfm_total_buy_sr_dark_matter = {
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
 
+gfm_total_buy_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
 gfm_total_sell_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
+gfm_total_sell_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
@@ -4752,8 +4693,20 @@ gfm_cost_100_sr_dark_matter = {
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
 
+gfm_cost_100_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
 gfm_gain_100_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
+gfm_gain_100_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
@@ -4769,6 +4722,31 @@ gfm_icon_buy_100_sr_dark_matter = {
 			custom_tooltip = {
 				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
 				resource_stockpile_compare = { resource = gfm_pool_sr_dark_matter value >= 1 mult = 100 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_BUY
+			hidden_effect = {
+				gfm_set_amount_100 = yes
+				gfm_do_buy = yes
+			}
+		}
+	}
+}
+
+gfm_icon_buy_100_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_TRADE
+				resource_stockpile_compare = { resource = trade value >= 1 mult = gfm_ui_cost_100 }
+			}
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
+				resource_stockpile_compare = { resource = gfm_pool_nanites value >= 1 mult = 100 }
 			}
 		}
 	}
@@ -4804,14 +4782,47 @@ gfm_icon_sell_100_sr_dark_matter = {
 	}
 }
 
+gfm_icon_sell_100_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESOURCE
+				resource_stockpile_compare = { resource = nanites value >= 1 mult = 100 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_SELL
+			hidden_effect = {
+				gfm_set_amount_100 = yes
+				gfm_do_sell = yes
+			}
+		}
+	}
+}
+
 gfm_cost_500_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
 
+gfm_cost_500_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
 gfm_gain_500_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
+gfm_gain_500_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
@@ -4827,6 +4838,31 @@ gfm_icon_buy_500_sr_dark_matter = {
 			custom_tooltip = {
 				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
 				resource_stockpile_compare = { resource = gfm_pool_sr_dark_matter value >= 1 mult = 500 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_BUY
+			hidden_effect = {
+				gfm_set_amount_500 = yes
+				gfm_do_buy = yes
+			}
+		}
+	}
+}
+
+gfm_icon_buy_500_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_TRADE
+				resource_stockpile_compare = { resource = trade value >= 1 mult = gfm_ui_cost_500 }
+			}
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
+				resource_stockpile_compare = { resource = gfm_pool_nanites value >= 1 mult = 500 }
 			}
 		}
 	}
@@ -4862,14 +4898,47 @@ gfm_icon_sell_500_sr_dark_matter = {
 	}
 }
 
+gfm_icon_sell_500_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESOURCE
+				resource_stockpile_compare = { resource = nanites value >= 1 mult = 500 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_SELL
+			hidden_effect = {
+				gfm_set_amount_500 = yes
+				gfm_do_sell = yes
+			}
+		}
+	}
+}
+
 gfm_cost_1000_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
 
+gfm_cost_1000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
 gfm_gain_1000_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
+gfm_gain_1000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
@@ -4885,6 +4954,31 @@ gfm_icon_buy_1000_sr_dark_matter = {
 			custom_tooltip = {
 				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
 				resource_stockpile_compare = { resource = gfm_pool_sr_dark_matter value >= 1 mult = 1000 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_BUY
+			hidden_effect = {
+				gfm_set_amount_1000 = yes
+				gfm_do_buy = yes
+			}
+		}
+	}
+}
+
+gfm_icon_buy_1000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_TRADE
+				resource_stockpile_compare = { resource = trade value >= 1 mult = gfm_ui_cost_1000 }
+			}
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
+				resource_stockpile_compare = { resource = gfm_pool_nanites value >= 1 mult = 1000 }
 			}
 		}
 	}
@@ -4920,14 +5014,47 @@ gfm_icon_sell_1000_sr_dark_matter = {
 	}
 }
 
+gfm_icon_sell_1000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESOURCE
+				resource_stockpile_compare = { resource = nanites value >= 1 mult = 1000 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_SELL
+			hidden_effect = {
+				gfm_set_amount_1000 = yes
+				gfm_do_sell = yes
+			}
+		}
+	}
+}
+
 gfm_cost_5000_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
 
+gfm_cost_5000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
 gfm_gain_5000_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
+gfm_gain_5000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
@@ -4943,6 +5070,31 @@ gfm_icon_buy_5000_sr_dark_matter = {
 			custom_tooltip = {
 				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
 				resource_stockpile_compare = { resource = gfm_pool_sr_dark_matter value >= 1 mult = 5000 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_BUY
+			hidden_effect = {
+				gfm_set_amount_5000 = yes
+				gfm_do_buy = yes
+			}
+		}
+	}
+}
+
+gfm_icon_buy_5000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_TRADE
+				resource_stockpile_compare = { resource = trade value >= 1 mult = gfm_ui_cost_5000 }
+			}
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
+				resource_stockpile_compare = { resource = gfm_pool_nanites value >= 1 mult = 5000 }
 			}
 		}
 	}
@@ -4978,14 +5130,47 @@ gfm_icon_sell_5000_sr_dark_matter = {
 	}
 }
 
+gfm_icon_sell_5000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESOURCE
+				resource_stockpile_compare = { resource = nanites value >= 1 mult = 5000 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_SELL
+			hidden_effect = {
+				gfm_set_amount_5000 = yes
+				gfm_do_sell = yes
+			}
+		}
+	}
+}
+
 gfm_cost_10000_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
 
+gfm_cost_10000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
 gfm_gain_10000_sr_dark_matter = {
 	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_TT_DISPLAY }
+}
+
+gfm_gain_10000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
 	allow = { always = yes }
 	effect = { custom_tooltip = GFM_TT_DISPLAY }
 }
@@ -5001,6 +5186,31 @@ gfm_icon_buy_10000_sr_dark_matter = {
 			custom_tooltip = {
 				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
 				resource_stockpile_compare = { resource = gfm_pool_sr_dark_matter value >= 1 mult = 10000 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_BUY
+			hidden_effect = {
+				gfm_set_amount_10000 = yes
+				gfm_do_buy = yes
+			}
+		}
+	}
+}
+
+gfm_icon_buy_10000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_TRADE
+				resource_stockpile_compare = { resource = trade value >= 1 mult = gfm_ui_cost_10000 }
+			}
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESERVE
+				resource_stockpile_compare = { resource = gfm_pool_nanites value >= 1 mult = 10000 }
 			}
 		}
 	}
@@ -5036,3 +5246,3309 @@ gfm_icon_sell_10000_sr_dark_matter = {
 	}
 }
 
+gfm_icon_sell_10000_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = {
+		from = {
+			custom_tooltip = {
+				fail_text = GFM_TT_NOT_ENOUGH_RESOURCE
+				resource_stockpile_compare = { resource = nanites value >= 1 mult = 10000 }
+			}
+		}
+	}
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_SELL
+			hidden_effect = {
+				gfm_set_amount_10000 = yes
+				gfm_do_sell = yes
+			}
+		}
+	}
+}
+
+# ── 自动贸易：每资源一行（槽号 = 资源号）──
+gfm_arow_1 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_1 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_01_dir value = 0 } } } }
+}
+
+gfm_adir_sell_1 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_01_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_1 = {
+	potential = { from? = { check_variable = { which = gfm_ord_01_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_01_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_1 = {
+	potential = { from? = { check_variable = { which = gfm_ord_01_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_01_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_2 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_2 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_02_dir value = 0 } } } }
+}
+
+gfm_adir_sell_2 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_02_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_2 = {
+	potential = { from? = { check_variable = { which = gfm_ord_02_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_02_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_2 = {
+	potential = { from? = { check_variable = { which = gfm_ord_02_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_02_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_3 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_3 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_03_dir value = 0 } } } }
+}
+
+gfm_adir_sell_3 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_03_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_3 = {
+	potential = { from? = { check_variable = { which = gfm_ord_03_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_03_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_3 = {
+	potential = { from? = { check_variable = { which = gfm_ord_03_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_03_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_4 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_4 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_04_dir value = 0 } } } }
+}
+
+gfm_adir_sell_4 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_04_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_4 = {
+	potential = { from? = { check_variable = { which = gfm_ord_04_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_04_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_4 = {
+	potential = { from? = { check_variable = { which = gfm_ord_04_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_04_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_5 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_5 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_05_dir value = 0 } } } }
+}
+
+gfm_adir_sell_5 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_05_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_5 = {
+	potential = { from? = { check_variable = { which = gfm_ord_05_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_05_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_5 = {
+	potential = { from? = { check_variable = { which = gfm_ord_05_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_05_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_6 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_6 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_06_dir value = 0 } } } }
+}
+
+gfm_adir_sell_6 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_06_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_6 = {
+	potential = { from? = { check_variable = { which = gfm_ord_06_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_06_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_6 = {
+	potential = { from? = { check_variable = { which = gfm_ord_06_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_06_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_7 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_7 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_07_dir value = 0 } } } }
+}
+
+gfm_adir_sell_7 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_07_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_7 = {
+	potential = { from? = { check_variable = { which = gfm_ord_07_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_07_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_7 = {
+	potential = { from? = { check_variable = { which = gfm_ord_07_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_07_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_8 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_8 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_08_dir value = 0 } } } }
+}
+
+gfm_adir_sell_8 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_08_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_8 = {
+	potential = { from? = { check_variable = { which = gfm_ord_08_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_08_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_8 = {
+	potential = { from? = { check_variable = { which = gfm_ord_08_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_08_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_9 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_9 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_09_dir value = 0 } } } }
+}
+
+gfm_adir_sell_9 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_09_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_9 = {
+	potential = { from? = { check_variable = { which = gfm_ord_09_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_09_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_9 = {
+	potential = { from? = { check_variable = { which = gfm_ord_09_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_09_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_10 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_10 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_10_dir value = 0 } } } }
+}
+
+gfm_adir_sell_10 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_10_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_10 = {
+	potential = { from? = { check_variable = { which = gfm_ord_10_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_10_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_10 = {
+	potential = { from? = { check_variable = { which = gfm_ord_10_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_10_dir value = 1 } } } }
+}
+
+
+
+
+
+gfm_arow_11 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_11 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_11_dir value = 0 } } } }
+}
+
+gfm_adir_sell_11 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_11_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_11 = {
+	potential = { from? = { check_variable = { which = gfm_ord_11_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_11_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_11 = {
+	potential = { from? = { check_variable = { which = gfm_ord_11_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_11_dir value = 1 } } } }
+}
+
+
+
+
+
+# ── 自动贸易：顶部数量粒度 ──
+gfm_grain_1000 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ordedit_grain value = 1000 } } } }
+}
+
+gfm_grain_1000_on = {
+	potential = { from? = { check_variable = { which = gfm_ordedit_grain value = 1000 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ordedit_grain value = 1000 } } } }
+}
+
+gfm_grain_100 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ordedit_grain value = 100 } } } }
+}
+
+gfm_grain_100_on = {
+	potential = { from? = { check_variable = { which = gfm_ordedit_grain value = 100 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ordedit_grain value = 100 } } } }
+}
+
+gfm_grain_10 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ordedit_grain value = 10 } } } }
+}
+
+gfm_grain_10_on = {
+	potential = { from? = { check_variable = { which = gfm_ordedit_grain value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ordedit_grain value = 10 } } } }
+}
+
+gfm_grain_1 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ordedit_grain value = 1 } } } }
+}
+
+gfm_grain_1_on = {
+	potential = { from? = { check_variable = { which = gfm_ordedit_grain value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ordedit_grain value = 1 } } } }
+}
+
+# ── 自动贸易：纳米机器人（原版 tradable = no，GFM 内部按第 12 种资源处理）──
+gfm_arow_12 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {  }
+}
+
+gfm_adir_buy_12 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_12_dir value = 0 } } } }
+}
+
+gfm_adir_sell_12 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_12_dir value = 1 } } } }
+}
+
+gfm_ahl_buy_12 = {
+	potential = { from? = { check_variable = { which = gfm_ord_12_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_12_dir value = 0 } } } }
+}
+
+gfm_ahl_sell_12 = {
+	potential = { from? = { check_variable = { which = gfm_ord_12_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = { set_variable = { which = gfm_ord_12_dir value = 1 } } } }
+}
+
+
+
+
+
+# 纳米机器人（原版 tradable = no，GFM 内部按第 12 种资源处理）
+gfm_cell_nanites = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_SEL_NANITES
+			hidden_effect = { gfm_select_res = { ID = 12 } }
+		}
+	}
+}
+
+gfm_hl_nanites = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = {
+		from = {
+			custom_tooltip = GFM_TT_SEL_NANITES
+			hidden_effect = { gfm_select_res = { ID = 12 } }
+		}
+	}
+}
+
+# 自动贸易行重置：把该资源的方向/数量/限价归零。
+gfm_areset_1 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_01_dir value = 0 }
+		set_variable = { which = gfm_ord_01_amt value = 0 }
+		set_variable = { which = gfm_ord_01_price value = 0 }
+	} } }
+}
+
+gfm_areset_2 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_02_dir value = 0 }
+		set_variable = { which = gfm_ord_02_amt value = 0 }
+		set_variable = { which = gfm_ord_02_price value = 0 }
+	} } }
+}
+
+gfm_areset_3 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_03_dir value = 0 }
+		set_variable = { which = gfm_ord_03_amt value = 0 }
+		set_variable = { which = gfm_ord_03_price value = 0 }
+	} } }
+}
+
+gfm_areset_4 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_04_dir value = 0 }
+		set_variable = { which = gfm_ord_04_amt value = 0 }
+		set_variable = { which = gfm_ord_04_price value = 0 }
+	} } }
+}
+
+gfm_areset_5 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_05_dir value = 0 }
+		set_variable = { which = gfm_ord_05_amt value = 0 }
+		set_variable = { which = gfm_ord_05_price value = 0 }
+	} } }
+}
+
+gfm_areset_6 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_06_dir value = 0 }
+		set_variable = { which = gfm_ord_06_amt value = 0 }
+		set_variable = { which = gfm_ord_06_price value = 0 }
+	} } }
+}
+
+gfm_areset_7 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_07_dir value = 0 }
+		set_variable = { which = gfm_ord_07_amt value = 0 }
+		set_variable = { which = gfm_ord_07_price value = 0 }
+	} } }
+}
+
+gfm_areset_8 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_08_dir value = 0 }
+		set_variable = { which = gfm_ord_08_amt value = 0 }
+		set_variable = { which = gfm_ord_08_price value = 0 }
+	} } }
+}
+
+gfm_areset_9 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_09_dir value = 0 }
+		set_variable = { which = gfm_ord_09_amt value = 0 }
+		set_variable = { which = gfm_ord_09_price value = 0 }
+	} } }
+}
+
+gfm_areset_10 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_10_dir value = 0 }
+		set_variable = { which = gfm_ord_10_amt value = 0 }
+		set_variable = { which = gfm_ord_10_price value = 0 }
+	} } }
+}
+
+gfm_areset_11 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_11_dir value = 0 }
+		set_variable = { which = gfm_ord_11_amt value = 0 }
+		set_variable = { which = gfm_ord_11_price value = 0 }
+	} } }
+}
+
+gfm_areset_12 = {
+	potential = { exists = from }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_12_dir value = 0 }
+		set_variable = { which = gfm_ord_12_amt value = 0 }
+		set_variable = { which = gfm_ord_12_price value = 0 }
+	} } }
+}
+
+# 自动贸易面板：数量与限价的档位步进（每资源一组）。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# 自动贸易面板：按当前选中的资源决定显示哪一份。
+gfm_at_show_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_at_show_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+# 自动贸易面板：带选中判定的方向与重置。
+
+# 自动贸易面板：单资源控制。参数化步进与方向，点击后立刻刷新显示。
+
+gfm_at_show_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_01_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_01_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_01_dir value = 0 }
+		set_variable = { which = gfm_ord_01_amt value = 0 }
+		set_variable = { which = gfm_ord_01_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_01_amt value < 0 } }
+			set_variable = { which = gfm_ord_01_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_01_amt value < 0 } }
+			set_variable = { which = gfm_ord_01_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_01_amt value < 0 } }
+			set_variable = { which = gfm_ord_01_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_01_amt value < 0 } }
+			set_variable = { which = gfm_ord_01_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_01_amt value < 0 } }
+			set_variable = { which = gfm_ord_01_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_01_amt value < 0 } }
+			set_variable = { which = gfm_ord_01_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_01_amt value < 0 } }
+			set_variable = { which = gfm_ord_01_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_01_amt value < 0 } }
+			set_variable = { which = gfm_ord_01_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_01_price value < 0 } }
+			set_variable = { which = gfm_ord_01_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_01_price value < 0 } }
+			set_variable = { which = gfm_ord_01_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_01_price value < 0 } }
+			set_variable = { which = gfm_ord_01_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_01_price value < 0 } }
+			set_variable = { which = gfm_ord_01_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_01_price value < 0 } }
+			set_variable = { which = gfm_ord_01_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_01_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_01_price value < 0 } }
+			set_variable = { which = gfm_ord_01_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_02_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_02_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_02_dir value = 0 }
+		set_variable = { which = gfm_ord_02_amt value = 0 }
+		set_variable = { which = gfm_ord_02_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_02_amt value < 0 } }
+			set_variable = { which = gfm_ord_02_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_02_amt value < 0 } }
+			set_variable = { which = gfm_ord_02_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_02_amt value < 0 } }
+			set_variable = { which = gfm_ord_02_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_02_amt value < 0 } }
+			set_variable = { which = gfm_ord_02_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_02_amt value < 0 } }
+			set_variable = { which = gfm_ord_02_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_02_amt value < 0 } }
+			set_variable = { which = gfm_ord_02_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_02_amt value < 0 } }
+			set_variable = { which = gfm_ord_02_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_02_amt value < 0 } }
+			set_variable = { which = gfm_ord_02_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_02_price value < 0 } }
+			set_variable = { which = gfm_ord_02_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_02_price value < 0 } }
+			set_variable = { which = gfm_ord_02_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_02_price value < 0 } }
+			set_variable = { which = gfm_ord_02_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_02_price value < 0 } }
+			set_variable = { which = gfm_ord_02_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_02_price value < 0 } }
+			set_variable = { which = gfm_ord_02_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_02_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_02_price value < 0 } }
+			set_variable = { which = gfm_ord_02_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_03_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_03_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_03_dir value = 0 }
+		set_variable = { which = gfm_ord_03_amt value = 0 }
+		set_variable = { which = gfm_ord_03_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_03_amt value < 0 } }
+			set_variable = { which = gfm_ord_03_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_03_amt value < 0 } }
+			set_variable = { which = gfm_ord_03_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_03_amt value < 0 } }
+			set_variable = { which = gfm_ord_03_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_03_amt value < 0 } }
+			set_variable = { which = gfm_ord_03_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_03_amt value < 0 } }
+			set_variable = { which = gfm_ord_03_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_03_amt value < 0 } }
+			set_variable = { which = gfm_ord_03_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_03_amt value < 0 } }
+			set_variable = { which = gfm_ord_03_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_03_amt value < 0 } }
+			set_variable = { which = gfm_ord_03_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_03_price value < 0 } }
+			set_variable = { which = gfm_ord_03_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_03_price value < 0 } }
+			set_variable = { which = gfm_ord_03_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_03_price value < 0 } }
+			set_variable = { which = gfm_ord_03_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_03_price value < 0 } }
+			set_variable = { which = gfm_ord_03_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_03_price value < 0 } }
+			set_variable = { which = gfm_ord_03_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_03_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_03_price value < 0 } }
+			set_variable = { which = gfm_ord_03_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_04_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_04_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_04_dir value = 0 }
+		set_variable = { which = gfm_ord_04_amt value = 0 }
+		set_variable = { which = gfm_ord_04_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_04_amt value < 0 } }
+			set_variable = { which = gfm_ord_04_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_04_amt value < 0 } }
+			set_variable = { which = gfm_ord_04_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_04_amt value < 0 } }
+			set_variable = { which = gfm_ord_04_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_04_amt value < 0 } }
+			set_variable = { which = gfm_ord_04_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_04_amt value < 0 } }
+			set_variable = { which = gfm_ord_04_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_04_amt value < 0 } }
+			set_variable = { which = gfm_ord_04_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_04_amt value < 0 } }
+			set_variable = { which = gfm_ord_04_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_04_amt value < 0 } }
+			set_variable = { which = gfm_ord_04_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_04_price value < 0 } }
+			set_variable = { which = gfm_ord_04_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_04_price value < 0 } }
+			set_variable = { which = gfm_ord_04_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_04_price value < 0 } }
+			set_variable = { which = gfm_ord_04_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_04_price value < 0 } }
+			set_variable = { which = gfm_ord_04_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_04_price value < 0 } }
+			set_variable = { which = gfm_ord_04_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_04_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_04_price value < 0 } }
+			set_variable = { which = gfm_ord_04_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_05_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_05_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_05_dir value = 0 }
+		set_variable = { which = gfm_ord_05_amt value = 0 }
+		set_variable = { which = gfm_ord_05_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_05_amt value < 0 } }
+			set_variable = { which = gfm_ord_05_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_05_amt value < 0 } }
+			set_variable = { which = gfm_ord_05_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_05_amt value < 0 } }
+			set_variable = { which = gfm_ord_05_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_05_amt value < 0 } }
+			set_variable = { which = gfm_ord_05_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_05_amt value < 0 } }
+			set_variable = { which = gfm_ord_05_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_05_amt value < 0 } }
+			set_variable = { which = gfm_ord_05_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_05_amt value < 0 } }
+			set_variable = { which = gfm_ord_05_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_05_amt value < 0 } }
+			set_variable = { which = gfm_ord_05_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_05_price value < 0 } }
+			set_variable = { which = gfm_ord_05_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_05_price value < 0 } }
+			set_variable = { which = gfm_ord_05_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_05_price value < 0 } }
+			set_variable = { which = gfm_ord_05_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_05_price value < 0 } }
+			set_variable = { which = gfm_ord_05_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_05_price value < 0 } }
+			set_variable = { which = gfm_ord_05_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_05_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_05_price value < 0 } }
+			set_variable = { which = gfm_ord_05_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_06_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_06_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_06_dir value = 0 }
+		set_variable = { which = gfm_ord_06_amt value = 0 }
+		set_variable = { which = gfm_ord_06_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_06_amt value < 0 } }
+			set_variable = { which = gfm_ord_06_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_06_amt value < 0 } }
+			set_variable = { which = gfm_ord_06_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_06_amt value < 0 } }
+			set_variable = { which = gfm_ord_06_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_06_amt value < 0 } }
+			set_variable = { which = gfm_ord_06_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_06_amt value < 0 } }
+			set_variable = { which = gfm_ord_06_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_06_amt value < 0 } }
+			set_variable = { which = gfm_ord_06_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_06_amt value < 0 } }
+			set_variable = { which = gfm_ord_06_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_06_amt value < 0 } }
+			set_variable = { which = gfm_ord_06_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_06_price value < 0 } }
+			set_variable = { which = gfm_ord_06_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_06_price value < 0 } }
+			set_variable = { which = gfm_ord_06_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_06_price value < 0 } }
+			set_variable = { which = gfm_ord_06_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_06_price value < 0 } }
+			set_variable = { which = gfm_ord_06_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_06_price value < 0 } }
+			set_variable = { which = gfm_ord_06_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_06_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_06_price value < 0 } }
+			set_variable = { which = gfm_ord_06_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_07_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_07_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_07_dir value = 0 }
+		set_variable = { which = gfm_ord_07_amt value = 0 }
+		set_variable = { which = gfm_ord_07_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_07_amt value < 0 } }
+			set_variable = { which = gfm_ord_07_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_07_amt value < 0 } }
+			set_variable = { which = gfm_ord_07_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_07_amt value < 0 } }
+			set_variable = { which = gfm_ord_07_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_07_amt value < 0 } }
+			set_variable = { which = gfm_ord_07_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_07_amt value < 0 } }
+			set_variable = { which = gfm_ord_07_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_07_amt value < 0 } }
+			set_variable = { which = gfm_ord_07_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_07_amt value < 0 } }
+			set_variable = { which = gfm_ord_07_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_07_amt value < 0 } }
+			set_variable = { which = gfm_ord_07_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_07_price value < 0 } }
+			set_variable = { which = gfm_ord_07_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_07_price value < 0 } }
+			set_variable = { which = gfm_ord_07_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_07_price value < 0 } }
+			set_variable = { which = gfm_ord_07_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_07_price value < 0 } }
+			set_variable = { which = gfm_ord_07_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_07_price value < 0 } }
+			set_variable = { which = gfm_ord_07_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_07_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_07_price value < 0 } }
+			set_variable = { which = gfm_ord_07_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_08_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_08_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_08_dir value = 0 }
+		set_variable = { which = gfm_ord_08_amt value = 0 }
+		set_variable = { which = gfm_ord_08_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_08_amt value < 0 } }
+			set_variable = { which = gfm_ord_08_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_08_amt value < 0 } }
+			set_variable = { which = gfm_ord_08_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_08_amt value < 0 } }
+			set_variable = { which = gfm_ord_08_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_08_amt value < 0 } }
+			set_variable = { which = gfm_ord_08_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_08_amt value < 0 } }
+			set_variable = { which = gfm_ord_08_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_08_amt value < 0 } }
+			set_variable = { which = gfm_ord_08_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_08_amt value < 0 } }
+			set_variable = { which = gfm_ord_08_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_08_amt value < 0 } }
+			set_variable = { which = gfm_ord_08_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_08_price value < 0 } }
+			set_variable = { which = gfm_ord_08_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_08_price value < 0 } }
+			set_variable = { which = gfm_ord_08_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_08_price value < 0 } }
+			set_variable = { which = gfm_ord_08_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_08_price value < 0 } }
+			set_variable = { which = gfm_ord_08_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_08_price value < 0 } }
+			set_variable = { which = gfm_ord_08_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_08_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_08_price value < 0 } }
+			set_variable = { which = gfm_ord_08_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_09_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_09_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_09_dir value = 0 }
+		set_variable = { which = gfm_ord_09_amt value = 0 }
+		set_variable = { which = gfm_ord_09_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_09_amt value < 0 } }
+			set_variable = { which = gfm_ord_09_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_09_amt value < 0 } }
+			set_variable = { which = gfm_ord_09_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_09_amt value < 0 } }
+			set_variable = { which = gfm_ord_09_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_09_amt value < 0 } }
+			set_variable = { which = gfm_ord_09_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_09_amt value < 0 } }
+			set_variable = { which = gfm_ord_09_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_09_amt value < 0 } }
+			set_variable = { which = gfm_ord_09_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_09_amt value < 0 } }
+			set_variable = { which = gfm_ord_09_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_09_amt value < 0 } }
+			set_variable = { which = gfm_ord_09_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_09_price value < 0 } }
+			set_variable = { which = gfm_ord_09_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_09_price value < 0 } }
+			set_variable = { which = gfm_ord_09_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_09_price value < 0 } }
+			set_variable = { which = gfm_ord_09_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_09_price value < 0 } }
+			set_variable = { which = gfm_ord_09_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_09_price value < 0 } }
+			set_variable = { which = gfm_ord_09_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_09_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_09_price value < 0 } }
+			set_variable = { which = gfm_ord_09_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_10_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_10_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_10_dir value = 0 }
+		set_variable = { which = gfm_ord_10_amt value = 0 }
+		set_variable = { which = gfm_ord_10_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_10_amt value < 0 } }
+			set_variable = { which = gfm_ord_10_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_10_amt value < 0 } }
+			set_variable = { which = gfm_ord_10_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_10_amt value < 0 } }
+			set_variable = { which = gfm_ord_10_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_10_amt value < 0 } }
+			set_variable = { which = gfm_ord_10_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_10_amt value < 0 } }
+			set_variable = { which = gfm_ord_10_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_10_amt value < 0 } }
+			set_variable = { which = gfm_ord_10_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_10_amt value < 0 } }
+			set_variable = { which = gfm_ord_10_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_10_amt value < 0 } }
+			set_variable = { which = gfm_ord_10_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_10_price value < 0 } }
+			set_variable = { which = gfm_ord_10_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_10_price value < 0 } }
+			set_variable = { which = gfm_ord_10_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_10_price value < 0 } }
+			set_variable = { which = gfm_ord_10_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_10_price value < 0 } }
+			set_variable = { which = gfm_ord_10_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_10_price value < 0 } }
+			set_variable = { which = gfm_ord_10_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_10_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_10_price value < 0 } }
+			set_variable = { which = gfm_ord_10_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_11_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_11_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_11_dir value = 0 }
+		set_variable = { which = gfm_ord_11_amt value = 0 }
+		set_variable = { which = gfm_ord_11_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_11_amt value < 0 } }
+			set_variable = { which = gfm_ord_11_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_11_amt value < 0 } }
+			set_variable = { which = gfm_ord_11_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_11_amt value < 0 } }
+			set_variable = { which = gfm_ord_11_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_11_amt value < 0 } }
+			set_variable = { which = gfm_ord_11_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_11_amt value < 0 } }
+			set_variable = { which = gfm_ord_11_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_11_amt value < 0 } }
+			set_variable = { which = gfm_ord_11_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_11_amt value < 0 } }
+			set_variable = { which = gfm_ord_11_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_11_amt value < 0 } }
+			set_variable = { which = gfm_ord_11_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_11_price value < 0 } }
+			set_variable = { which = gfm_ord_11_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_11_price value < 0 } }
+			set_variable = { which = gfm_ord_11_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_11_price value < 0 } }
+			set_variable = { which = gfm_ord_11_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_11_price value < 0 } }
+			set_variable = { which = gfm_ord_11_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_11_price value < 0 } }
+			set_variable = { which = gfm_ord_11_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_11_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_11_price value < 0 } }
+			set_variable = { which = gfm_ord_11_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_at_show_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_HINT }
+}
+
+gfm_atb_buy_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_12_dir value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_sell_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_12_dir value = 1 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atb_reset_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		set_variable = { which = gfm_ord_12_dir value = 0 }
+		set_variable = { which = gfm_ord_12_amt value = 0 }
+		set_variable = { which = gfm_ord_12_price value = 0 }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1k_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_amt value = -1000 }
+		if = { limit = { check_variable = { which = gfm_ord_12_amt value < 0 } }
+			set_variable = { which = gfm_ord_12_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec100_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_amt value = -100 }
+		if = { limit = { check_variable = { which = gfm_ord_12_amt value < 0 } }
+			set_variable = { which = gfm_ord_12_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec10_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_amt value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_12_amt value < 0 } }
+			set_variable = { which = gfm_ord_12_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_dec1_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_amt value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_12_amt value < 0 } }
+			set_variable = { which = gfm_ord_12_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_amt value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_12_amt value < 0 } }
+			set_variable = { which = gfm_ord_12_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc10_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_amt value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_12_amt value < 0 } }
+			set_variable = { which = gfm_ord_12_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc100_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_amt value = 100 }
+		if = { limit = { check_variable = { which = gfm_ord_12_amt value < 0 } }
+			set_variable = { which = gfm_ord_12_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atq_inc1k_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_amt value = 1000 }
+		if = { limit = { check_variable = { which = gfm_ord_12_amt value < 0 } }
+			set_variable = { which = gfm_ord_12_amt value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec10_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_price value = -10 }
+		if = { limit = { check_variable = { which = gfm_ord_12_price value < 0 } }
+			set_variable = { which = gfm_ord_12_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec1_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_12_price value < 0 } }
+			set_variable = { which = gfm_ord_12_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_dec01_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_price value = -1 }
+		if = { limit = { check_variable = { which = gfm_ord_12_price value < 0 } }
+			set_variable = { which = gfm_ord_12_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc01_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_12_price value < 0 } }
+			set_variable = { which = gfm_ord_12_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc1_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_price value = 1 }
+		if = { limit = { check_variable = { which = gfm_ord_12_price value < 0 } }
+			set_variable = { which = gfm_ord_12_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+gfm_atp_inc10_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 } } }
+	allow = { always = yes }
+	effect = { from = { hidden_effect = {
+		change_variable = { which = gfm_ord_12_price value = 10 }
+		if = { limit = { check_variable = { which = gfm_ord_12_price value < 0 } }
+			set_variable = { which = gfm_ord_12_price value = 0 } }
+		gfm_recalc_all = yes
+	} } }
+}
+
+# 方向选中态叠加层：按当前方向决定哪一侧加高亮。
+gfm_atb_buysel_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 }
+		check_variable = { which = gfm_ord_01_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_1 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 1 }
+		check_variable = { which = gfm_ord_01_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 }
+		check_variable = { which = gfm_ord_02_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_2 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 2 }
+		check_variable = { which = gfm_ord_02_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 }
+		check_variable = { which = gfm_ord_03_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_3 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 3 }
+		check_variable = { which = gfm_ord_03_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 }
+		check_variable = { which = gfm_ord_04_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_4 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 4 }
+		check_variable = { which = gfm_ord_04_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 }
+		check_variable = { which = gfm_ord_05_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_5 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 5 }
+		check_variable = { which = gfm_ord_05_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 }
+		check_variable = { which = gfm_ord_06_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_6 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 6 }
+		check_variable = { which = gfm_ord_06_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 }
+		check_variable = { which = gfm_ord_07_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_7 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 7 }
+		check_variable = { which = gfm_ord_07_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 }
+		check_variable = { which = gfm_ord_08_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_8 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 8 }
+		check_variable = { which = gfm_ord_08_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 }
+		check_variable = { which = gfm_ord_09_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_9 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 9 }
+		check_variable = { which = gfm_ord_09_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 }
+		check_variable = { which = gfm_ord_10_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_10 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 10 }
+		check_variable = { which = gfm_ord_10_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 }
+		check_variable = { which = gfm_ord_11_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_11 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 11 }
+		check_variable = { which = gfm_ord_11_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_buysel_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 }
+		check_variable = { which = gfm_ord_12_dir value = 0 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}
+
+gfm_atb_sellsel_12 = {
+	potential = { from? = { check_variable = { which = gfm_selected value = 12 }
+		check_variable = { which = gfm_ord_12_dir value = 1 } } }
+	allow = { always = yes }
+	effect = { custom_tooltip = GFM_AT_LBL_DIR }
+}

@@ -24,6 +24,12 @@ gfm_set_amount_10000 = {
 # 把当前交易资源设为 $ID$，随后全量重算。
 gfm_select_res = {
 	set_variable = { which = gfm_selected value = $ID$ }
+	# 编辑面板与市场共享同一选择：面板开着时，点中栏行即改面板里的资源。
+	if = {
+		limit = { check_variable = { which = gfm_ordedit_active value = 1 } }
+		set_variable = { which = gfm_ordedit_res value = $ID$ }
+		gfm_ed_refresh = yes
+	}
 	gfm_recalc_all = yes
 }
 
@@ -54,7 +60,9 @@ gfm_sync_reserve_disp = {
 	set_variable = { which = gfm_ui_reserve_sr_zro value = value:gfm_pool_sr_zro_value }
 	round_variable_to_closest = { which = gfm_ui_reserve_sr_zro value = 0.01 }
 	set_variable = { which = gfm_ui_reserve_sr_dark_matter value = value:gfm_pool_sr_dark_matter_value }
+	set_variable = { which = gfm_ui_reserve_nanites value = value:gfm_pool_nanites_value }
 	round_variable_to_closest = { which = gfm_ui_reserve_sr_dark_matter value = 0.01 }
+	round_variable_to_closest = { which = gfm_ui_reserve_nanites value = 0.01 }
 
 	set_variable = { which = gfm_ui_inject_energy value = value:gfm_poolnet_energy_value }
 	round_variable_to_closest = { which = gfm_ui_inject_energy value = 0.01 }
@@ -77,7 +85,71 @@ gfm_sync_reserve_disp = {
 	set_variable = { which = gfm_ui_inject_sr_zro value = value:gfm_poolnet_sr_zro_value }
 	round_variable_to_closest = { which = gfm_ui_inject_sr_zro value = 0.01 }
 	set_variable = { which = gfm_ui_inject_sr_dark_matter value = value:gfm_poolnet_sr_dark_matter_value }
+	set_variable = { which = gfm_ui_inject_nanites value = value:gfm_poolnet_nanites_value }
 	round_variable_to_closest = { which = gfm_ui_inject_sr_dark_matter value = 0.01 }
+	round_variable_to_closest = { which = gfm_ui_inject_nanites value = 0.01 }
+
+	# ── 每月交易显示（订单数量，买为正、卖为负）──
+	set_variable = { which = gfm_ui_monthly_energy value = gfm_ord_01_amt }
+	if = { limit = { check_variable = { which = gfm_ord_01_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_energy value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_minerals value = gfm_ord_02_amt }
+	if = { limit = { check_variable = { which = gfm_ord_02_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_minerals value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_food value = gfm_ord_03_amt }
+	if = { limit = { check_variable = { which = gfm_ord_03_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_food value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_consumer_goods value = gfm_ord_04_amt }
+	if = { limit = { check_variable = { which = gfm_ord_04_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_consumer_goods value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_alloys value = gfm_ord_05_amt }
+	if = { limit = { check_variable = { which = gfm_ord_05_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_alloys value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_volatile_motes value = gfm_ord_06_amt }
+	if = { limit = { check_variable = { which = gfm_ord_06_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_volatile_motes value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_exotic_gases value = gfm_ord_07_amt }
+	if = { limit = { check_variable = { which = gfm_ord_07_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_exotic_gases value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_rare_crystals value = gfm_ord_08_amt }
+	if = { limit = { check_variable = { which = gfm_ord_08_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_rare_crystals value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_sr_living_metal value = gfm_ord_09_amt }
+	if = { limit = { check_variable = { which = gfm_ord_09_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_sr_living_metal value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_sr_zro value = gfm_ord_10_amt }
+	if = { limit = { check_variable = { which = gfm_ord_10_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_sr_zro value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_sr_dark_matter value = gfm_ord_11_amt }
+	if = { limit = { check_variable = { which = gfm_ord_11_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_sr_dark_matter value = -1 }
+	}
+	set_variable = { which = gfm_ui_monthly_nanites value = gfm_ord_12_amt }
+	if = { limit = { check_variable = { which = gfm_ord_12_dir value = 1 } }
+		multiply_variable = { which = gfm_ui_monthly_nanites value = -1 }
+	}
+	round_variable_to_closest = { which = gfm_ui_monthly_energy value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_minerals value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_food value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_consumer_goods value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_alloys value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_volatile_motes value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_exotic_gases value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_rare_crystals value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_sr_living_metal value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_sr_zro value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_sr_dark_matter value = 1 }
+	round_variable_to_closest = { which = gfm_ui_monthly_nanites value = 1 }
 }
 
 # 显示值（顶部单价行与档位总额跟随 gfm_selected）
@@ -172,6 +244,14 @@ gfm_sync_display = {
 		set_variable = { which = gfm_ui_civpaid value = gfm_px_player_sr_dark_matter }
 		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_sr_dark_matter_value }
 	}
+	if = {
+		limit = { check_variable = { which = gfm_selected value = 12 } }
+		set_variable = { which = gfm_ui_price_buy value = gfm_px_buy_nanites }
+		set_variable = { which = gfm_ui_price_sell value = gfm_px_sell_nanites }
+		set_variable = { which = gfm_ui_civrecv value = gfm_px_player_nanites }
+		set_variable = { which = gfm_ui_civpaid value = gfm_px_player_nanites }
+		set_variable = { which = gfm_ui_reserve value = value:gfm_pool_nanites_value }
+	}
 }
 
 # 由显示单价算第 $N$ 档（数量 $AMT$）的总价与总收益。
@@ -221,7 +301,7 @@ gfm_ensure_defaults = {
 		set_variable = { which = gfm_selected value = 1 }
 	}
 	if = {
-		limit = { check_variable = { which = gfm_selected value > 11 } }
+		limit = { check_variable = { which = gfm_selected value > 12 } }
 		set_variable = { which = gfm_selected value = 1 }
 	}
 	if = {
@@ -235,6 +315,8 @@ gfm_ensure_defaults = {
 # 调用方最深的链是按钮 → select_res → 本效果 → disp_tier → clamp，共 4 层，未触 5 层上限。
 gfm_recalc_all = {
 	gfm_ensure_defaults = yes
+	# 自动贸易的 12 个资源槽变量在界面首次打开时也要有值，不能等月度结算。
+	gfm_ord_ensure = yes
 	gfm_sync_display = yes
 	gfm_disp_tier = { N = 100 AMT = 100 }
 	gfm_disp_tier = { N = 500 AMT = 500 }

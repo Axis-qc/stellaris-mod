@@ -1,64 +1,37 @@
-# 银河自由市场 — 经济统计面板数值计算（GDP / CPI / 产出分解）
-# 求值作用域：国家（resource_revenue_compare / resource_expenses_compare 均为国家 trigger）。
-# GDP 为总产值口径：Σ 各资源月产出 × 折算价，单位 trade。消费品与合金的产出价值已含
-# 吃掉的矿物，直接全加会把矿物计两遍，未扣中间投入，近似增加值口径用。
-# 折算价两套：基准价算实际 GDP（跨月可比），落盘玩家侧价格 gfm_px_player_* 算名义 GDP。
+# 银河自由市场 — 经济统计面板数值公式
+# 作用域：国家（resource_revenue_compare 是 country trigger）。
+# 本文件只放「读引擎数据的一次性公式」，不放派生运算与多级引用：
+# 求和、占比、取整、除零保护一律在 scripted_effects/gfm_stats_effects.txt 用脚本变量做。
 
-# 一、月产出折价（产出 × 基准价），实际 GDP 与面板产出分解共用
-gfm_vout_energy_value = {
-	add = value:gfm_pout_energy_value
-	multiply = @gfm_base_energy
-}
+# 月产出折基准价（产出 × 基准价），GDP 与占比共用。单层引用 gfm_pout_*。
+gfm_vout_energy_value = { add = value:gfm_pout_energy_value  multiply = @gfm_base_energy }
+gfm_vout_minerals_value = { add = value:gfm_pout_minerals_value  multiply = @gfm_base_minerals }
+gfm_vout_food_value = { add = value:gfm_pout_food_value  multiply = @gfm_base_food }
+gfm_vout_consumer_goods_value = { add = value:gfm_pout_consumer_goods_value  multiply = @gfm_base_consumer_goods }
+gfm_vout_alloys_value = { add = value:gfm_pout_alloys_value  multiply = @gfm_base_alloys }
+gfm_vout_volatile_motes_value = { add = value:gfm_pout_volatile_motes_value  multiply = @gfm_base_volatile_motes }
+gfm_vout_exotic_gases_value = { add = value:gfm_pout_exotic_gases_value  multiply = @gfm_base_exotic_gases }
+gfm_vout_rare_crystals_value = { add = value:gfm_pout_rare_crystals_value  multiply = @gfm_base_rare_crystals }
+gfm_vout_sr_living_metal_value = { add = value:gfm_pout_sr_living_metal_value  multiply = @gfm_base_sr_living_metal }
+gfm_vout_sr_zro_value = { add = value:gfm_pout_sr_zro_value  multiply = @gfm_base_sr_zro }
+gfm_vout_sr_dark_matter_value = { add = value:gfm_pout_sr_dark_matter_value  multiply = @gfm_base_sr_dark_matter }
+gfm_vout_nanites_value = { add = value:gfm_pout_nanites_value  multiply = @gfm_base_nanites }
 
-gfm_vout_minerals_value = {
-	add = value:gfm_pout_minerals_value
-	multiply = @gfm_base_minerals
-}
+# 月产出折名义价（产出 × 玩家侧价格快照）。价格读落盘变量，不实时求价。
+gfm_vnom_energy_value = { add = value:gfm_pout_energy_value  multiply = gfm_px_player_energy }
+gfm_vnom_minerals_value = { add = value:gfm_pout_minerals_value  multiply = gfm_px_player_minerals }
+gfm_vnom_food_value = { add = value:gfm_pout_food_value  multiply = gfm_px_player_food }
+gfm_vnom_consumer_goods_value = { add = value:gfm_pout_consumer_goods_value  multiply = gfm_px_player_consumer_goods }
+gfm_vnom_alloys_value = { add = value:gfm_pout_alloys_value  multiply = gfm_px_player_alloys }
+gfm_vnom_volatile_motes_value = { add = value:gfm_pout_volatile_motes_value  multiply = gfm_px_player_volatile_motes }
+gfm_vnom_exotic_gases_value = { add = value:gfm_pout_exotic_gases_value  multiply = gfm_px_player_exotic_gases }
+gfm_vnom_rare_crystals_value = { add = value:gfm_pout_rare_crystals_value  multiply = gfm_px_player_rare_crystals }
+gfm_vnom_sr_living_metal_value = { add = value:gfm_pout_sr_living_metal_value  multiply = gfm_px_player_sr_living_metal }
+gfm_vnom_sr_zro_value = { add = value:gfm_pout_sr_zro_value  multiply = gfm_px_player_sr_zro }
+gfm_vnom_sr_dark_matter_value = { add = value:gfm_pout_sr_dark_matter_value  multiply = gfm_px_player_sr_dark_matter }
+gfm_vnom_nanites_value = { add = value:gfm_pout_nanites_value  multiply = gfm_px_player_nanites }
 
-gfm_vout_food_value = {
-	add = value:gfm_pout_food_value
-	multiply = @gfm_base_food
-}
-
-gfm_vout_consumer_goods_value = {
-	add = value:gfm_pout_consumer_goods_value
-	multiply = @gfm_base_consumer_goods
-}
-
-gfm_vout_alloys_value = {
-	add = value:gfm_pout_alloys_value
-	multiply = @gfm_base_alloys
-}
-
-# 二、月产出折名义价（产出 × 玩家侧市场价）。
-# 读落盘价格快照 gfm_px_player_*（不实时求价：定价当天快照已刷新为当月库存，
-# 实时求值库存差恒为零、价格恒等于基准价，名义会与实际永远相等）。
-gfm_vnom_energy_value = {
-	add = value:gfm_pout_energy_value
-	multiply = gfm_px_player_energy
-}
-
-gfm_vnom_minerals_value = {
-	add = value:gfm_pout_minerals_value
-	multiply = gfm_px_player_minerals
-}
-
-gfm_vnom_food_value = {
-	add = value:gfm_pout_food_value
-	multiply = gfm_px_player_food
-}
-
-gfm_vnom_consumer_goods_value = {
-	add = value:gfm_pout_consumer_goods_value
-	multiply = gfm_px_player_consumer_goods
-}
-
-gfm_vnom_alloys_value = {
-	add = value:gfm_pout_alloys_value
-	multiply = gfm_px_player_alloys
-}
-
-# 三、unity 按基准能源价折算
+# unity 按基准能源价折算。unity 无市场，直接读收支触发器。
 gfm_stats_unity_value = {
 	base = 0
 	complex_trigger_modifier = {
@@ -67,39 +40,4 @@ gfm_stats_unity_value = {
 		mode = add
 	}
 	multiply = @gfm_base_energy
-}
-
-# 实际 GDP（产出 × 基准价求和）
-gfm_stats_gdp_real_value = {
-	add = value:gfm_vout_energy_value
-	add = value:gfm_vout_minerals_value
-	add = value:gfm_vout_food_value
-	add = value:gfm_vout_consumer_goods_value
-	add = value:gfm_vout_alloys_value
-	add = value:gfm_stats_unity_value
-}
-
-# 名义 GDP（产出 × 玩家市场价求和）
-gfm_stats_gdp_nominal_value = {
-	add = value:gfm_vnom_energy_value
-	add = value:gfm_vnom_minerals_value
-	add = value:gfm_vnom_food_value
-	add = value:gfm_vnom_consumer_goods_value
-	add = value:gfm_vnom_alloys_value
-	add = value:gfm_stats_unity_value
-}
-
-# 实际 GDP 下限 1，防 CPI 除零。
-gfm_stats_gdp_real_floor_value = {
-	add = value:gfm_stats_gdp_real_value
-	min = 1
-}
-
-# CPI = 名义 ÷ 实际 × 100（乘法实现除法：×100 ÷ real）。
-gfm_cpi_value = {
-	add = value:gfm_stats_gdp_nominal_value
-	multiply = 100
-	divide = value:gfm_stats_gdp_real_floor_value
-	min = 0
-	max = @gfm_var_cap
 }
