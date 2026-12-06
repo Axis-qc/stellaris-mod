@@ -1,0 +1,69 @@
+# 深空接触局势
+# 由 lev.3501 玩家选择接受后开启，60 个月跑完
+# 跑完调 lev_deep_contact_grant 发放，并按首次完成给上限 +1
+# 玩家不能中途取消，abort_trigger 只兜国家消失
+
+situation_lev_deep_contact = {
+	picture = GFX_evt_wormhole
+	category = positive
+	situation_log_category = empire_concerns
+	initial_progress = 0
+
+	total_progress = {
+		base = 100
+	}
+
+	on_start = {
+	}
+
+	on_progress_complete = {
+		custom_tooltip = lev_deep_contact_complete_tt
+		hidden_effect = {
+			owner = {
+				lev_deep_contact_grant = yes
+			}
+		}
+		destroy_situation = this
+	}
+
+	on_fail = {
+	}
+
+	stages = {
+		stage_signal = {
+			icon = GFX_situation_stage_1
+			icon_background = GFX_situation_stage_frame_blue
+			section_weight = 33
+			custom_tooltip = lev_deep_contact_stage_signal_tt
+		}
+		stage_approach = {
+			icon = GFX_situation_stage_2
+			icon_background = GFX_situation_stage_frame_blue
+			section_weight = 33
+			custom_tooltip = lev_deep_contact_stage_approach_tt
+		}
+		stage_bond = {
+			icon = GFX_situation_stage_3
+			icon_background = GFX_situation_stage_frame_blue
+			section_weight = 34
+			custom_tooltip = lev_deep_contact_stage_bond_tt
+		}
+	}
+
+	# 5 年 = 60 个月走满 100 点
+	monthly_progress = {
+		base = 1.67
+	}
+
+	abort_trigger = {
+		NOT = {
+			exists = owner
+		}
+	}
+
+	on_abort = {
+		owner = {
+			remove_country_flag = lev_contact_in_progress
+		}
+	}
+}

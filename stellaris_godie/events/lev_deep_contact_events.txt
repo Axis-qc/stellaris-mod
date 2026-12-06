@@ -1,0 +1,157 @@
+# 深空接触事件链
+# lev.3500 隐藏抽取 → lev.3501 告知弹窗 → 接受则开局势 → 跑完走 lev_deep_contact_grant
+# lev.3502 发放（延迟 1 天等设计刷新）
+
+namespace = lev
+
+# 从池中不重复随机抽一只，存国家变量 lev_contact_active_type
+# 权重：未获取的每只等权 10，已获取的 factor = 0 剔除
+country_event = {
+	id = lev.3500
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_list = {
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_stellarite_unlocked }
+				set_variable = { which = lev_contact_active_type value = 1 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_drake_unlocked }
+				set_variable = { which = lev_contact_active_type value = 2 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_shard_unlocked }
+				set_variable = { which = lev_contact_active_type value = 3 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_wraith_unlocked }
+				set_variable = { which = lev_contact_active_type value = 4 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_toxic_god_unlocked }
+				set_variable = { which = lev_contact_active_type value = 5 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_dreadnought_unlocked }
+				set_variable = { which = lev_contact_active_type value = 6 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_scavenger_unlocked }
+				set_variable = { which = lev_contact_active_type value = 7 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_sphere_unlocked }
+				set_variable = { which = lev_contact_active_type value = 8 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_aquatic_unlocked }
+				set_variable = { which = lev_contact_active_type value = 9 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_voidspawn_unlocked }
+				set_variable = { which = lev_contact_active_type value = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_fortress_unlocked }
+				set_variable = { which = lev_contact_active_type value = 11 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_hive_unlocked }
+				set_variable = { which = lev_contact_active_type value = 12 }
+			}
+			10 = {
+				modifier = { factor = 0 has_country_flag = lev_tiyanki_unlocked }
+				set_variable = { which = lev_contact_active_type value = 13 }
+			}
+		}
+		country_event = { id = lev.3501 }
+	}
+}
+
+# 告知弹窗：抽到的是哪一只，接受则开局势
+country_event = {
+	id = lev.3501
+	is_triggered_only = yes
+	title = "lev.3501.name"
+	desc = "lev.3501.desc"
+	picture = GFX_evt_wormhole
+
+	option = {
+		name = "lev.3501.a"
+		set_country_flag = lev_contact_in_progress
+		start_situation = { type = situation_lev_deep_contact }
+	}
+
+	option = {
+		name = "lev.3501.b"
+		# 不接触：该只退回池子（不置 unlocked），不扣上限，资源不退，冷却保留
+		set_variable = { which = lev_contact_active_type value = 0 }
+	}
+}
+
+# 发放：局势跑完后由 lev_deep_contact_grant 延迟 1 天唤起
+country_event = {
+	id = lev.3502
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		remove_country_flag = lev_contact_in_progress
+
+		if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 1 } }
+			lev_grant_one = { TYPE = stellarite NAME = LEV_STELLARITE_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 2 } }
+			lev_grant_one = { TYPE = drake NAME = LEV_DRAKE_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 3 } }
+			lev_grant_one = { TYPE = shard NAME = LEV_SHARD_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 4 } }
+			lev_grant_one = { TYPE = wraith NAME = LEV_WRAITH_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 5 } }
+			lev_grant_one = { TYPE = toxic_god NAME = LEV_TOXIC_GOD_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 6 } }
+			lev_grant_one = { TYPE = dreadnought NAME = LEV_DREADNOUGHT_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 7 } }
+			lev_grant_one = { TYPE = scavenger NAME = LEV_SCAVENGER_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 8 } }
+			lev_grant_one = { TYPE = sphere NAME = LEV_SPHERE_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 9 } }
+			lev_grant_one = { TYPE = aquatic NAME = LEV_AQUATIC_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 10 } }
+			lev_grant_one = { TYPE = voidspawn NAME = LEV_VOIDSPAWN_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 11 } }
+			lev_grant_one = { TYPE = fortress NAME = LEV_FORTRESS_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 12 } }
+			lev_grant_one = { TYPE = hive NAME = LEV_HIVE_FLEET }
+		}
+		else_if = {
+			limit = { check_variable = { which = lev_contact_active_type value = 13 } }
+			lev_grant_one = { TYPE = tiyanki NAME = LEV_TIYANKI_FLEET }
+		}
+		set_variable = { which = lev_contact_active_type value = 0 }
+	}
+}

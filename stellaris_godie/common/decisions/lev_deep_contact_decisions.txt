@@ -1,0 +1,77 @@
+# 深空接触：利维坦唯一的正常获取入口
+# 只在首都显示，potential 用 is_capital = yes 挡住其余殖民地
+# 冷却与上限已满走 allow 不通过（决议仍可见，灰显），不是 potential 隐藏
+# decisions 没有 cooldown 字段，冷却靠 set_timed_country_flag 自己实现
+
+@lev_contact_cost_energy = 2000
+@lev_contact_cost_alloys = 200
+@lev_contact_cooldown_days = 720
+
+lev_deep_contact_decision = {
+	icon = decision_space_walk
+	owned_planets_only = yes
+
+	resources = {
+		category = decisions
+		cost = {
+			energy = @lev_contact_cost_energy
+			alloys = @lev_contact_cost_alloys
+		}
+	}
+
+	potential = {
+		is_capital = yes
+		exists = owner
+		owner = {
+			is_ai = no
+			host_has_dlc = "Leviathans Story Pack"
+		}
+	}
+
+	allow = {
+		custom_tooltip = {
+			fail_text = lev_contact_fail_cooldown
+			owner = {
+				NOT = { has_country_flag = lev_contact_cooldown }
+			}
+		}
+		custom_tooltip = {
+			fail_text = lev_contact_fail_in_progress
+			owner = {
+				NOT = { has_country_flag = lev_contact_in_progress }
+			}
+		}
+		custom_tooltip = {
+			fail_text = lev_contact_fail_cap
+			owner = {
+				# 已获取数 - 上限 < 0 即还有余量
+				check_variable_arithmetic = {
+					which = lev_obtained
+					subtract = lev_cap
+					value < 0
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = lev_contact_fail_empty
+			owner = {
+				# 池子抽干了也要挡住，否则 random_list 全为 factor = 0，行为不可预期
+				lev_has_available = yes
+			}
+		}
+	}
+
+	effect = {
+		owner = {
+			set_timed_country_flag = {
+				flag = lev_contact_cooldown
+				days = @lev_contact_cooldown_days
+			}
+			country_event = { id = lev.3500 }
+		}
+	}
+
+	ai_weight = {
+		weight = 0
+	}
+}

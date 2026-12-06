@@ -1,53 +1,5 @@
 namespace = lev
 
-# 开局选择窗：选定初始巨兽（本期只有噬星者，为后续多利维坦预留结构）
-country_event = {
-	id = lev.3202
-	is_triggered_only = yes
-	title = "lev.3202.name"
-	desc = "lev.3202.desc"
-	picture = GFX_evt_fleet_neutral
-	trigger = {
-		has_civic = lev_star_overlords
-		host_has_dlc = "Leviathans Story Pack"
-		NOT = {
-			has_country_flag = lev_stellarite_unlocked
-		}
-	}
-	option = {
-		name = "lev.3202.a"
-		country_event = {
-			id = lev.3200
-		}
-	}
-}
-
-# 发放（隐藏）：置 flag、刷设计、初始化变量
-country_event = {
-	id = lev.3200
-	hide_window = yes
-	is_triggered_only = yes
-	trigger = {
-		has_civic = lev_star_overlords
-		host_has_dlc = "Leviathans Story Pack"
-		NOT = {
-			has_country_flag = lev_stellarite_unlocked
-		}
-	}
-	immediate = {
-		# 顺序不能改：先置 flag，否则自动设计里不会有 lev_stellarite
-		set_country_flag = lev_stellarite_unlocked
-		refresh_auto_generated_ship_designs = yes
-		# 成长值初始化：每只利维坦独立，TYPE 决定变量名后缀
-		lev_growth_init = { TYPE = stellarite }
-		# 延迟 1 天，给设计生成留结算窗口
-		country_event = {
-			id = lev.3201
-			days = 1
-		}
-	}
-}
-
 # 折跃一艘到首都
 country_event = {
 	id = lev.3201

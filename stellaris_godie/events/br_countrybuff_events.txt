@@ -171,6 +171,30 @@ country_event = {
 			remove_ship_design = event_target:br_dominator
 			refresh_auto_generated_ship_designs = yes            #重新生成自动设计
 			set_country_flag = br_vars_initialized
+			# 利维坦上限：开局 1，另有理念与首次完成局势两条 +途径；已获取计数独立
+			set_variable = {
+				which = lev_cap
+				value = 1
+			}
+			set_variable = {
+				which = lev_obtained
+				value = 0
+			}
+			set_variable = {
+				which = lev_contact_active_type
+				value = 0
+			}
+			# 星海之国理念：上限 +99，等价于拿满池内全部，不必随新增利维坦改数字
+			if = {
+				limit = {
+					has_civic = lev_star_overlords
+				}
+				change_variable = {
+					which = lev_cap
+					value = 99
+				}
+			}
+			lev_cap_refresh = yes
 			set_variable = {
 				which = br_dominator_regen_charge
 				value = 3

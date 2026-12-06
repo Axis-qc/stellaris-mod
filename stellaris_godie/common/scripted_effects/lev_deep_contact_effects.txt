@@ -1,0 +1,143 @@
+# 利维坦上限显示刷新
+# 作用域：国家。上限变量变化后调用，同名 add 覆盖刷新即为同步
+# 条目不字段是 1，$VALUE$ 渲染 int(1/字段值)，故传入 1 ÷ 上限才显示上限
+lev_cap_refresh = {
+	set_variable = { which = lev_cap_show value = 1 }
+	divide_variable = { which = lev_cap_show value = lev_cap }
+	add_modifier = {
+		modifier = lev_leviathan_cap_status
+		days = -1
+		mult = lev_cap_show
+	}
+}
+
+# 深空接触结算发放
+# 作用域：国家。局势跑完后调用，按 lev_contact_active_type 分发
+# 每支先置 flag 再刷设计再初始化成长，顺序不能改
+lev_deep_contact_grant = {
+	# 首次跑完任意一只，上限 +1，兜住无理念玩家的硬顶 2
+	if = {
+		limit = {
+			NOT = { has_country_flag = lev_contact_bonus_granted }
+		}
+		set_country_flag = lev_contact_bonus_granted
+		change_variable = { which = lev_cap value = 1 }
+	}
+
+	if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 1 } }
+		set_country_flag = lev_stellarite_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 2 } }
+		set_country_flag = lev_drake_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 3 } }
+		set_country_flag = lev_shard_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 4 } }
+		set_country_flag = lev_wraith_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 5 } }
+		set_country_flag = lev_toxic_god_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 6 } }
+		set_country_flag = lev_dreadnought_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 7 } }
+		set_country_flag = lev_scavenger_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 8 } }
+		set_country_flag = lev_sphere_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 9 } }
+		set_country_flag = lev_aquatic_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 10 } }
+		set_country_flag = lev_voidspawn_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 11 } }
+		set_country_flag = lev_fortress_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 12 } }
+		set_country_flag = lev_hive_unlocked
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 13 } }
+		set_country_flag = lev_tiyanki_unlocked
+	}
+
+	refresh_auto_generated_ship_designs = yes
+
+	if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 1 } }
+		lev_growth_init = { TYPE = stellarite }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 2 } }
+		lev_growth_init = { TYPE = drake }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 3 } }
+		lev_growth_init = { TYPE = shard }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 4 } }
+		lev_growth_init = { TYPE = wraith }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 5 } }
+		lev_growth_init = { TYPE = toxic_god }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 6 } }
+		lev_growth_init = { TYPE = dreadnought }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 7 } }
+		lev_growth_init = { TYPE = scavenger }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 8 } }
+		lev_growth_init = { TYPE = sphere }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 9 } }
+		lev_growth_init = { TYPE = aquatic }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 10 } }
+		lev_growth_init = { TYPE = voidspawn }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 11 } }
+		lev_growth_init = { TYPE = fortress }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 12 } }
+		lev_growth_init = { TYPE = hive }
+	}
+	else_if = {
+		limit = { check_variable = { which = lev_contact_active_type value = 13 } }
+		lev_growth_init = { TYPE = tiyanki }
+	}
+
+	change_variable = { which = lev_obtained value = 1 }
+	lev_cap_refresh = yes
+
+	# 延迟 1 天，给 refresh_auto_generated_ship_designs 留结算窗口，否则 create_ship 取不到设计
+	country_event = {
+		id = lev.3502
+		days = 1
+	}
+}
