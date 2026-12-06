@@ -14,6 +14,8 @@
 @gfm_base_sr_living_metal = 20.0
 @gfm_base_sr_zro = 20.0
 @gfm_base_sr_dark_matter = 20.0
+# 原版 nanites 是 tradable = no，没有 market_price，这里按最稀有档给 20。
+@gfm_base_nanites = 20.0
 
 # 买卖价差用原版市场中介费，费率读 modifier:country_trade_fee，此处不定义常量。
 
@@ -71,7 +73,12 @@
 @gfm_cap_rate_80 = 0.8
 
 # 开局规模：市场太小则库销比失真，价格会直接顶到上下限。
-# 库存按 12 倍月消耗配比，企业家数按平民池 ÷ 5 类 ÷ 100 槽向上取整。
+# 库存按 12 倍月消耗配比。新星每类开 1 家厂，即每类 100 个岗位，人口填不满时由 gfm_firm_shut 逐月裁撤。
 @gfm_init_stock = 200
 @gfm_init_stock_cg = 100
-@gfm_init_firm_n = 3
+@gfm_init_firm_n = 1
+
+# 民间资源上限的月耗倍数：上限 = @gfm_pool_max_floor + 本倍数 × 玩家月消耗。
+# 资源不会无限堆积，经济规模越大容得越多；月耗为 0 的资源只剩兜底值。
+@gfm_pool_cap_months = 12
+@gfm_pool_max_floor = 5000
