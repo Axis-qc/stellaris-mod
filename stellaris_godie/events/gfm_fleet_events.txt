@@ -1,18 +1,107 @@
-# 银河自由市场 — 民间船队 · 开局刷船
+# 银河自由市场 — 民间船队事件
+# 开发结算在 gfm_dev_finish_effects.txt：手动走 gfm.320，自动入轨走 gfm.321。
 
 namespace = gfm
 
-# 开局为玩家刷一批民间船队：境内每个已开发矿点放一支。
-country_event = {
-	id = gfm.300
+# 手动开发回调：动作完成时触发。this = 行星，from = 开发船队。
+carrier_event = {
+	id = gfm.320
 	hide_window = yes
 	is_triggered_only = yes
 
 	trigger = {
-		is_ai = no
+		NOT = { has_modifier = gfm_dev_developed }
 	}
 
 	immediate = {
-		gfm_fleet_spawn_all = yes
+		# 船数在舰队作用域导出，行星变量再落一份给 multiplier 读。
+		from = {
+			export_trigger_value_to_variable = {
+				trigger = num_ships
+				variable = gfm_tmp_dev_n_f
+			}
+			save_event_target_as = gfm_dev_fleet
+		}
+		set_variable = { which = gfm_tmp_dev_n value = from.gfm_tmp_dev_n_f }
+		gfm_dev_finish_branch = yes
+		gfm_fleet_dwell_one = yes
+	}
+}
+
+# 自动开发：带派活 flag 的开发船入轨即结算，结算后清 flag。
+# 无 flag 的入轨（玩家手动移动）不触发开发，只走 gfm.322 驻留。
+# this = 舰队，from = 天体。
+fleet_event = {
+	id = gfm.321
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ship_size = gfm_hauler
+		has_fleet_flag = gfm_dev_order
+		from = {
+			has_harvestable_resources_trigger = yes
+			colonizable_planet = no
+			NOT = { has_deposit_for = shipclass_research_station }
+			NOT = { has_modifier = gfm_dev_developed }
+		}
+	}
+
+	immediate = {
+		remove_fleet_flag = gfm_dev_order
+		export_trigger_value_to_variable = {
+			trigger = num_ships
+			variable = gfm_tmp_dev_n_f
+		}
+		save_event_target_as = gfm_dev_fleet
+		from = {
+			set_variable = { which = gfm_tmp_dev_n value = prev.gfm_tmp_dev_n_f }
+			gfm_dev_finish_branch = yes
+			gfm_fleet_dwell_one = yes
+		}
+	}
+}
+
+# 入轨驻留：已开发过的天体（热潮 buff 挂着），船队入轨挂驻留加成，不结算开发。
+# this = 舰队，from = 天体。
+fleet_event = {
+	id = gfm.322
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ship_size = gfm_hauler
+		from = {
+			has_modifier = gfm_dev_developed
+		}
+	}
+
+	immediate = {
+		export_trigger_value_to_variable = {
+			trigger = num_ships
+			variable = gfm_tmp_dev_n_f
+		}
+		save_event_target_as = gfm_dev_fleet
+		from = {
+			set_variable = { which = gfm_tmp_dev_n value = prev.gfm_tmp_dev_n_f }
+			gfm_fleet_dwell_one = yes
+		}
+	}
+}
+
+# 离轨：卸掉驻留加成。this = 舰队，from = 天体。
+fleet_event = {
+	id = gfm.323
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ship_size = gfm_hauler
+	}
+
+	immediate = {
+		from = {
+			remove_modifier = gfm_fleet_dwell
+		}
 	}
 }

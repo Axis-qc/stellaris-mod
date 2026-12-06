@@ -1,6 +1,7 @@
-# 银河自由市场 — 民间开发的抽签与企业自主建设
+# 银河自由市场 — 民间开发：抽签抽中的类从企业账户扣开发费，给本类舰队补一艘开发船。
+# 实际开发由玩家用开发船动作执行，矿藏与加成在回调事件里落。
 
-# 开发一处矿藏：从该类企业账户扣 @gfm_dev_cost，钱直接消失不转给玩家。
+# 开发船的资金：从该类企业账户扣 @gfm_dev_cost，钱直接消失不转给玩家。
 # $PURSE$ = 企业账户后缀（energy/minerals/food/consumer_goods/alloys）。
 # 账户钱不够就不动工，企业财政自己约束。
 gfm_dev_one = {
@@ -55,109 +56,432 @@ gfm_dev_pay = {
 			NOT = { has_policy_flag = gfm_econ_mode_planned }
 			check_variable = { which = gfm_dev_roll_$FIRM$ value = 0 }
 		}
-		gfm_dev_one = { PURSE = $FIRM$ }
+		# 太空分支二抽一：0 = 造船（补开发船），1 = 派活（船队去开发新天体）。
+		random_list = {
+			50 = { set_variable = { which = gfm_dev_space_roll_$FIRM$ value = 0 } }
+			50 = { set_variable = { which = gfm_dev_space_roll_$FIRM$ value = 1 } }
+		}
+		if = {
+			limit = { check_variable = { which = gfm_dev_space_roll_$FIRM$ value = 0 } }
+			gfm_dev_one = { PURSE = $FIRM$ }
+		}
+		else = {
+			# 派活不扣企业的钱：开发费由玩家国库在结算时出。
+			set_variable = { which = gfm_tmp_dev_ok value = 1 }
+		}
 	}
 }
 
-# 太空开发：五类企业各自掏钱给自己那类资源刷矿藏、铺开采站。
-# 天体类型条件按类不同，只能逐类写；付钱与闸门走 gfm_dev_pay，此处只负责挑天体。
+# 新建一支开发船队：一艘 gfm_hauler，放在 $DEST$ 天体轨道上。
+# 作用域 = 国家。
+gfm_fleet_dev_spawn = {
+	create_fleet = {
+		name = GFM_DEV_FLEET_$FIRM$
+		settings = {
+			spawn_debris = no
+			garrison = no
+			can_upgrade = no
+			can_disband = no
+			can_change_composition = yes
+			can_change_leader = no
+			uses_naval_capacity = no
+			is_boss = no
+			ai_ignore_strength = no
+			is_ultra_boss = no
+		}
+		effect = {
+			set_owner = root
+			set_location = {
+				target = event_target:$DEST$
+				distance = 35
+				angle = random
+				direction = in_system
+			}
+			set_fleet_flag = gfm_civ_fleet
+			set_fleet_flag = gfm_civ_fleet_$FIRM$
+			create_ship = {
+				name = GFM_HAULER_DESIGN
+				random_existing_design = gfm_hauler
+			}
+		}
+	}
+}
+
+# 抽中太空开发后的造船：本类舰队已存在就补一艘，没有则新建一支。
+# 新队优先放在本类矿点轨道，找不到放首都。船数不设上限。
+# 作用域 = 国家。$FIRM$ = 企业后缀。
+gfm_fleet_dev_one = {
+	if = {
+		limit = {
+			any_owned_fleet = { has_fleet_flag = gfm_civ_fleet_$FIRM$ }
+		}
+		random_owned_fleet = {
+			limit = { has_fleet_flag = gfm_civ_fleet_$FIRM$ }
+			create_ship = {
+				name = GFM_HAULER_DESIGN
+				random_existing_design = gfm_hauler
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			any_planet_within_border = {
+				colonizable_planet = no
+				has_deposit_for = shipclass_mining_station
+				has_deposit = gfm_d_$FIRM$
+			}
+		}
+		random_planet_within_border = {
+			limit = {
+				colonizable_planet = no
+				has_deposit_for = shipclass_mining_station
+				has_deposit = gfm_d_$FIRM$
+			}
+			save_event_target_as = gfm_dev_spawn_dest
+		}
+		gfm_fleet_dev_spawn = { FIRM = $FIRM$ DEST = gfm_dev_spawn_dest }
+	}
+	else_if = {
+		limit = { exists = capital_scope }
+		capital_scope = { save_event_target_as = gfm_dev_spawn_dest }
+		gfm_fleet_dev_spawn = { FIRM = $FIRM$ DEST = gfm_dev_spawn_dest }
+	}
+}
+
+# 派活：本类开发队没有停留标志时就排一个新目标（未开发天体）。
+# 作用域 = 国家。$FIRM$ = 企业后缀。
+gfm_fleet_dev_order = {
+	random_owned_fleet = {
+		limit = {
+			has_fleet_flag = gfm_civ_fleet_$FIRM$
+			NOT = { has_fleet_flag = gfm_civ_dwell }
+		}
+		gfm_fleet_roam_one = { FIRM = $FIRM$ }
+	}
+}
+
+# 太空开发：五类各按太空二抽结果行事——造船或派活。
+# 造船走 gfm_dev_pay 内扣账户；派活不扣企业的钱，开发费由民间资源在结算时出。
+# 类标志：企业后缀 → 该队可开发的天体类别，roam 选点用。
 gfm_develop = {
-	# 能源
+	set_variable = { which = gfm_dev_class_energy value = 0 }
+	set_variable = { which = gfm_dev_class_minerals value = 0 }
+	set_variable = { which = gfm_dev_class_alloys value = 0 }
+	set_variable = { which = gfm_dev_class_consumer_goods value = 0 }
+	set_variable = { which = gfm_dev_class_food value = 0 }
+
 	gfm_dev_pay = { FIRM = energy }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
-		random_planet_within_border = {
-			limit = {
-				colonizable_planet = no
-				can_have_energy_deposits = yes
-				NOT = { has_deposit_for = shipclass_research_station }
-			}
-			add_deposit = gfm_d_energy
-			if = {
-				limit = { has_mining_station = no }
-				create_mining_station = { owner = root }
-			}
+		if = {
+			limit = { check_variable = { which = gfm_dev_space_roll_energy value = 0 } }
+			gfm_fleet_dev_one = { FIRM = energy }
+		}
+		else = {
+			set_variable = { which = gfm_dev_class_energy value = 1 }
+			gfm_fleet_dev_order = { FIRM = energy }
 		}
 	}
 
-	# 矿产
 	gfm_dev_pay = { FIRM = minerals }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
-		random_planet_within_border = {
-			limit = {
-				colonizable_planet = no
-				can_have_mineral_deposits = yes
-				NOT = { has_deposit_for = shipclass_research_station }
-			}
-			add_deposit = gfm_d_minerals
-			if = {
-				limit = { has_mining_station = no }
-				create_mining_station = { owner = root }
-			}
+		if = {
+			limit = { check_variable = { which = gfm_dev_space_roll_minerals value = 0 } }
+			gfm_fleet_dev_one = { FIRM = minerals }
+		}
+		else = {
+			set_variable = { which = gfm_dev_class_minerals value = 1 }
+			gfm_fleet_dev_order = { FIRM = minerals }
 		}
 	}
 
-	# 食物
 	gfm_dev_pay = { FIRM = food }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
-		random_planet_within_border = {
-			limit = {
-				colonizable_planet = no
-				can_have_food_deposits = yes
-				NOT = { has_deposit_for = shipclass_research_station }
-			}
-			add_deposit = gfm_d_food
-			if = {
-				limit = { has_mining_station = no }
-				create_mining_station = { owner = root }
-			}
+		if = {
+			limit = { check_variable = { which = gfm_dev_space_roll_food value = 0 } }
+			gfm_fleet_dev_one = { FIRM = food }
+		}
+		else = {
+			set_variable = { which = gfm_dev_class_food value = 1 }
+			gfm_fleet_dev_order = { FIRM = food }
 		}
 	}
 
-	# 消费品
 	gfm_dev_pay = { FIRM = consumer_goods }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
-		random_planet_within_border = {
-			limit = {
-				colonizable_planet = no
-				OR = {
-					is_planet_class = pc_gas_giant
-					is_planet_class = pc_toxic
-				}
-				NOT = { has_deposit_for = shipclass_research_station }
-			}
-			add_deposit = gfm_d_consumer_goods
-			if = {
-				limit = { has_mining_station = no }
-				create_mining_station = { owner = root }
-			}
+		if = {
+			limit = { check_variable = { which = gfm_dev_space_roll_consumer_goods value = 0 } }
+			gfm_fleet_dev_one = { FIRM = consumer_goods }
+		}
+		else = {
+			set_variable = { which = gfm_dev_class_consumer_goods value = 1 }
+			gfm_fleet_dev_order = { FIRM = consumer_goods }
 		}
 	}
 
-	# 合金
 	gfm_dev_pay = { FIRM = alloys }
 	if = {
 		limit = { check_variable = { which = gfm_tmp_dev_ok value = 1 } }
-		random_planet_within_border = {
-			limit = {
-				colonizable_planet = no
+		if = {
+			limit = { check_variable = { which = gfm_dev_space_roll_alloys value = 0 } }
+			gfm_fleet_dev_one = { FIRM = alloys }
+		}
+		else = {
+			set_variable = { which = gfm_dev_class_alloys value = 1 }
+			gfm_fleet_dev_order = { FIRM = alloys }
+		}
+	}
+}
+
+# ── 开发结算与船队派活（原 gfm_dev_finish_effects / gfm_fleet_effects 并入）──
+
+# 开发结算：扣民间资源、刷一层矿藏、补开采站、挂开发热潮。
+# 作用域 = 行星。要求 event_target:gfm_dev_fleet = 开发船队，gfm_tmp_dev_n = 船数已落行星变量。
+# $RES$ = 扣的资源名，$DEP$ = 矿藏键。
+gfm_dev_finish_one = {
+	event_target:gfm_dev_fleet.owner = { add_resource = { $RES$ = @gfm_dev_cost mult = -1 } }
+	add_deposit = $DEP$
+	if = {
+		limit = { has_mining_station = no }
+		create_mining_station = { owner = event_target:gfm_dev_fleet.owner }
+	}
+	add_modifier = {
+		modifier = gfm_dev_developed
+		months = @gfm_dev_buff_months
+		multiplier = gfm_tmp_dev_n
+	}
+}
+
+# 船队挂驻留加成：船数作倍率，驻留态（days = -1），离轨由 gfm.323 卸载。
+# 作用域 = 行星，要求 event_target:gfm_dev_fleet = 船队，gfm_tmp_dev_n = 船数已落行星变量。
+gfm_fleet_dwell_one = {
+	add_modifier = { modifier = gfm_fleet_dwell multiplier = gfm_tmp_dev_n days = -1 }
+}
+
+# 船数导出并落成行星变量。作用域 = 舰队（$P$ = 行星事件目标名）。
+# 注意：$P$ = prev 的参数替换在调用方作用域求值，prev 指回调用方而非预期行星，
+# 故两个调用事件各自内联导出与 set_variable，不用本效果。保留作参考。
+gfm_dev_finish_prep = {
+	export_trigger_value_to_variable = {
+		trigger = num_ships
+		variable = gfm_tmp_dev_n_f
+	}
+	$P$ = {
+		set_variable = { which = gfm_tmp_dev_n value = prev.gfm_tmp_dev_n_f }
+		save_event_target_as = gfm_dev_fleet
+	}
+}
+
+# 五类天体分支：查存量、走结算。作用域 = 行星，要求 event_target:gfm_dev_fleet 与行星船数变量就绪。
+gfm_dev_finish_branch = {
+	if = {
+		limit = {
+			OR = {
+				is_planet_class = pc_asteroid
+				is_planet_class = pc_barren
+				is_planet_class = pc_barren_cold
+			}
+			event_target:gfm_dev_fleet.owner = {
+				resource_stockpile_compare = {
+					resource = gfm_pool_minerals
+					value >= @gfm_dev_cost
+				}
+			}
+		}
+		gfm_dev_finish_one = { RES = gfm_pool_minerals DEP = gfm_d_minerals }
+	}
+	else_if = {
+		limit = {
+			is_planet_class = pc_molten
+			event_target:gfm_dev_fleet.owner = {
+				resource_stockpile_compare = {
+					resource = gfm_pool_alloys
+					value >= @gfm_dev_cost
+				}
+			}
+		}
+		gfm_dev_finish_one = { RES = gfm_pool_alloys DEP = gfm_d_alloys }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				is_planet_class = pc_broken
+				is_planet_class = pc_shattered
+				is_planet_class = pc_shattered_2
+				is_planet_class = pc_junk
+			}
+			event_target:gfm_dev_fleet.owner = {
+				resource_stockpile_compare = {
+					resource = gfm_pool_alloys
+					value >= @gfm_dev_cost
+				}
+			}
+		}
+		gfm_dev_finish_one = { RES = gfm_pool_alloys DEP = gfm_d_alloys }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				is_planet_class = pc_gas_giant
+				is_planet_class = pc_toxic
+			}
+			event_target:gfm_dev_fleet.owner = {
+				resource_stockpile_compare = {
+					resource = gfm_pool_consumer_goods
+					value >= @gfm_dev_cost
+				}
+			}
+		}
+		gfm_dev_finish_one = { RES = gfm_pool_consumer_goods DEP = gfm_d_consumer_goods }
+	}
+	else_if = {
+		limit = {
+			is_planet_class = pc_frozen
+			event_target:gfm_dev_fleet.owner = {
+				resource_stockpile_compare = {
+					resource = gfm_pool_food
+					value >= @gfm_dev_cost
+				}
+			}
+		}
+		gfm_dev_finish_one = { RES = gfm_pool_food DEP = gfm_d_food }
+	}
+	else_if = {
+		limit = {
+			event_target:gfm_dev_fleet.owner = {
+				resource_stockpile_compare = {
+					resource = gfm_pool_energy
+					value >= @gfm_dev_cost
+				}
+			}
+			NOT = {
 				OR = {
+					is_planet_class = pc_asteroid
+					is_planet_class = pc_barren
+					is_planet_class = pc_barren_cold
 					is_planet_class = pc_molten
 					is_planet_class = pc_broken
 					is_planet_class = pc_shattered
 					is_planet_class = pc_shattered_2
 					is_planet_class = pc_junk
+					is_planet_class = pc_gas_giant
+					is_planet_class = pc_toxic
+					is_planet_class = pc_frozen
 				}
-				NOT = { has_deposit_for = shipclass_research_station }
-			}
-			add_deposit = gfm_d_alloys
-			if = {
-				limit = { has_mining_station = no }
-				create_mining_station = { owner = root }
 			}
 		}
+		gfm_dev_finish_one = { RES = gfm_pool_energy DEP = gfm_d_energy }
+	}
+}
+
+# 银河自由市场 — 民间船队派活
+# 派活走 gfm_develop 的抽签链（gfm_fleet_dev_order），此处供手动全量派活备用。
+
+# 给船队派活：境内找一处与本队企业类相配、尚未开发的可采集天体，前往入轨。
+# 入轨后由 gfm.321 自动结算开发。gfm_civ_dwell 防止结算后反复重排。
+# $FIRM$ = 企业后缀，决定可开发的天体类别。作用域 = 舰队。
+# 类别映射（与结算分支对齐）：energy = 能源兜底类 / minerals = 小行星贫瘠系 / alloys = 熔融破碎系 /
+# consumer_goods = 气巨剧毒 / food = 冻结。
+gfm_fleet_roam_one = {
+	if = {
+		limit = {
+			NOT = { has_fleet_flag = gfm_civ_dwell }
+		}
+		owner = {
+			random_planet_within_border = {
+				limit = {
+					colonizable_planet = no
+					has_harvestable_resources_trigger = yes
+					NOT = { has_deposit_for = shipclass_research_station }
+					NOT = { has_modifier = gfm_dev_developed }
+					check_variable_arithmetic = { which = root.owner.gfm_pool_$FIRM$ value >= @gfm_dev_cost }
+					OR = {
+						AND = {
+							check_variable = { which = root.owner.gfm_dev_class_energy value = 1 }
+							NOT = {
+								OR = {
+									is_planet_class = pc_asteroid
+									is_planet_class = pc_barren
+									is_planet_class = pc_barren_cold
+									is_planet_class = pc_molten
+									is_planet_class = pc_broken
+									is_planet_class = pc_shattered
+									is_planet_class = pc_shattered_2
+									is_planet_class = pc_junk
+									is_planet_class = pc_gas_giant
+									is_planet_class = pc_toxic
+									is_planet_class = pc_frozen
+								}
+							}
+						}
+						AND = {
+							check_variable = { which = root.owner.gfm_dev_class_minerals value = 1 }
+							OR = {
+								is_planet_class = pc_asteroid
+								is_planet_class = pc_barren
+								is_planet_class = pc_barren_cold
+							}
+						}
+						AND = {
+							check_variable = { which = root.owner.gfm_dev_class_alloys value = 1 }
+							OR = {
+								is_planet_class = pc_molten
+								is_planet_class = pc_broken
+								is_planet_class = pc_shattered
+								is_planet_class = pc_shattered_2
+								is_planet_class = pc_junk
+							}
+						}
+						AND = {
+							check_variable = { which = root.owner.gfm_dev_class_consumer_goods value = 1 }
+							OR = {
+								is_planet_class = pc_gas_giant
+								is_planet_class = pc_toxic
+							}
+						}
+						AND = {
+							check_variable = { which = root.owner.gfm_dev_class_food value = 1 }
+							is_planet_class = pc_frozen
+						}
+					}
+				}
+				save_event_target_as = gfm_roam_dest
+			}
+		}
+		if = {
+			limit = { exists = event_target:gfm_roam_dest }
+			set_fleet_flag = gfm_dev_order
+			queue_actions = {
+				orbit_planet = event_target:gfm_roam_dest
+			}
+		}
+		set_timed_fleet_flag = { flag = gfm_civ_dwell days = 360 }
+	}
+}
+
+# 五类船队各自派活。作用域 = 玩家国家。
+gfm_fleet_roam_all = {
+	every_owned_fleet = {
+		limit = { has_fleet_flag = gfm_civ_fleet_energy }
+		gfm_fleet_roam_one = { FIRM = energy }
+	}
+	every_owned_fleet = {
+		limit = { has_fleet_flag = gfm_civ_fleet_minerals }
+		gfm_fleet_roam_one = { FIRM = minerals }
+	}
+	every_owned_fleet = {
+		limit = { has_fleet_flag = gfm_civ_fleet_food }
+		gfm_fleet_roam_one = { FIRM = food }
+	}
+	every_owned_fleet = {
+		limit = { has_fleet_flag = gfm_civ_fleet_consumer_goods }
+		gfm_fleet_roam_one = { FIRM = consumer_goods }
+	}
+	every_owned_fleet = {
+		limit = { has_fleet_flag = gfm_civ_fleet_alloys }
+		gfm_fleet_roam_one = { FIRM = alloys }
 	}
 }
