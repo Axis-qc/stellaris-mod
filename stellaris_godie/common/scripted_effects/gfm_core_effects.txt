@@ -37,9 +37,10 @@ gfm_liv_buff_one = {
 }
 
 # 单资源收储量，国家侧算一次。作用域 = 国家，结果落 gfm_pwv_$RES$。
+# 取月产出而不是净收入：净收入为负时收储量会变负，民间资源反而被倒扣。
 gfm_pw_one = {
 	export_trigger_value_to_variable = {
-		trigger = resource_income_compare
+		trigger = resource_revenue_compare
 		parameters = { resource = $RES$ }
 		variable = gfm_pwv_$RES$
 	}

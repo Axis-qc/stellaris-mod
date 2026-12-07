@@ -35,14 +35,20 @@ gfm_firm_snapshot = {
 # 单类的月度标志位清零。作用域 = 国家。
 # 无条件写入顺带保证变量有初值，避免 check_variable 读未定义变量刷报错。
 # 厂位合计也在这里归零，本月经 gfm.5 逐星累加，次日 gfm.6 才算缓冲。
+# 开张与关停标志已下放到行星级，由 gfm.6 就地清零，不在此处理。
 gfm_firm_flags_one = {
-	set_variable = { which = gfm_open_$FIRM$ value = 0 }
-	set_variable = { which = gfm_shut_$FIRM$ value = 0 }
 	set_variable = { which = gfm_dev_roll_$FIRM$ value = 0 }
 	set_variable = { which = gfm_fbuild_sum_$FIRM$ value = 0 }
 }
 
-# 本星某类企业家数兜底：新星首月各开 @gfm_init_firm_n 家，之后按盈亏增减。作用域 = 行星。
+# 单类开张与关停标志清零。作用域 = 行星，由 gfm.6 在 gfm_firm_expand 之前调用。
+# 标志是本星变量：每星每类每月各能开一家、关一家，星多的国家不会只轮到一颗星。
+gfm_firm_star_flags_one = {
+	set_variable = { which = gfm_open_$FIRM$ value = 0 }
+	set_variable = { which = gfm_shut_$FIRM$ value = 0 }
+}
+
+# 本星某类企业家数兜底：新星首月各开 @gfm_init_firm_n 家，之后按盈亏与空岗增减。作用域 = 行星。
 gfm_firm_n_default = {
 	if = {
 		limit = { NOT = { is_variable_set = gfm_firm_n_$FIRM$ } }
@@ -122,6 +128,7 @@ gfm_star_default = {
 	gfm_pw_default = { RES = sr_living_metal }
 	gfm_pw_default = { RES = sr_zro }
 	gfm_pw_default = { RES = sr_dark_matter }
+	gfm_pw_default = { RES = nanites }
 
 	gfm_firm_n_default = { FIRM = energy }
 	gfm_firm_n_default = { FIRM = minerals }
@@ -130,8 +137,8 @@ gfm_star_default = {
 	gfm_firm_n_default = { FIRM = alloys }
 }
 
-# 每月初清一次全国标志位，须在 gfm.4 最早处调用。
-# open/shut 保证全国每类每月最多开一家、关一家。
+# 每月初清一次国家标志位，须在 gfm.4 最早处调用。
+# 这里只剩开发抽签与厂位合计；开张与关停标志已下放行星级，由 gfm.6 清零。
 gfm_firm_flags_reset = {
 	gfm_firm_flags_one = { FIRM = energy }
 	gfm_firm_flags_one = { FIRM = minerals }
@@ -206,6 +213,14 @@ gfm_cap_one = {
 	multiply_variable = { which = gfm_cap_n_$FIRM$ value = gfm_tmp_capbudget }
 	divide_variable = { which = gfm_cap_n_$FIRM$ value = gfm_tmp_ntotal }
 	floor_variable = gfm_cap_n_$FIRM$
+	if = {
+		limit = {
+			is_capital = yes
+			check_variable = { which = gfm_firm_n_$FIRM$ value > 0 }
+			check_variable = { which = gfm_cap_n_$FIRM$ value < 1 }
+		}
+		set_variable = { which = gfm_cap_n_$FIRM$ value = 1 }
+	}
 }
 
 # 民间控制：按政策比例折算本星五类企业的槽位配额，写入 gfm_cap_n_* 供 gfm_d_industry 读。
@@ -245,6 +260,7 @@ gfm_cap_calc = {
 		set_variable = { which = gfm_cap_n_consumer_goods value = gfm_firm_n_consumer_goods }
 		set_variable = { which = gfm_cap_n_alloys value = gfm_firm_n_alloys }
 	}
+
 }
 
 # 负资产审计单类。作用域 = 国家，在 gfm.4 开头调用，读的是上月末结算后的余额。
@@ -269,24 +285,29 @@ gfm_firm_audit = {
 }
 
 # 企业关停单类。作用域 = 行星。
-# 条件：本类全国账户余额为负、本星至少两家、本月未开过厂、全国该类本月尚未关过。
-# 判余额本身而不是「余额减缓冲」：注资只把余额补到 0，缓冲差额仍为负，否则玩家付了钱企业照样倒。
-# 每星每类保底一家：归零后没有岗位就没有收支，流量恒为 0，再也不会重新开张。
-# 关厂退还办厂成本，与扩产扣款对称，否则账户留在负值再也回不来。
-# 自动补助档在此把关厂后的负余额由国库补到 0，企业照常倒闭，只是账被抹平。
+# 两条路径，每月每类最多走一条：亏损关厂退还办厂成本，空岗裁撤只减家数不动账户。
+# 空岗裁撤要求平民池不足 100，否则新厂当月无人在岗会被当成空岗。
+# 首都每类保底一家，其余星允许缩到 0 家。
+# 判余额本身而不是「余额减缓冲」：注资只把余额补到 0，按差额判会照样倒。
 gfm_firm_shut = {
+	set_variable = { which = gfm_tmp_halfslots value = gfm_cap_n_$FIRM$ }
+	multiply_variable = { which = gfm_tmp_halfslots value = 50 }
+
 	if = {
 		limit = {
 			owner = { check_variable = { which = gfm_firm_account_$FIRM$ value < 0 } }
-			check_variable = { which = gfm_firm_n_$FIRM$ value > 1 }
-			owner = { check_variable = { which = gfm_shut_$FIRM$ value = 0 } }
-			owner = { check_variable = { which = gfm_open_$FIRM$ value = 0 } }
+			OR = {
+				is_capital = no
+				check_variable = { which = gfm_firm_n_$FIRM$ value > 1 }
+			}
+			check_variable = { which = gfm_shut_$FIRM$ value = 0 }
+			check_variable = { which = gfm_open_$FIRM$ value = 0 }
 		}
 		subtract_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
 		owner = {
 			change_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash }
-			set_variable = { which = gfm_shut_$FIRM$ value = 1 }
 		}
+		set_variable = { which = gfm_shut_$FIRM$ value = 1 }
 		if = {
 			limit = {
 				owner = { has_policy_flag = gfm_subsidy_auto }
@@ -300,10 +321,27 @@ gfm_firm_shut = {
 			}
 		}
 	}
+	else_if = {
+		limit = {
+			owner = { check_variable = { which = gfm_cap_rate value = 0 } }
+			check_variable = { which = gfm_cap_n_$FIRM$ value > 0 }
+			check_variable = { which = gfm_fw_$FIRM$ value < gfm_tmp_halfslots }
+			check_variable = { which = gfm_pop_civ value < 100 }
+			OR = {
+				is_capital = no
+				check_variable = { which = gfm_firm_n_$FIRM$ value > 1 }
+			}
+			check_variable = { which = gfm_shut_$FIRM$ value = 0 }
+			check_variable = { which = gfm_open_$FIRM$ value = 0 }
+		}
+		subtract_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
+		set_variable = { which = gfm_shut_$FIRM$ value = 1 }
+	}
 }
 
 # 企业开张单类。作用域 = 行星。
-# 条件：自由放任档、本月抽中行星扩张、本类全国盈利、本星有闲置平民、扣掉缓冲仍够办厂钱。
+# 条件：非计划经济、本月抽中行星扩张、本星有闲置平民、扣掉缓冲仍够办厂钱、本星本月未开未关。
+# 不判本类盈利：0 家时没有岗位就没有收支，流量恒为 0，判盈利会让企业永远开不回来。
 # 抽中太空的类由 gfm_develop 在 gfm.4 刷矿藏，两边互斥。
 gfm_firm_open = {
 	set_variable = { which = gfm_tmp_cushion value = owner.gfm_firm_account_$FIRM$ }
@@ -312,16 +350,16 @@ gfm_firm_open = {
 		limit = {
 			owner = { NOT = { has_policy_flag = gfm_econ_mode_planned } }
 			owner = { check_variable = { which = gfm_dev_roll_$FIRM$ value = 1 } }
-			owner = { check_variable = { which = gfm_firm_flow_$FIRM$ value > 0 } }
-			owner = { check_variable = { which = gfm_open_$FIRM$ value = 0 } }
+			check_variable = { which = gfm_open_$FIRM$ value = 0 }
+			check_variable = { which = gfm_shut_$FIRM$ value = 0 }
 			check_variable = { which = gfm_pop_civ value >= 100 }
 			check_variable = { which = gfm_tmp_cushion value >= @gfm_firm_setup_cash }
 		}
 		change_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
 		owner = {
 			subtract_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash }
-			set_variable = { which = gfm_open_$FIRM$ value = 1 }
 		}
+		set_variable = { which = gfm_open_$FIRM$ value = 1 }
 	}
 }
 
