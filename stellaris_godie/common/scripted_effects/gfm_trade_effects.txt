@@ -4,7 +4,7 @@
 gfm_do_buy = {
 	set_variable = { which = gfm_tmp_cost value = gfm_ui_price_buy }
 	multiply_variable = { which = gfm_tmp_cost value = gfm_amount }
-	gfm_clamp = { VAR = gfm_tmp_cost MIN = 0 MAX = 1000000 }
+	gfm_clamp = { VAR = gfm_tmp_cost MIN = 0 MAX = @gfm_var_cap }
 	round_variable_to_closest = { which = gfm_tmp_cost value = 1 }
 	add_resource = { trade = -1 mult = gfm_tmp_cost }
 
@@ -76,7 +76,7 @@ gfm_do_buy = {
 gfm_do_sell = {
 	set_variable = { which = gfm_tmp_gain value = gfm_ui_price_sell }
 	multiply_variable = { which = gfm_tmp_gain value = gfm_amount }
-	gfm_clamp = { VAR = gfm_tmp_gain MIN = 0 MAX = 1000000 }
+	gfm_clamp = { VAR = gfm_tmp_gain MIN = 0 MAX = @gfm_var_cap }
 	round_variable_to_closest = { which = gfm_tmp_gain value = 1 }
 
 	if = {
@@ -293,8 +293,8 @@ gfm_settle_one = {
 		multiply_variable = { which = gfm_ord_cost value = gfm_ord_$N$_amt }
 		# 内联封顶：settle_one 已在第 4 层，再调 gfm_clamp 即第 5 层触顶。
 		if = {
-			limit = { check_variable = { which = gfm_ord_cost value > 1000000 } }
-			set_variable = { which = gfm_ord_cost value = 1000000 }
+			limit = { check_variable = { which = gfm_ord_cost value > @gfm_var_cap } }
+			set_variable = { which = gfm_ord_cost value = @gfm_var_cap }
 		}
 		# 取整到 0.01 而非 1：trade 允许小数，按整数取整会把单价不足 1 的小额成交抹成 0 而不扣钱。
 		round_variable_to_closest = { which = gfm_ord_cost value = 0.01 }
@@ -312,8 +312,8 @@ gfm_settle_one = {
 		multiply_variable = { which = gfm_ord_gain value = gfm_ord_$N$_amt }
 		# 内联封顶，理由同上。
 		if = {
-			limit = { check_variable = { which = gfm_ord_gain value > 1000000 } }
-			set_variable = { which = gfm_ord_gain value = 1000000 }
+			limit = { check_variable = { which = gfm_ord_gain value > @gfm_var_cap } }
+			set_variable = { which = gfm_ord_gain value = @gfm_var_cap }
 		}
 		# 取整理由同买入方向。
 		round_variable_to_closest = { which = gfm_ord_gain value = 0.01 }

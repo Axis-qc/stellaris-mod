@@ -24,12 +24,6 @@ gfm_set_amount_10000 = {
 # 把当前交易资源设为 $ID$，随后全量重算。
 gfm_select_res = {
 	set_variable = { which = gfm_selected value = $ID$ }
-	# 编辑面板与市场共享同一选择：面板开着时，点中栏行即改面板里的资源。
-	if = {
-		limit = { check_variable = { which = gfm_ordedit_active value = 1 } }
-		set_variable = { which = gfm_ordedit_res value = $ID$ }
-		gfm_ed_refresh = yes
-	}
 	gfm_recalc_all = yes
 }
 
