@@ -1,0 +1,47 @@
+# 银河自由市场 — 开发船必需组件
+# 原版推进器与反应堆都用 ship_uses_*_components 系列触发器锁舰种，自定义舰种装不上。
+# 这里复制原版 corvette 档，只把 potential 换成 is_ship_size，数值照抄原版不改。
+
+# 复制自 SHIP_THRUSTER_1：power -10、造价合金 3。
+utility_component_template = {
+	key = "GFM_HAULER_THRUSTER"
+	size = small
+	icon = "GFX_ship_part_thruster_1"
+	icon_frame = 1
+	power = -10
+	resources = {
+		category = ship_components
+		cost = { alloys = 3 }
+	}
+
+	modifier = { }
+
+	prerequisites = { "tech_thrusters_1" }
+	component_set = "thruster_components"
+	potential = { is_ship_size = gfm_hauler }
+
+	ai_weight = { weight = 1 }
+}
+
+# 复制自 CORVETTE_FISSION_REACTOR：power 75、造价合金 10、维护电 0.10 合金 0.01。
+utility_component_template = {
+	key = "GFM_HAULER_REACTOR"
+	size = small
+	icon = "GFX_ship_part_reactor_1"
+	icon_frame = 1
+	power = 75
+	resources = {
+		category = ship_components
+		cost = { alloys = 10 }
+		upkeep = {
+			energy = 0.10
+			alloys = 0.01
+		}
+	}
+
+	prerequisites = { "tech_fission_power" }
+	component_set = "power_core"
+	potential = { is_ship_size = gfm_hauler }
+
+	ai_weight = { weight = 1 }
+}

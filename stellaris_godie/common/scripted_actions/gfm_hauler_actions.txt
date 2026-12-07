@@ -1,0 +1,37 @@
+# 银河自由市场 — 开发船动作：按钮入口与回调，扣费与刷矿藏在回调事件里做
+
+gfm_hauler_dev = {
+	user_scope = fleet
+	scope = planet
+
+	button_visible = { always = yes }
+
+	possible = {
+		custom_tooltip = {
+			fail_text = GFM_HAULER_DEV_FAIL
+			has_harvestable_resources_trigger = yes
+		}
+		custom_tooltip = {
+			fail_text = GFM_HAULER_DEV_COLONIZABLE_FAIL
+			colonizable_planet = no
+		}
+		custom_tooltip = {
+			fail_text = GFM_HAULER_DEV_RESEARCH_FAIL
+			NOT = { has_deposit_for = shipclass_research_station }
+		}
+		custom_tooltip = {
+			fail_text = GFM_HAULER_DEV_DEVELOPED_FAIL
+			NOT = { has_modifier = gfm_dev_developed }
+		}
+	}
+
+	on_completed = gfm_hauler_dev_done
+
+	activity_key = gfm_hauler_dev_activity
+	context_menu_name = gfm_hauler_dev
+	required_progress = @gfm_dev_progress
+	progress_activity_key = gfm_hauler_dev_progress
+	required_progress_key = GFM_HAULER_DEV_REQUIRED
+	cooldown = @gfm_dev_cooldown
+	slot = 5
+}
