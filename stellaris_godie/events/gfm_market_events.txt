@@ -27,9 +27,6 @@ namespace = gfm
 @gfm_liv_amen_t8 = 800
 @gfm_liv_amen_t10 = 1000
 
-# 单星每月可持有的份数上限，防止异常目标值把 upkeep 推到失控。
-@gfm_liv_n_max = 200
-
 # 开局：兜底规模倍率、播种 5 个民间资源。
 # AI 市场待接入，暂用 is_ai = no 挡掉：没有闸门时 AI 会挂矿藏并跑到民生扣货，却缺 gfm.4 的定价与 fbuf。
 country_event = {
@@ -108,6 +105,8 @@ country_event = {
 	}
 
 	immediate = {
+		gfm_ord_ensure = yes
+		# 老存档没有 on_game_start 机会，月度这里补建订单槽变量，否则界面整列空白。
 		# 先同步政策档位：上限比例 gfm_cap_rate 要参与乘法，必须先落成数值；
 		# 读档后若 on_policy_changed 与年度脉冲都还没跑过，这个变量是未定义的。
 		country_event = { id = gfm.100 }
@@ -124,6 +123,9 @@ country_event = {
 		gfm_develop = yes
 		# 逐星导出人口、岗位、档位与本星厂位，计算推迟到次日。
 		gfm_firm_monthly = yes
+		# 本国 GDP 与占比每月刷新：市场窗口随时打开都是当月数据，不吃 AI 分片的三个月轮转。
+		# 统计已并入市场窗口，故一次性把库存、占比、排行页也刷好，不再依赖开窗事件。
+		gfm_stats_open = yes
 	}
 }
 
@@ -293,8 +295,8 @@ carrier_event = {
 		else = {
 			subtract_variable = { which = gfm_liv_amen_n value = 1 }
 		}
-		gfm_clamp = { VAR = gfm_liv_house_n MIN = 0 MAX = @gfm_liv_n_max }
-		gfm_clamp = { VAR = gfm_liv_amen_n MIN = 0 MAX = @gfm_liv_n_max }
+		gfm_clamp = { VAR = gfm_liv_house_n MIN = 0 MAX = @gfm_var_cap }
+		gfm_clamp = { VAR = gfm_liv_amen_n MIN = 0 MAX = @gfm_var_cap }
 
 		# 民间控制配额：读本星人口与五类家数，折算成矿藏要用的槽位倍数。
 		gfm_cap_calc = yes
@@ -336,8 +338,14 @@ carrier_event = {
 		gfm_firm_settle_one = { FIRM = consumer_goods }
 		gfm_firm_settle_one = { FIRM = alloys }
 
-		# 扩产与关停：本星该类企业赚钱且还有闲置平民就开一家，亏钱就关一家。
+		# 扩产与关停：本星有闲置平民且账户够钱就开一家，余额为负或岗位空置过半就关一家。
+		# 开张与关停标志是本星变量，每月清零一次，故每星每类每月各能开一家、关一家。
 		# gfm_fbuf_* 由 gfm.7 按月重算，此处读的是上月资产门槛，容差一个月。
+		gfm_firm_star_flags_one = { FIRM = energy }
+		gfm_firm_star_flags_one = { FIRM = minerals }
+		gfm_firm_star_flags_one = { FIRM = food }
+		gfm_firm_star_flags_one = { FIRM = consumer_goods }
+		gfm_firm_star_flags_one = { FIRM = alloys }
 		gfm_firm_expand = yes
 
 		# 本星企业面板要显示的家数、在岗与毛利，由矿藏 tooltip 直读。
@@ -649,30 +657,5 @@ country_event = {
 
 	option = {
 		name = gfm_subsidy_ask_refuse
-	}
-}
-
-# 打开经济统计窗口（custom_gui 事件窗口）。
-# 触发：market_view 国内市场说明框「经济统计」按钮。
-# 关闭：GUI 里名为 close 的可见按钮承担，option 仅引擎必需项，default_hide_option = yes 隐藏。
-# 不要给 option 写 custom_gui = "close"，引擎找不到该 guiType 会报错。
-# 事件 ID 只能是 namespace.数字。
-country_event = {
-	id = gfm.999
-	title = GFM_STATS_TITLE
-	desc = GFM_STATS_DESC
-	diplomatic = yes
-	custom_gui = "gfm_stats_view"
-	is_triggered_only = yes
-	force_open = yes
-
-	immediate = {
-		gfm_stats_open = yes
-	}
-
-	option = {
-		name = GFM_STATS_CLOSE_X
-		default_hide_option = yes
-		ai_chance = { factor = 1 }
 	}
 }

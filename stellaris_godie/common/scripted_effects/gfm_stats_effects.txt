@@ -1,9 +1,9 @@
 # 银河自由市场 — 经济统计面板（GDP、CPI、排行）
 
-# 国家 GDP 计算：12 资源折价落盘 → 求和得实际 GDP → 乘以价格倍数得名义 → CPI。
+# 国家 GDP 计算：12 资源与 unity 折价落盘 → 求和得实际与名义 GDP → CPI。
 # 全部用脚本变量算，script_values 只提供单层折价公式（见 gfm_stats_values.txt）。
 gfm_stats_calc = {
-	# 一、12 资源月产出折基准价落盘
+	# 一、12 资源与 unity 月产出折基准价落盘
 	set_variable = { which = gfm_vout_energy value = value:gfm_vout_energy_value }
 	set_variable = { which = gfm_vout_minerals value = value:gfm_vout_minerals_value }
 	set_variable = { which = gfm_vout_food value = value:gfm_vout_food_value }
@@ -18,14 +18,22 @@ gfm_stats_calc = {
 	set_variable = { which = gfm_vout_nanites value = value:gfm_vout_nanites_value }
 	set_variable = { which = gfm_vout_unity value = value:gfm_stats_unity_value }
 
-	# 二、名义折价落盘（12 资源，读玩家侧价格快照）
+	# 二、名义折价落盘（12 资源与 unity，读玩家侧价格快照）
 	set_variable = { which = gfm_vnom_energy value = value:gfm_vnom_energy_value }
 	set_variable = { which = gfm_vnom_minerals value = value:gfm_vnom_minerals_value }
 	set_variable = { which = gfm_vnom_food value = value:gfm_vnom_food_value }
 	set_variable = { which = gfm_vnom_consumer_goods value = value:gfm_vnom_consumer_goods_value }
 	set_variable = { which = gfm_vnom_alloys value = value:gfm_vnom_alloys_value }
+	set_variable = { which = gfm_vnom_volatile_motes value = value:gfm_vnom_volatile_motes_value }
+	set_variable = { which = gfm_vnom_exotic_gases value = value:gfm_vnom_exotic_gases_value }
+	set_variable = { which = gfm_vnom_rare_crystals value = value:gfm_vnom_rare_crystals_value }
+	set_variable = { which = gfm_vnom_sr_living_metal value = value:gfm_vnom_sr_living_metal_value }
+	set_variable = { which = gfm_vnom_sr_zro value = value:gfm_vnom_sr_zro_value }
+	set_variable = { which = gfm_vnom_sr_dark_matter value = value:gfm_vnom_sr_dark_matter_value }
+	set_variable = { which = gfm_vnom_nanites value = value:gfm_vnom_nanites_value }
+	set_variable = { which = gfm_vnom_unity value = value:gfm_stats_unity_value }
 
-	# 三、实际 GDP = 12 资源 + unity 折价之和
+	# 三、实际 GDP = 12 资源与 unity 折价之和
 	set_variable = { which = gfm_gdp_real value = gfm_vout_energy }
 	change_variable = { which = gfm_gdp_real value = gfm_vout_minerals }
 	change_variable = { which = gfm_gdp_real value = gfm_vout_food }
@@ -42,7 +50,24 @@ gfm_stats_calc = {
 	gfm_clamp = { VAR = gfm_gdp_real MIN = 0 MAX = @gfm_var_cap }
 	round_variable_to_closest = { which = gfm_gdp_real value = 1 }
 
-	# 四、末项 = 100 - 前 11 项格数之和，保证 12 项精确合计 100
+	# 四、名义 GDP = 同 12 资源与 unity 按玩家侧价格折价，与实 GDP 逐项对应。
+	set_variable = { which = gfm_gdp_nominal value = gfm_vnom_energy }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_minerals }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_food }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_consumer_goods }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_alloys }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_volatile_motes }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_exotic_gases }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_rare_crystals }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_sr_living_metal }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_sr_zro }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_sr_dark_matter }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_nanites }
+	change_variable = { which = gfm_gdp_nominal value = gfm_vnom_unity }
+	gfm_clamp = { VAR = gfm_gdp_nominal MIN = 0 MAX = @gfm_var_cap }
+	round_variable_to_closest = { which = gfm_gdp_nominal value = 1 }
+
+	# 五、末项 = 100 - 前 11 项格数之和，保证 12 项精确合计 100
 	set_variable = { which = gfm_share_nsum11 value = gfm_share_n_energy }
 	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_minerals }
 	change_variable = { which = gfm_share_nsum11 value = gfm_share_n_consumer_goods }
@@ -58,7 +83,7 @@ gfm_stats_calc = {
 	change_variable = { which = gfm_share_n_sr_dark_matter value = gfm_share_nsum11 }
 	multiply_variable = { which = gfm_share_n_sr_dark_matter value = -1 }
 
-# 五、CPI = 名义 ÷ 实际 × 100（先乘后除保精度，实际 GDP 已钳到 ≥0，除零单独护）
+# 六、CPI = 名义 ÷ 实际 × 100（先乘后除保精度，实际 GDP 已钳到 ≥0，除零单独护）
 	set_variable = { which = gfm_cpi value = 0 }
 	if = {
 		limit = { check_variable = { which = gfm_gdp_real value > 0 } }
@@ -267,7 +292,7 @@ gfm_stats_fill_page_4 = {
 }
 
 # 占比计算：全部在效果层用脚本变量算，不依赖嵌套 script_value 做除法。
-# 步骤：11 资源折价落盘 → 求和成总值 → 每项 ×10000 ÷ 总值得基点 → 前缀累计。
+# 步骤：12 资源折价落盘 → 求和成总值 → 每项 ×10000 ÷ 总值得基点 → 前缀累计。
 # 累计末项强制 10000，保证占比条 100 格全被覆盖。
 gfm_stats_share_calc = {
 	# 一、总值 = 12 资源折价之和（不含 unity）
@@ -485,7 +510,7 @@ gfm_stats_galactic = {
 	}
 }
 
-# 11 资源库存导出（资源总览「存量」列，原版 export effect）。
+# 12 资源库存导出（资源总览「存量」列，原版 export effect）。
 gfm_stats_export_stock = {
 	export_resource_stockpile_to_variable = { resource = energy variable = gfm_stock_energy }
 	export_resource_stockpile_to_variable = { resource = minerals variable = gfm_stock_minerals }
