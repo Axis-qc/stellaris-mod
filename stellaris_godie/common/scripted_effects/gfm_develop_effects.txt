@@ -467,3 +467,69 @@ gfm_dev_finish_one = {
 gfm_fleet_dwell_one = {
 	add_modifier = { modifier = gfm_fleet_dwell multiplier = gfm_tmp_dev_n days = -1 }
 }
+
+# ============================================================
+# 五、太空经营收益
+# ============================================================
+
+# 船队入轨开工：挂工作 flag、月数清零、起 30 天自循环。作用域 = 舰队。
+# 月数 gfm_fleet_month 由 gfm.324 每 30 天加一，离轨时按它乘船数结算。
+# 已在工作态则直接返回，避免重复入轨把已累计的月数清零。
+gfm_dev_income_start = {
+	if = {
+		limit = { NOT = { has_fleet_flag = gfm_dev_working } }
+		set_fleet_flag = gfm_dev_working
+		set_variable = { which = gfm_fleet_month value = 0 }
+		fleet_event = { id = gfm.324 days = 30 }
+	}
+}
+
+# 按船队的企业 flag 分派结算，无匹配则清干净不留残余。作用域 = 舰队。
+gfm_dev_income_branch = {
+	if = {
+		limit = { has_fleet_flag = gfm_civ_fleet_energy }
+		gfm_dev_income_settle = { FIRM = energy }
+	}
+	else_if = {
+		limit = { has_fleet_flag = gfm_civ_fleet_minerals }
+		gfm_dev_income_settle = { FIRM = minerals }
+	}
+	else_if = {
+		limit = { has_fleet_flag = gfm_civ_fleet_food }
+		gfm_dev_income_settle = { FIRM = food }
+	}
+	else_if = {
+		limit = { has_fleet_flag = gfm_civ_fleet_consumer_goods }
+		gfm_dev_income_settle = { FIRM = consumer_goods }
+	}
+	else_if = {
+		limit = { has_fleet_flag = gfm_civ_fleet_alloys }
+		gfm_dev_income_settle = { FIRM = alloys }
+	}
+	else = {
+		remove_fleet_flag = gfm_dev_working
+		clear_variable = gfm_fleet_month
+		clear_variable = gfm_fleet_ship_n
+	}
+}
+
+# 单类收益入账：驻留月数 × 船数 × 货值折数 × 本月货价，记进企业账户。作用域 = 舰队。
+# $FIRM$ = 企业后缀，同时是资源名，价格读 gfm_px_player_<资源>。
+# 船数在结算时现读，入轨后新加的船也能算进收益。
+gfm_dev_income_settle = {
+	export_trigger_value_to_variable = {
+		trigger = num_ships
+		variable = gfm_fleet_ship_n
+	}
+	set_variable = { which = gfm_fleet_pay value = gfm_fleet_month }
+	multiply_variable = { which = gfm_fleet_pay value = gfm_fleet_ship_n }
+	multiply_variable = { which = gfm_fleet_pay value = @gfm_dev_ship_yield }
+	multiply_variable = { which = gfm_fleet_pay value = owner.gfm_px_player_$FIRM$ }
+	owner = {
+		change_variable = { which = gfm_firm_account_$FIRM$ value = prev.gfm_fleet_pay }
+	}
+	remove_fleet_flag = gfm_dev_working
+	clear_variable = gfm_fleet_month
+	clear_variable = gfm_fleet_ship_n
+	clear_variable = gfm_fleet_pay
+}

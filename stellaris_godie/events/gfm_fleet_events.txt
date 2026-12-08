@@ -25,6 +25,7 @@ carrier_event = {
 		set_variable = { which = gfm_tmp_dev_n value = from.gfm_tmp_dev_n_f }
 		gfm_dev_finish_branch = yes
 		gfm_fleet_dwell_one = yes
+		from = { gfm_dev_income_start = yes }
 	}
 }
 
@@ -58,6 +59,7 @@ fleet_event = {
 			gfm_dev_finish_branch = yes
 			gfm_fleet_dwell_one = yes
 		}
+		gfm_dev_income_start = yes
 	}
 }
 
@@ -85,10 +87,11 @@ fleet_event = {
 			set_variable = { which = gfm_tmp_dev_n value = prev.gfm_tmp_dev_n_f }
 			gfm_fleet_dwell_one = yes
 		}
+		gfm_dev_income_start = yes
 	}
 }
 
-# 离轨：卸掉驻留加成。this = 舰队，from = 天体。
+# 离轨：卸掉驻留加成，按累计驻留月数结算太空经营收益。this = 舰队，from = 天体。
 fleet_event = {
 	id = gfm.323
 	hide_window = yes
@@ -101,6 +104,30 @@ fleet_event = {
 	immediate = {
 		from = {
 			remove_modifier = gfm_fleet_dwell
+		}
+		if = {
+			limit = { has_fleet_flag = gfm_dev_working }
+			gfm_dev_income_branch = yes
+		}
+	}
+}
+
+# 太空经营收益计数：入轨起 30 天一轮，每轮月数加一，满 12 轮停。
+# flag 被离轨清掉后 trigger 恒假，循环自然终止。this = 舰队。
+fleet_event = {
+	id = gfm.324
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_fleet_flag = gfm_dev_working
+	}
+
+	immediate = {
+		change_variable = { which = gfm_fleet_month value = 1 }
+		if = {
+			limit = { check_variable = { which = gfm_fleet_month value < 12 } }
+			fleet_event = { id = gfm.324 days = 30 }
 		}
 	}
 }
