@@ -270,16 +270,106 @@ country_event = {
                     }
                 }
             }
+            #船坞
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = shipyard
+                        nor = {
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 300
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = shipyard
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = shipyard
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = shipyard
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = shipyard
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = shipyard
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = shipyard
+                }
+                root = {
+                    add_resource = {
+                        alloys = -300
+                    }
+                }
+            }
+
             #锚地
             if = {
                 limit = {
                     this = {
                         has_starbase_module = anchorage
                         nor = {
-                            has_starbase_module = shipyard
-                            has_starbase_module = beastport
-                            has_starbase_module = hatchery
-                            has_starbase_building = naval_logistics_office
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 300
                         }
                     }
                 }
@@ -307,323 +397,113 @@ country_event = {
                     slot = 6
                     module = anchorage
                 }
-                set_starbase_building = {
-                    slot = 1
-                    building = naval_logistics_office
-                }
-                set_starbase_building = {
-                    slot = 2
-                    building = resource_silo
-                }
-                set_starbase_building = {
-                    slot = 3
-                    building = hydroponics_bay
-                }
                 root = {
                     add_resource = {
-                        influence = -10
-                    }
-                    add_resource = {
-                        alloys = -1000
+                        alloys = -300
                     }
                 }
             }
-            #全船坞
-            if = {
-                limit = {
-                    this = {
-                        has_starbase_module = shipyard
-                        nor = {
-                            has_starbase_module = anchorage
-                            has_starbase_module = beastport
-                            has_starbase_module = hatchery
-                            has_starbase_building = fleet_academy
-                        }
-                    }
 
-                }
-                set_starbase_module = {
-                    slot = 1
-                    module = shipyard
-                }
-                set_starbase_module = {
-                    slot = 2
-                    module = shipyard
-                }
-                set_starbase_module = {
-                    slot = 3
-                    module = shipyard
-                }
-                set_starbase_module = {
-                    slot = 4
-                    module = shipyard
-                }
-                set_starbase_module = {
-                    slot = 5
-                    module = shipyard
-                }
-                set_starbase_module = {
-                    slot = 6
-                    module = shipyard
-                }
-                set_starbase_building = {
-                    slot = 1
-                    building = fleet_academy
-                }
-                set_starbase_building = {
-                    slot = 2
-                    building = resource_silo
-                }
-                if = {
-                    limit = {
-                        root = {
-                            has_technology = tech_titans
-                        }
-                    }
-                    set_starbase_building = {
-                        slot = 3
-                        building = capital_yards
-                    }
-                }
-                if = {
-                    limit = {
-                        root = {
-                            or = {
-                                has_technology = tech_juggernaut
-                                has_technology = tech_colossus
-                            }
-                        }
-                    }
-                    set_starbase_building = {
-                        slot = 4
-                        building = capital_yards
-                    }
-                }
-                root = {
-                    add_resource = {
-                        influence = -10
-                    }
-                    add_resource = {
-                        alloys = -1000
-                    }
-                }
-            }
-            #动能炮
+            #兽坞
             if = {
                 limit = {
                     this = {
-                        has_starbase_module = gun_battery
+                        has_starbase_module = beastport
                         nor = {
-                            has_starbase_module = anchorage
-                            has_starbase_module = shipyard
-                            has_starbase_module = beastport
-                            has_starbase_module = hatchery
-                            has_starbase_building = target_uplink_computer
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 300
                         }
                     }
                 }
                 set_starbase_module = {
                     slot = 1
-                    module = gun_battery
+                    module = beastport
                 }
                 set_starbase_module = {
                     slot = 2
-                    module = gun_battery
+                    module = beastport
                 }
                 set_starbase_module = {
                     slot = 3
-                    module = gun_battery
+                    module = beastport
                 }
                 set_starbase_module = {
                     slot = 4
-                    module = gun_battery
+                    module = beastport
                 }
                 set_starbase_module = {
                     slot = 5
-                    module = gun_battery
+                    module = beastport
                 }
                 set_starbase_module = {
                     slot = 6
-                    module = gun_battery
-                }
-                set_starbase_building = {
-                    slot = 1
-                    building = target_uplink_computer
-                }
-                set_starbase_building = {
-                    slot = 2
-                    building = resource_silo
-                }
-                if = {
-                    limit = {
-                        root = {
-                            has_technology = tech_titans
-                        }
-                    }
-                    set_starbase_building = {
-                        slot = 3
-                        building = capital_yards
-                    }
-                }
-                if = {
-                    limit = {
-                        root = {
-                            or = {
-                                has_technology = tech_juggernaut
-                                has_technology = tech_colossus
-                            }
-                        }
-                    }
-                    set_starbase_building = {
-                        slot = 4
-                        building = capital_yards
-                    }
+                    module = beastport
                 }
                 root = {
                     add_resource = {
-                        influence = -10
-                    }
-                    add_resource = {
-                        alloys = -1000
+                        alloys = -300
                     }
                 }
             }
-            #机库
-            if = {
-                limit = {
-                    this = {
-                        has_starbase_module = hangar_bay
-                        nor = {
-                            has_starbase_module = gun_battery
-                            has_starbase_module = anchorage
-                            has_starbase_module = shipyard
-                            has_starbase_module = beastport
-                            has_starbase_module = hatchery
-                            has_starbase_building = target_uplink_computer
-                        }
-                    }
 
-                }
-                set_starbase_module = {
-                    slot = 1
-                    module = hangar_bay
-                }
-                set_starbase_module = {
-                    slot = 2
-                    module = hangar_bay
-                }
-                set_starbase_module = {
-                    slot = 3
-                    module = hangar_bay
-                }
-                set_starbase_module = {
-                    slot = 4
-                    module = hangar_bay
-                }
-                set_starbase_module = {
-                    slot = 5
-                    module = hangar_bay
-                }
-                set_starbase_module = {
-                    slot = 6
-                    module = hangar_bay
-                }
-                set_starbase_building = {
-                    slot = 1
-                    building = target_uplink_computer
-                }
-                set_starbase_building = {
-                    slot = 2
-                    building = resource_silo
-                }
-                root = {
-                    add_resource = {
-                        influence = -10
-                    }
-                    add_resource = {
-                        alloys = -1000
-                    }
-                }
-            }
-            #远古
-            if = {
-                limit = {
-                    this = {
-                        has_starbase_module = archaeo_rampart
-                        nor = {
-                            has_starbase_module = hangar_bay
-                            has_starbase_module = gun_battery
-                            has_starbase_module = anchorage
-                            has_starbase_module = shipyard
-                            has_starbase_module = beastport
-                            has_starbase_module = hatchery
-                        }
-                    }
-                }
-                set_starbase_module = {
-                    slot = 1
-                    module = archaeo_rampart
-                }
-                set_starbase_module = {
-                    slot = 2
-                    module = archaeo_rampart
-                }
-                set_starbase_module = {
-                    slot = 3
-                    module = archaeo_rampart
-                }
-                set_starbase_module = {
-                    slot = 4
-                    module = archaeo_rampart
-                }
-                set_starbase_module = {
-                    slot = 5
-                    module = archaeo_rampart
-                }
-                set_starbase_module = {
-                    slot = 6
-                    module = archaeo_rampart
-                }
-                set_starbase_building = {
-                    slot = 1
-                    building = target_uplink_computer
-                }
-                set_starbase_building = {
-                    slot = 2
-                    building = resource_silo
-                }
-                if = {
-                    limit = {
-                        root = {
-                            has_technology = tech_archaeo_overcharger
-                        }
-                    }
-                    set_starbase_building = {
-                        slot = 3
-                        building = archaeo_overcharger
-                    }
-                }
-                root = {
-                    add_resource = {
-                        influence = -10
-                    }
-                    add_resource = {
-                        alloys = -2000
-                    }
-                }
-            }
-            #贸易
+            #贸易中心
             if = {
                 limit = {
                     this = {
                         has_starbase_module = trading_hub
                         nor = {
-                            has_starbase_module = hangar_bay
-                            has_starbase_module = gun_battery
-                            has_starbase_module = anchorage
-                            has_starbase_module = shipyard
-                            has_starbase_module = beastport
-                            has_starbase_module = hatchery
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 300
                         }
                     }
                 }
@@ -651,19 +531,1219 @@ country_event = {
                     slot = 6
                     module = trading_hub
                 }
-                set_starbase_building = {
-                    slot = 1
-                    building = resource_silo
-                }
                 root = {
                     add_resource = {
-                        influence = -10
-                    }
-                    add_resource = {
-                        alloys = -500
+                        alloys = -300
                     }
                 }
             }
+
+            #探测阵列
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = detection_array
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 600
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = detection_array
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = detection_array
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = detection_array
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = detection_array
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = detection_array
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = detection_array
+                }
+                root = {
+                    add_resource = {
+                        alloys = -600
+                    }
+                }
+            }
+
+            #航天采矿湾
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = astromining_bay
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 150
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = astromining_bay
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = astromining_bay
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = astromining_bay
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = astromining_bay
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = astromining_bay
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = astromining_bay
+                }
+                root = {
+                    add_resource = {
+                        alloys = -150
+                    }
+                }
+            }
+
+            #太阳能电池板
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = solar_panel_network
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 300
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = solar_panel_network
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = solar_panel_network
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = solar_panel_network
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = solar_panel_network
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = solar_panel_network
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = solar_panel_network
+                }
+                root = {
+                    add_resource = {
+                        alloys = -300
+                    }
+                }
+            }
+
+            #远古壁垒
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = archaeo_rampart
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 300
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = archaeo_rampart
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = archaeo_rampart
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = archaeo_rampart
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = archaeo_rampart
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = archaeo_rampart
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = archaeo_rampart
+                }
+                root = {
+                    add_resource = {
+                        alloys = -300
+                    }
+                }
+            }
+
+            #生态园储箱
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = vivarium_tank
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 300
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = vivarium_tank
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = vivarium_tank
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = vivarium_tank
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = vivarium_tank
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = vivarium_tank
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = vivarium_tank
+                }
+                root = {
+                    add_resource = {
+                        alloys = -300
+                    }
+                }
+            }
+
+            #变形虫机库
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_amoeba_hangar_bay
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_amoeba_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_amoeba_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_amoeba_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_amoeba_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_amoeba_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_amoeba_hangar_bay
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #远古机库
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_archaeo_hangar_bay
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_archaeo_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_archaeo_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_archaeo_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_archaeo_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_archaeo_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_archaeo_hangar_bay
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #远古激光炮阵
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_archaeo_laser_battery
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_archaeo_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_archaeo_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_archaeo_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_archaeo_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_archaeo_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_archaeo_laser_battery
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #远古物质投射炮阵
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_archaeo_mass_driver_battery
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_archaeo_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_archaeo_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_archaeo_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_archaeo_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_archaeo_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_archaeo_mass_driver_battery
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #机库
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_hangar_bay
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_hangar_bay
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #激光炮阵
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_laser_battery
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_laser_battery
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_laser_battery
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #物质投射炮阵
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_mass_driver_battery
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_mass_driver_battery
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_mass_driver_battery
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #粒子发射炮阵
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_particle_launcher
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_particle_launcher
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_particle_launcher
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_particle_launcher
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_particle_launcher
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_particle_launcher
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_particle_launcher
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #灵能机库
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_psionic_hangar_bay
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_psionic_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_psionic_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_psionic_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_psionic_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_psionic_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_psionic_hangar_bay
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #灵能鱼雷
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_psionic_torpedo
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_psionic_torpedo
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_psionic_torpedo
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_psionic_torpedo
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_psionic_torpedo
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_psionic_torpedo
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_psionic_torpedo
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #天灾导弹炮阵
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_scourge_missile_battery
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_scourge_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_scourge_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_scourge_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_scourge_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_scourge_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_scourge_missile_battery
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #虫群机库
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_swarm_hangar_bay
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarmer_missile_battery count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_swarm_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_swarm_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_swarm_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_swarm_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_swarm_hangar_bay
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_swarm_hangar_bay
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
+            #虫群导弹炮阵
+            if = {
+                limit = {
+                    this = {
+                        has_starbase_module = starbase_swarmer_missile_battery
+                        nor = {
+                            count_starbase_modules = { type = shipyard count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = anchorage count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = beastport count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = trading_hub count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = detection_array count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = astromining_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = solar_panel_network count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = archaeo_rampart count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = vivarium_tank count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_amoeba_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_archaeo_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_laser_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_mass_driver_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_particle_launcher count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_hangar_bay count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_psionic_torpedo count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_scourge_missile_battery count > 0 include_being_constructed = yes }
+                            count_starbase_modules = { type = starbase_swarm_hangar_bay count > 0 include_being_constructed = yes }
+                        }
+                    }
+                    root = {
+                        resource_stockpile_compare = {
+                            resource = alloys
+                            value >= 720
+                        }
+                    }
+                }
+                set_starbase_module = {
+                    slot = 1
+                    module = starbase_swarmer_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 2
+                    module = starbase_swarmer_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 3
+                    module = starbase_swarmer_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 4
+                    module = starbase_swarmer_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 5
+                    module = starbase_swarmer_missile_battery
+                }
+                set_starbase_module = {
+                    slot = 6
+                    module = starbase_swarmer_missile_battery
+                }
+                root = {
+                    add_resource = {
+                        alloys = -720
+                    }
+                }
+            }
+
         }
     }
 }
