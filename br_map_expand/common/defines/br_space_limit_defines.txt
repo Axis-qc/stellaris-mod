@@ -1,0 +1,21 @@
+# 系统边界放大。
+#
+# 引擎算外半径的公式（CGalacticObject::CalculateRadius）：
+#   内半径 = 该星系最远行星距离 + SYSTEM_INNER_RADIUS_OFFSET
+#   内半径 = max(内半径, SYSTEM_MIN_INNER_RADIUS)
+#   外半径 = 内半径 + SYSTEM_OUTER_RADIUS_OFFSET
+#
+# 原版两个偏移是 30 / 100，小星系外半径只有 250 左右
+NGameplay = {
+	SYSTEM_INNER_RADIUS_OFFSET = 500
+	SYSTEM_OUTER_RADIUS_OFFSET = 200
+}
+
+# 外半径超过原版告警线（600）会刷 error.log，抬到 1500。
+NGraphics = {
+	CELESTIAL_WARNING_COORDINATE_VALUE = 9000
+}
+
+NCamera = {
+	SYSTEM_FAR_PLANE_DISTANCE_BASE = 200000.0
+}
