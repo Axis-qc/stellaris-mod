@@ -1,0 +1,241 @@
+namespace = brm
+
+# 舰船合成升星：船入队时按同一 design 与同一星级合成
+# on_ship_enter_fleet 作用域：This/root = 舰队，from = 刚入队的船
+# 入队船 brm_keeper 一路升级；六档从低到高顺序处理，每档只合一组
+
+fleet_event = {
+    id = brm.1
+    hide_window = yes
+    is_triggered_only = yes
+
+    immediate = {
+        from = {
+            save_event_target_as = brm_keeper
+            design = {
+                save_event_target_as = brm_design
+            }
+        }
+
+        # 无星 ×3 → 1星
+        if = {
+            limit = {
+                event_target:brm_keeper = {
+                    NOT = { is_variable_set = br_merge_star }
+                }
+                count_owned_ship = {
+                    limit = {
+                        design = { is_same_value = event_target:brm_design }
+                        NOT = { is_variable_set = br_merge_star }
+                    }
+                    count >= 3
+                }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    NOT = { is_variable_set = br_merge_star }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    NOT = { is_variable_set = br_merge_star }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            event_target:brm_keeper = {
+                set_variable = { which = br_merge_star value = 1 }
+                add_modifier = { modifier = br_merge_star_1 days = -1 }
+            }
+        }
+
+        # 1星 ×3 → 2星
+        if = {
+            limit = {
+                event_target:brm_keeper = {
+                    check_variable = { which = br_merge_star value = 1 }
+                }
+                count_owned_ship = {
+                    limit = {
+                        design = { is_same_value = event_target:brm_design }
+                        check_variable = { which = br_merge_star value = 1 }
+                    }
+                    count >= 3
+                }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 1 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 1 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            event_target:brm_keeper = {
+                remove_modifier = br_merge_star_1
+                set_variable = { which = br_merge_star value = 2 }
+                add_modifier = { modifier = br_merge_star_2 days = -1 }
+            }
+        }
+
+        # 2星 ×3 → 3星
+        if = {
+            limit = {
+                event_target:brm_keeper = {
+                    check_variable = { which = br_merge_star value = 2 }
+                }
+                count_owned_ship = {
+                    limit = {
+                        design = { is_same_value = event_target:brm_design }
+                        check_variable = { which = br_merge_star value = 2 }
+                    }
+                    count >= 3
+                }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 2 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 2 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            event_target:brm_keeper = {
+                remove_modifier = br_merge_star_2
+                set_variable = { which = br_merge_star value = 3 }
+                add_modifier = { modifier = br_merge_star_3 days = -1 }
+            }
+        }
+
+        # 3星 ×3 → 4星
+        if = {
+            limit = {
+                event_target:brm_keeper = {
+                    check_variable = { which = br_merge_star value = 3 }
+                }
+                count_owned_ship = {
+                    limit = {
+                        design = { is_same_value = event_target:brm_design }
+                        check_variable = { which = br_merge_star value = 3 }
+                    }
+                    count >= 3
+                }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 3 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 3 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            event_target:brm_keeper = {
+                remove_modifier = br_merge_star_3
+                set_variable = { which = br_merge_star value = 4 }
+                add_modifier = { modifier = br_merge_star_4 days = -1 }
+            }
+        }
+
+        # 4星 ×3 → 5星
+        if = {
+            limit = {
+                event_target:brm_keeper = {
+                    check_variable = { which = br_merge_star value = 4 }
+                }
+                count_owned_ship = {
+                    limit = {
+                        design = { is_same_value = event_target:brm_design }
+                        check_variable = { which = br_merge_star value = 4 }
+                    }
+                    count >= 3
+                }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 4 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 4 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            event_target:brm_keeper = {
+                remove_modifier = br_merge_star_4
+                set_variable = { which = br_merge_star value = 5 }
+                add_modifier = { modifier = br_merge_star_5 days = -1 }
+            }
+        }
+
+        # 5星 ×3 → 6星（满星，之后不再合成）
+        if = {
+            limit = {
+                event_target:brm_keeper = {
+                    check_variable = { which = br_merge_star value = 5 }
+                }
+                count_owned_ship = {
+                    limit = {
+                        design = { is_same_value = event_target:brm_design }
+                        check_variable = { which = br_merge_star value = 5 }
+                    }
+                    count >= 3
+                }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 5 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            random_owned_ship = {
+                limit = {
+                    design = { is_same_value = event_target:brm_design }
+                    check_variable = { which = br_merge_star value = 5 }
+                    NOT = { is_same_value = event_target:brm_keeper }
+                }
+                delete_ship = { target = this kill_leader = no }
+            }
+            event_target:brm_keeper = {
+                remove_modifier = br_merge_star_5
+                set_variable = { which = br_merge_star value = 6 }
+                add_modifier = { modifier = br_merge_star_6 days = -1 }
+            }
+        }
+    }
+}
