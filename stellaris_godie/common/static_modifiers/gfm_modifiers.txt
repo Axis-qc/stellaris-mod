@@ -1,7 +1,5 @@
-# 银河自由市场 — 船队修正
-# 开发热潮：舰队开发过的天体，开采站产出提升一段时间。基础值 0.05，实际效果乘 multiplier（开发时船数）。
-# 船队驻留：船停在非殖民天体轨道上就给该天体轨道矿藏产出加成，每船基础 @gfm_fleet_bonus_value，
-# 挂载时乘船数，船离轨即卸。
+# 银河自由市场 — 船队修正；挂载时一律用 multiplier = 船数放大，基础值是每艘船的量。
+# gfm_dev_developed 给开发过的天体、gfm_fleet_dwell 给货船驻留的天体、gfm_liner_* 四种给客轮到访的殖民地。
 
 gfm_dev_developed = {
 	station_gatherers_produces_mult = 0.05
@@ -11,4 +9,68 @@ gfm_dev_developed = {
 gfm_fleet_dwell = {
 	station_gatherers_produces_mult = @gfm_fleet_bonus_value
 	icon = "gfx/interface/icons/planet_modifiers/pm_mining_station.dds"
+}
+
+gfm_liner_jobs = {
+	planet_jobs_produces_mult = 0.02
+	icon = "gfx/interface/icons/planet_modifiers/pm_luxuries.dds"
+}
+
+gfm_liner_growth = {
+	logistic_growth_mult = 0.05
+	planet_pop_assembly_mult = 0.05
+	icon = "gfx/interface/icons/planet_modifiers/pm_overgrowth.dds"
+}
+
+gfm_liner_happy = {
+	pop_happiness = 0.03
+	icon = "gfx/interface/icons/planet_modifiers/pm_ocean_paradise.dds"
+}
+
+gfm_liner_stab = {
+	planet_stability_add = 3
+	icon = "gfx/interface/icons/planet_modifiers/pm_celebration_of_ideals.dds"
+}
+
+# 企业总部岗位效率：原版 jobs_bonus_workforce_mult 封装没写 show_only_custom_tooltip，会把展开的三条 pop 级键一起显示，这里自建一份只显示一行。
+
+gfm_hq_energy = {
+	custom_tooltip = gfm_d_firm_energy_jobs_tt
+	show_only_custom_tooltip = yes
+	pop_technician_bonus_workforce_mult = 1
+	pop_technician_drone_bonus_workforce_mult = 1
+	pop_low_tech_technician_bonus_workforce_mult = 1
+}
+
+gfm_hq_minerals = {
+	custom_tooltip = gfm_d_firm_minerals_jobs_tt
+	show_only_custom_tooltip = yes
+	pop_miner_bonus_workforce_mult = 1
+	pop_mining_drone_bonus_workforce_mult = 1
+	pop_low_tech_miner_bonus_workforce_mult = 1
+}
+
+gfm_hq_food = {
+	custom_tooltip = gfm_d_firm_food_jobs_tt
+	show_only_custom_tooltip = yes
+	pop_farmer_bonus_workforce_mult = 1
+	pop_agri_drone_bonus_workforce_mult = 1
+	pop_low_tech_farmer_bonus_workforce_mult = 1
+}
+
+gfm_hq_consumer_goods = {
+	custom_tooltip = gfm_d_firm_consumer_goods_jobs_tt
+	show_only_custom_tooltip = yes
+	pop_artisan_bonus_workforce_mult = 1
+	pop_artisan_drone_bonus_workforce_mult = 1
+	pop_low_tech_laborer_bonus_workforce_mult = 1
+}
+
+gfm_hq_alloys = {
+	custom_tooltip = gfm_d_firm_alloys_jobs_tt
+	show_only_custom_tooltip = yes
+	pop_foundry_bonus_workforce_mult = 1
+	pop_fabricator_bonus_workforce_mult = 1
+	pop_alloy_drone_bonus_workforce_mult = 1
+	pop_low_tech_laborer_bonus_workforce_mult = 1
 }

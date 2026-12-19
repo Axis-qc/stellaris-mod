@@ -1,6 +1,6 @@
 # 银河自由市场 — 民间企业账户的月度结算
 # 账户余额 gfm_firm_account_* 与本月流量 gfm_firm_flow_* 是国家变量，行星作用域读它们必须走 owner。
-# 企业家数 gfm_firm_n_* 与本星配额 gfm_cap_n_* 是行星变量，国家作用域读不到。
+# 企业家数 gfm_firm_n_* 是从企业矿藏层数导出的行星变量镜像，国家作用域读不到。
 
 # 本月净流量 = 期末余额 − 期初余额，即本月毛利减厂房费的结果。作用域 = 国家。
 gfm_firm_flow = {
@@ -34,11 +34,24 @@ gfm_firm_snapshot = {
 
 # 单类的月度标志位清零。作用域 = 国家。
 # 无条件写入顺带保证变量有初值，避免 check_variable 读未定义变量刷报错。
-# 厂位合计也在这里归零，本月经 gfm.5 逐星累加，次日 gfm.6 才算缓冲。
 # 开张与关停标志已下放到行星级，由 gfm.6 就地清零，不在此处理。
 gfm_firm_flags_one = {
 	set_variable = { which = gfm_dev_roll_$FIRM$ value = 0 }
+}
+
+# 单类月度累加器清零：厂位合计与全国厂房费合计。作用域 = 国家。
+gfm_firm_sum_reset_one = {
 	set_variable = { which = gfm_fbuild_sum_$FIRM$ value = 0 }
+	set_variable = { which = gfm_foh_sum_$FIRM$ value = 0 }
+}
+
+# gfm.4 读完上月的厂位与厂房费合计后调用，本月经 gfm.5 累厂位、gfm.6 累厂房费，次日 gfm.7 才算缓冲。
+gfm_firm_sum_reset = {
+	gfm_firm_sum_reset_one = { FIRM = energy }
+	gfm_firm_sum_reset_one = { FIRM = minerals }
+	gfm_firm_sum_reset_one = { FIRM = food }
+	gfm_firm_sum_reset_one = { FIRM = consumer_goods }
+	gfm_firm_sum_reset_one = { FIRM = alloys }
 }
 
 # 单类开张与关停标志清零。作用域 = 行星，由 gfm.6 在 gfm_firm_expand 之前调用。
@@ -48,12 +61,49 @@ gfm_firm_star_flags_one = {
 	set_variable = { which = gfm_shut_$FIRM$ value = 0 }
 }
 
-# 本星某类企业家数兜底：新星首月各开 @gfm_init_firm_n 家，之后按盈亏与空岗增减。作用域 = 行星。
-gfm_firm_n_default = {
-	if = {
-		limit = { NOT = { is_variable_set = gfm_firm_n_$FIRM$ } }
-		set_variable = { which = gfm_firm_n_$FIRM$ value = @gfm_init_firm_n }
+# 本星某类家数从企业矿藏层数导出，层数即家数。作用域 = 行星。
+# 真相源是矿藏层，本变量只是当月判定用的读取镜像，由 gfm.5 每月刷新。
+gfm_firm_n_sync = {
+	export_trigger_value_to_variable = {
+		trigger = count_deposits
+		parameters = { type = gfm_d_firm_$FIRM$ }
+		variable = gfm_firm_n_$FIRM$
 	}
+}
+
+# 一颗星每类最多一个企业总部：老存档里叠了多层的，只留一层。作用域 = 行星。
+gfm_firm_hq_trim_one = {
+	while = {
+		limit = { count_deposits = { type = gfm_d_firm_$FIRM$ count > 1 } }
+		remove_deposit = gfm_d_firm_$FIRM$
+	}
+}
+
+gfm_firm_hq_trim_all = {
+	gfm_firm_hq_trim_one = { FIRM = energy }
+	gfm_firm_hq_trim_one = { FIRM = minerals }
+	gfm_firm_hq_trim_one = { FIRM = food }
+	gfm_firm_hq_trim_one = { FIRM = consumer_goods }
+	gfm_firm_hq_trim_one = { FIRM = alloys }
+}
+
+# 单类企业总部的岗位效率加成 = 本星对应原版岗位在岗人口 × @gfm_hq_bonus，封顶 @gfm_hq_bonus_max。
+# 作用域 = 行星，由 gfm.5 在导出 gfm_fw_$FIRM$ 之后调用。
+gfm_fhb_one = {
+	set_variable = { which = gfm_fhb_$FIRM$ value = gfm_fw_$FIRM$ }
+	multiply_variable = { which = gfm_fhb_$FIRM$ value = @gfm_hq_bonus }
+	if = {
+		limit = { check_variable = { which = gfm_fhb_$FIRM$ value > @gfm_hq_bonus_max } }
+		set_variable = { which = gfm_fhb_$FIRM$ value = @gfm_hq_bonus_max }
+	}
+}
+
+gfm_fhb_all = {
+	gfm_fhb_one = { FIRM = energy }
+	gfm_fhb_one = { FIRM = minerals }
+	gfm_fhb_one = { FIRM = food }
+	gfm_fhb_one = { FIRM = consumer_goods }
+	gfm_fhb_one = { FIRM = alloys }
 }
 
 # 单颗星的变量兜底：铺矿藏、补零值、定企业家数。作用域 = 行星，由 gfm.5 每月调用。
@@ -85,28 +135,6 @@ gfm_star_default = {
 		limit = { NOT = { is_variable_set = gfm_liv_fa } }
 		set_variable = { which = gfm_liv_fa value = 0 }
 	}
-	# 供养倍率兜底为 0：矿藏的人口层 upkeep 与人口组 buff 都拿它当乘数。
-	if = {
-		limit = { NOT = { is_variable_set = gfm_poplv_ruler } }
-		set_variable = { which = gfm_poplv_ruler value = 0 }
-	}
-	if = {
-		limit = { NOT = { is_variable_set = gfm_poplv_spec } }
-		set_variable = { which = gfm_poplv_spec value = 0 }
-	}
-	if = {
-		limit = { NOT = { is_variable_set = gfm_poplv_worker } }
-		set_variable = { which = gfm_poplv_worker value = 0 }
-	}
-	if = {
-		limit = { NOT = { is_variable_set = gfm_poplv_citizen } }
-		set_variable = { which = gfm_poplv_citizen value = 0 }
-	}
-	if = {
-		limit = { NOT = { is_variable_set = gfm_poplv_civ } }
-		set_variable = { which = gfm_poplv_civ value = 0 }
-	}
-
 	if = {
 		limit = { NOT = { has_deposit = gfm_d_livelihood } }
 		add_deposit = gfm_d_livelihood
@@ -115,6 +143,7 @@ gfm_star_default = {
 		limit = { NOT = { has_deposit = gfm_d_industry } }
 		add_deposit = gfm_d_industry
 	}
+	gfm_firm_hq_trim_all = yes
 
 	# 收储量兜底为 0：矿藏直读这十一个变量，未定义时首年会刷 Unknown property。
 	gfm_pw_default = { RES = energy }
@@ -130,15 +159,15 @@ gfm_star_default = {
 	gfm_pw_default = { RES = sr_dark_matter }
 	gfm_pw_default = { RES = nanites }
 
-	gfm_firm_n_default = { FIRM = energy }
-	gfm_firm_n_default = { FIRM = minerals }
-	gfm_firm_n_default = { FIRM = food }
-	gfm_firm_n_default = { FIRM = consumer_goods }
-	gfm_firm_n_default = { FIRM = alloys }
+	gfm_firm_n_sync = { FIRM = energy }
+	gfm_firm_n_sync = { FIRM = minerals }
+	gfm_firm_n_sync = { FIRM = food }
+	gfm_firm_n_sync = { FIRM = consumer_goods }
+	gfm_firm_n_sync = { FIRM = alloys }
 }
 
 # 每月初清一次国家标志位，须在 gfm.4 最早处调用。
-# 这里只剩开发抽签与厂位合计；开张与关停标志已下放行星级，由 gfm.6 清零。
+# 这里只剩开发抽签；开张与关停标志已下放行星级，由 gfm.6 清零。
 gfm_firm_flags_reset = {
 	gfm_firm_flags_one = { FIRM = energy }
 	gfm_firm_flags_one = { FIRM = minerals }
@@ -151,6 +180,12 @@ gfm_firm_flags_reset = {
 	gfm_fbuf_default = { FIRM = food }
 	gfm_fbuf_default = { FIRM = consumer_goods }
 	gfm_fbuf_default = { FIRM = alloys }
+	# 通用门槛相关国家变量兜底为 0，老存档缺值时首月判定不刷未定义。
+	gfm_reserve_default = { FIRM = energy }
+	gfm_reserve_default = { FIRM = minerals }
+	gfm_reserve_default = { FIRM = food }
+	gfm_reserve_default = { FIRM = consumer_goods }
+	gfm_reserve_default = { FIRM = alloys }
 }
 
 # 单类缓冲门槛缺值补 0。作用域 = 国家。
@@ -161,8 +196,32 @@ gfm_fbuf_default = {
 	}
 }
 
-# 本星厂位累加到国家合计。作用域 = 行星，在 gfm.6 里调用一次。
-# 缓冲门槛按全国资产算，但家数是行星变量，只能逐星累加出一份全国合计。
+# 通用门槛相关变量缺值补 0。作用域 = 国家。
+gfm_reserve_default = {
+	if = {
+		limit = { NOT = { is_variable_set = gfm_fbuild_sum_$FIRM$ } }
+		set_variable = { which = gfm_fbuild_sum_$FIRM$ value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_foh_sum_$FIRM$ } }
+		set_variable = { which = gfm_foh_sum_$FIRM$ value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_firm_upkeep_$FIRM$ } }
+		set_variable = { which = gfm_firm_upkeep_$FIRM$ value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_ship_upkeep_$FIRM$ } }
+		set_variable = { which = gfm_ship_upkeep_$FIRM$ value = 0 }
+	}
+	if = {
+		limit = { NOT = { is_variable_set = gfm_dev_reserve_$FIRM$ } }
+		set_variable = { which = gfm_dev_reserve_$FIRM$ value = 0 }
+	}
+}
+
+# 本星厂位（企业矿藏层数）累加到国家合计。作用域 = 行星，由 gfm.5 在同步家数之后调用。
+# 家数镜像已由 gfm_firm_n_sync 从矿藏层数导出，这里读的就是真实层数。
 gfm_fbuild_add = {
 	set_variable = { which = gfm_tmp_fn value = gfm_firm_n_$FIRM$ }
 	owner = { change_variable = { which = gfm_fbuild_sum_$FIRM$ value = root.gfm_tmp_fn } }
@@ -206,63 +265,6 @@ gfm_fbuf_all = {
 	gfm_fbuf_one = { FIRM = alloys }
 }
 
-# 单类配额 = 本星该类家数 × 本星可容家数 ÷ 本星五类家数合计，向下取整。作用域 = 行星。
-# 乘除顺序固定为先乘后除，避免整除丢失；floor_variable 在除完之后。
-gfm_cap_one = {
-	set_variable = { which = gfm_cap_n_$FIRM$ value = gfm_firm_n_$FIRM$ }
-	multiply_variable = { which = gfm_cap_n_$FIRM$ value = gfm_tmp_capbudget }
-	divide_variable = { which = gfm_cap_n_$FIRM$ value = gfm_tmp_ntotal }
-	floor_variable = gfm_cap_n_$FIRM$
-	if = {
-		limit = {
-			is_capital = yes
-			check_variable = { which = gfm_firm_n_$FIRM$ value > 0 }
-			check_variable = { which = gfm_cap_n_$FIRM$ value < 1 }
-		}
-		set_variable = { which = gfm_cap_n_$FIRM$ value = 1 }
-	}
-}
-
-# 民间控制：按政策比例折算本星五类企业的槽位配额，写入 gfm_cap_n_* 供 gfm_d_industry 读。
-# 可容家数 = 本星总人口 × 比例 ÷ 100，即该比例按每家 100 槽位折算成厂数。
-# 无限制档（比例为 0）或本星无企业时，配额直接等于家数。作用域 = 行星。
-gfm_cap_calc = {
-	set_variable = { which = gfm_tmp_ntotal value = gfm_firm_n_energy }
-	change_variable = { which = gfm_tmp_ntotal value = gfm_firm_n_minerals }
-	change_variable = { which = gfm_tmp_ntotal value = gfm_firm_n_food }
-	change_variable = { which = gfm_tmp_ntotal value = gfm_firm_n_consumer_goods }
-	change_variable = { which = gfm_tmp_ntotal value = gfm_firm_n_alloys }
-
-	set_variable = { which = gfm_tmp_popall value = gfm_pop_ruler }
-	change_variable = { which = gfm_tmp_popall value = gfm_pop_spec }
-	change_variable = { which = gfm_tmp_popall value = gfm_pop_worker }
-	change_variable = { which = gfm_tmp_popall value = gfm_pop_citizen }
-	change_variable = { which = gfm_tmp_popall value = gfm_pop_civ }
-	set_variable = { which = gfm_tmp_capbudget value = gfm_tmp_popall }
-	multiply_variable = { which = gfm_tmp_capbudget value = owner.gfm_cap_rate }
-	divide_variable = { which = gfm_tmp_capbudget value = 100 }
-
-	if = {
-		limit = {
-			owner = { check_variable = { which = gfm_cap_rate value > 0 } }
-			check_variable = { which = gfm_tmp_ntotal value > 0 }
-		}
-		gfm_cap_one = { FIRM = energy }
-		gfm_cap_one = { FIRM = minerals }
-		gfm_cap_one = { FIRM = food }
-		gfm_cap_one = { FIRM = consumer_goods }
-		gfm_cap_one = { FIRM = alloys }
-	}
-	else = {
-		set_variable = { which = gfm_cap_n_energy value = gfm_firm_n_energy }
-		set_variable = { which = gfm_cap_n_minerals value = gfm_firm_n_minerals }
-		set_variable = { which = gfm_cap_n_food value = gfm_firm_n_food }
-		set_variable = { which = gfm_cap_n_consumer_goods value = gfm_firm_n_consumer_goods }
-		set_variable = { which = gfm_cap_n_alloys value = gfm_firm_n_alloys }
-	}
-
-}
-
 # 负资产审计单类。作用域 = 国家，在 gfm.4 开头调用，读的是上月末结算后的余额。
 # 手动审批档下账户为负就弹事件。事件把游戏停住，玩家作答后本月关停判定读到的已是最终余额。
 gfm_firm_audit_one = {
@@ -285,14 +287,9 @@ gfm_firm_audit = {
 }
 
 # 企业关停单类。作用域 = 行星。
-# 两条路径，每月每类最多走一条：亏损关厂退还办厂成本，空岗裁撤只减家数不动账户。
-# 空岗裁撤要求平民池不足 100，否则新厂当月无人在岗会被当成空岗。
-# 首都每类保底一家，其余星允许缩到 0 家。
+# 亏损关厂退还办厂成本；首都保底一家，非首都可直接关到 0 家。
 # 判余额本身而不是「余额减缓冲」：注资只把余额补到 0，按差额判会照样倒。
 gfm_firm_shut = {
-	set_variable = { which = gfm_tmp_halfslots value = gfm_cap_n_$FIRM$ }
-	multiply_variable = { which = gfm_tmp_halfslots value = 50 }
-
 	if = {
 		limit = {
 			owner = { check_variable = { which = gfm_firm_account_$FIRM$ value < 0 } }
@@ -303,7 +300,7 @@ gfm_firm_shut = {
 			check_variable = { which = gfm_shut_$FIRM$ value = 0 }
 			check_variable = { which = gfm_open_$FIRM$ value = 0 }
 		}
-		subtract_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
+		remove_deposit = gfm_d_firm_$FIRM$
 		owner = {
 			change_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash }
 		}
@@ -321,41 +318,27 @@ gfm_firm_shut = {
 			}
 		}
 	}
-	else_if = {
-		limit = {
-			owner = { check_variable = { which = gfm_cap_rate value = 0 } }
-			check_variable = { which = gfm_cap_n_$FIRM$ value > 0 }
-			check_variable = { which = gfm_fw_$FIRM$ value < gfm_tmp_halfslots }
-			check_variable = { which = gfm_pop_civ value < 100 }
-			OR = {
-				is_capital = no
-				check_variable = { which = gfm_firm_n_$FIRM$ value > 1 }
-			}
-			check_variable = { which = gfm_shut_$FIRM$ value = 0 }
-			check_variable = { which = gfm_open_$FIRM$ value = 0 }
-		}
-		subtract_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
-		set_variable = { which = gfm_shut_$FIRM$ value = 1 }
-	}
 }
 
 # 企业开张单类。作用域 = 行星。
-# 条件：非计划经济、本月抽中行星扩张、本星有闲置平民、扣掉缓冲仍够办厂钱、本星本月未开未关。
-# 不判本类盈利：0 家时没有岗位就没有收支，流量恒为 0，判盈利会让企业永远开不回来。
+# 条件：非计划经济、本月抽中行星扩张、本星尚无该类总部、本星对应岗位有在岗人口、扣掉缓冲仍够办厂钱、本星本月未开未关。
+# 不判本类盈利：0 家时没有毛利，流量恒为 0，判盈利会让企业永远开不回来。
 # 抽中太空的类由 gfm_develop 在 gfm.4 刷矿藏，两边互斥。
 gfm_firm_open = {
 	set_variable = { which = gfm_tmp_cushion value = owner.gfm_firm_account_$FIRM$ }
-	subtract_variable = { which = gfm_tmp_cushion value = owner.gfm_fbuf_$FIRM$ }
+	subtract_variable = { which = gfm_tmp_cushion value = owner.gfm_dev_reserve_$FIRM$ }
 	if = {
 		limit = {
+			NOT = { has_planet_flag = gfm_firm_dev_banned }
+			NOT = { has_deposit = gfm_d_firm_$FIRM$ }
 			owner = { NOT = { has_policy_flag = gfm_econ_mode_planned } }
 			owner = { check_variable = { which = gfm_dev_roll_$FIRM$ value = 1 } }
 			check_variable = { which = gfm_open_$FIRM$ value = 0 }
 			check_variable = { which = gfm_shut_$FIRM$ value = 0 }
-			check_variable = { which = gfm_pop_civ value >= 100 }
+			check_variable = { which = gfm_fw_$FIRM$ value > 0 }
 			check_variable = { which = gfm_tmp_cushion value >= @gfm_firm_setup_cash }
 		}
-		change_variable = { which = gfm_firm_n_$FIRM$ value = 1 }
+		add_deposit = gfm_d_firm_$FIRM$
 		owner = {
 			subtract_variable = { which = gfm_firm_account_$FIRM$ value = @gfm_firm_setup_cash }
 		}
@@ -380,17 +363,39 @@ gfm_firm_expand = {
 }
 
 # 单类厂房费 = 本星该类在岗人口 × @gfm_firm_overhead。作用域 = 行星。
+# 该类在全国没有企业总部（企业未启动）时计 0。
 gfm_foh_one = {
-	set_variable = { which = gfm_foh_$FIRM$ value = gfm_fw_$FIRM$ }
-	multiply_variable = { which = gfm_foh_$FIRM$ value = @gfm_firm_overhead }
+	set_variable = { which = gfm_foh_$FIRM$ value = 0 }
+	if = {
+		limit = { owner = { any_owned_colony = { has_deposit = gfm_d_firm_$FIRM$ } } }
+		set_variable = { which = gfm_foh_$FIRM$ value = gfm_fw_$FIRM$ }
+		multiply_variable = { which = gfm_foh_$FIRM$ value = @gfm_firm_overhead }
+	}
+}
+
+# 本星厂房费累加到国家合计，供通用资金门槛计入 12 倍储备。作用域 = 行星。
+gfm_foh_sum_one = {
+	owner = { change_variable = { which = gfm_foh_sum_$FIRM$ value = root.gfm_foh_$FIRM$ } }
+}
+
+gfm_foh_sum_all = {
+	gfm_foh_sum_one = { FIRM = energy }
+	gfm_foh_sum_one = { FIRM = minerals }
+	gfm_foh_sum_one = { FIRM = food }
+	gfm_foh_sum_one = { FIRM = consumer_goods }
+	gfm_foh_sum_one = { FIRM = alloys }
 }
 
 # 单类动账：毛利进账户、厂房费从账户出。作用域 = 行星，账户在国家，须走 owner。
+# 该类在全国没有企业总部（企业未启动）时不动账。
 gfm_firm_settle_one = {
-	set_variable = { which = gfm_tmp_pay value = value:gfm_fmargin_$FIRM$_value }
-	owner = {
-		change_variable = { which = gfm_firm_account_$FIRM$ value = root.gfm_tmp_pay }
-		subtract_variable = { which = gfm_firm_account_$FIRM$ value = root.gfm_foh_$FIRM$ }
+	if = {
+		limit = { owner = { any_owned_colony = { has_deposit = gfm_d_firm_$FIRM$ } } }
+		set_variable = { which = gfm_tmp_pay value = value:gfm_fmargin_$FIRM$_value }
+		owner = {
+			change_variable = { which = gfm_firm_account_$FIRM$ value = root.gfm_tmp_pay }
+			subtract_variable = { which = gfm_firm_account_$FIRM$ value = root.gfm_foh_$FIRM$ }
+		}
 	}
 }
 
@@ -401,4 +406,69 @@ gfm_plant_disp_one = {
 	set_variable = { which = gfm_plant_w_$FIRM$ value = gfm_fw_$FIRM$ }
 	set_variable = { which = gfm_plant_margin_$FIRM$ value = value:gfm_fmargin_$FIRM$_value }
 	round_variable_to_closest = { which = gfm_plant_margin_$FIRM$ value = 0.01 }
+}
+
+# ============================================================
+# 太空开发资金门槛与船队统计（作用域 = 国家）
+# ============================================================
+
+# 统计本类全部货船数：遍历本类舰队导出 num_ships 累加。作用域 = 国家。
+gfm_ship_sum_one = {
+	set_variable = { which = gfm_ship_sum_$FIRM$ value = 0 }
+	every_owned_fleet = {
+		limit = {
+			has_fleet_flag = gfm_civ_fleet_$FIRM$
+		}
+		export_trigger_value_to_variable = {
+			trigger = num_ships
+			variable = gfm_tmp_shipn
+		}
+		owner = { change_variable = { which = gfm_ship_sum_$FIRM$ value = prev.gfm_tmp_shipn } }
+	}
+}
+
+gfm_ship_sum_all = {
+	gfm_ship_sum_one = { FIRM = energy }
+	gfm_ship_sum_one = { FIRM = minerals }
+	gfm_ship_sum_one = { FIRM = food }
+	gfm_ship_sum_one = { FIRM = consumer_goods }
+	gfm_ship_sum_one = { FIRM = alloys }
+}
+
+# 通用资金门槛 = (工厂维护 + 太空舰队维护 + 厂房费) ×12。作用域 = 国家。
+# 三项各自落盘供 tooltip 读：gfm_firm_upkeep_$FIRM$（层数×2）、gfm_ship_upkeep_$FIRM$（船数×2）、
+# gfm_foh_sum_$FIRM$（全国该类厂房费合计，gfm.6 逐星累加）。
+gfm_dev_reserve_one = {
+	set_variable = { which = gfm_ship_upkeep_$FIRM$ value = gfm_ship_sum_$FIRM$ }
+	multiply_variable = { which = gfm_ship_upkeep_$FIRM$ value = @gfm_ship_reserve_unit }
+	set_variable = { which = gfm_dev_reserve_$FIRM$ value = gfm_firm_upkeep_$FIRM$ }
+	change_variable = { which = gfm_dev_reserve_$FIRM$ value = gfm_ship_upkeep_$FIRM$ }
+	change_variable = { which = gfm_dev_reserve_$FIRM$ value = gfm_foh_sum_$FIRM$ }
+	multiply_variable = { which = gfm_dev_reserve_$FIRM$ value = @gfm_dev_reserve_months }
+}
+
+gfm_dev_reserve_all = {
+	gfm_dev_reserve_one = { FIRM = energy }
+	gfm_dev_reserve_one = { FIRM = minerals }
+	gfm_dev_reserve_one = { FIRM = food }
+	gfm_dev_reserve_one = { FIRM = consumer_goods }
+	gfm_dev_reserve_one = { FIRM = alloys }
+}
+
+# 企业矿藏月度维护：每层扣账户 @gfm_firm_deposit_upkeep。作用域 = 国家。
+# 扣款额落 gfm_firm_upkeep_$FIRM$（正数，全国该类总额），供矿藏 tooltip 读。
+gfm_firm_deposit_upkeep_one = {
+	set_variable = { which = gfm_firm_upkeep_$FIRM$ value = gfm_fbuild_sum_$FIRM$ }
+	multiply_variable = { which = gfm_firm_upkeep_$FIRM$ value = @gfm_firm_deposit_upkeep }
+	set_variable = { which = gfm_tmp_upkeep value = gfm_firm_upkeep_$FIRM$ }
+	multiply_variable = { which = gfm_tmp_upkeep value = -1 }
+	change_variable = { which = gfm_firm_account_$FIRM$ value = gfm_tmp_upkeep }
+}
+
+gfm_firm_deposit_upkeep_all = {
+	gfm_firm_deposit_upkeep_one = { FIRM = energy }
+	gfm_firm_deposit_upkeep_one = { FIRM = minerals }
+	gfm_firm_deposit_upkeep_one = { FIRM = food }
+	gfm_firm_deposit_upkeep_one = { FIRM = consumer_goods }
+	gfm_firm_deposit_upkeep_one = { FIRM = alloys }
 }

@@ -12,30 +12,6 @@ gfm_clamp = {
 	}
 }
 
-# 单阶层供养倍率 = 国家供养档位 × 阶层系数。作用域 = 行星。
-# 这个倍率同时喂给矿藏的人口层 upkeep（扣货）与人口组 buff（加成），两边口径不可能脱钩。
-# $CLS$ 取 ruler / spec / worker / citizen / civ。
-gfm_poplv_one = {
-	set_variable = { which = gfm_poplv_$CLS$ value = gfm_liv_pay_tier }
-	multiply_variable = { which = gfm_poplv_$CLS$ value = $COEF$ }
-}
-
-# 单阶层加成挂载：给本星属于 $CAT$ 阶层的人口组挂上 $MOD$。
-# 作用域 = 行星。同名修正直接覆盖，不必先 remove，故每月重挂无副作用。
-# 倍率先写进 pop_group 自己的变量再传 multiplier：该字段在 pop_group 作用域求值，
-# 跨作用域引用（root./prev./planet.）在这一层不可靠，与 mult 踩过同一个坑。
-# $CAT$ 取 pop_category 名（ruler / specialist / worker / gfm_citizen / civilian）。
-gfm_liv_buff_one = {
-	every_owned_pop_group = {
-		limit = { is_pop_category = $CAT$ }
-		set_variable = { which = gfm_tmp_buff value = prev.gfm_poplv_$CLS$ }
-		add_modifier = {
-			modifier = $MOD$
-			multiplier = gfm_tmp_buff
-		}
-	}
-}
-
 # 单资源收储量，国家侧算一次。作用域 = 国家，结果落 gfm_pwv_$RES$。
 # 取月产出而不是净收入：净收入为负时收储量会变负，民间资源反而被倒扣。
 gfm_pw_one = {
@@ -78,26 +54,26 @@ gfm_init = {
 	add_resource = { gfm_pool_food = @gfm_init_stock }
 	add_resource = { gfm_pool_consumer_goods = @gfm_init_stock_cg }
 	add_resource = { gfm_pool_alloys = @gfm_init_stock }
-	# 企业账户：没有钱就开不了工，开局每家给一笔启动金。
+	# 企业账户兜底为 0：企业由星球决议启办时才注资，未启办前账户保持 0。
 	if = {
 		limit = { NOT = { is_variable_set = gfm_firm_account_energy } }
-		set_variable = { which = gfm_firm_account_energy value = @gfm_firm_seed }
+		set_variable = { which = gfm_firm_account_energy value = 0 }
 	}
 	if = {
 		limit = { NOT = { is_variable_set = gfm_firm_account_minerals } }
-		set_variable = { which = gfm_firm_account_minerals value = @gfm_firm_seed }
+		set_variable = { which = gfm_firm_account_minerals value = 0 }
 	}
 	if = {
 		limit = { NOT = { is_variable_set = gfm_firm_account_food } }
-		set_variable = { which = gfm_firm_account_food value = @gfm_firm_seed }
+		set_variable = { which = gfm_firm_account_food value = 0 }
 	}
 	if = {
 		limit = { NOT = { is_variable_set = gfm_firm_account_consumer_goods } }
-		set_variable = { which = gfm_firm_account_consumer_goods value = @gfm_firm_seed }
+		set_variable = { which = gfm_firm_account_consumer_goods value = 0 }
 	}
 	if = {
 		limit = { NOT = { is_variable_set = gfm_firm_account_alloys } }
-		set_variable = { which = gfm_firm_account_alloys value = @gfm_firm_seed }
+		set_variable = { which = gfm_firm_account_alloys value = 0 }
 	}
 	# 期初余额兜底为当前余额，避免首月流量算成整个启动金。
 	gfm_firm_snapshot = yes
@@ -113,7 +89,7 @@ gfm_init = {
 	set_variable = { which = gfm_fbuf_food value = 0 }
 	set_variable = { which = gfm_fbuf_consumer_goods value = 0 }
 	set_variable = { which = gfm_fbuf_alloys value = 0 }
-	# 开局先把上限比例落到国家变量，否则首月 gfm.5 算配额时读不到 gfm_cap_rate。
+	# 开局先跑一次政策同步，把公共事业层的目标值落成国家变量。
 	country_event = { id = gfm.100 }
 	# 开局先定一次价：界面首帧要有价可读，快照也在此写第一版。
 	gfm_price_monthly = yes
@@ -127,4 +103,3 @@ gfm_init = {
 	gfm_ord_ensure = yes
 	gfm_recalc_all = yes
 }
-

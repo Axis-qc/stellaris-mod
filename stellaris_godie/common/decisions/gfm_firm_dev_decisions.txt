@@ -1,0 +1,172 @@
+# GFM 企业开发开关：逐星禁止或允许民间企业新开张
+# 禁止会清空该星五类企业矿藏并挂 flag，flag 存在期间 gfm_firm_open 跳过此星
+# 允许只移除 flag，企业从 0 重新长，不恢复禁止前的层数
+
+gfm_firm_dev_ban = {
+	icon = decision_resources
+	owned_planets_only = yes
+	potential = {
+		always = yes
+	}
+	allow = {
+		custom_tooltip = {
+			fail_text = gfm_firm_dev_ban_fail
+			NOT = { has_planet_flag = gfm_firm_dev_banned }
+		}
+	}
+	effect = {
+		while = {
+			limit = { has_deposit = gfm_d_firm_energy }
+			remove_deposit = gfm_d_firm_energy
+		}
+		while = {
+			limit = { has_deposit = gfm_d_firm_minerals }
+			remove_deposit = gfm_d_firm_minerals
+		}
+		while = {
+			limit = { has_deposit = gfm_d_firm_food }
+			remove_deposit = gfm_d_firm_food
+		}
+		while = {
+			limit = { has_deposit = gfm_d_firm_consumer_goods }
+			remove_deposit = gfm_d_firm_consumer_goods
+		}
+		while = {
+			limit = { has_deposit = gfm_d_firm_alloys }
+			remove_deposit = gfm_d_firm_alloys
+		}
+		set_planet_flag = gfm_firm_dev_banned
+	}
+	ai_weight = { weight = 0 }
+}
+
+gfm_firm_dev_allow = {
+	icon = decision_resources
+	owned_planets_only = yes
+	potential = {
+		always = yes
+	}
+	allow = {
+		custom_tooltip = {
+			fail_text = gfm_firm_dev_allow_fail
+			has_planet_flag = gfm_firm_dev_banned
+		}
+	}
+	effect = {
+		remove_planet_flag = gfm_firm_dev_banned
+	}
+	ai_weight = { weight = 0 }
+}
+
+# ── 企业启办：全国还没有该类企业总部时，在选定星球建第一个总部并注资 ──
+# 五个决议各自独立判定：任一颗星已有该类总部，该类决议全图隐藏。
+
+gfm_firm_start_energy = {
+	icon = decision_resources
+	owned_planets_only = yes
+	resources = {
+		category = decisions
+		cost = {
+			energy = 500
+			minerals = 500
+			trade = 500
+		}
+	}
+	potential = {
+		owner = { NOT = { any_owned_colony = { has_deposit = gfm_d_firm_energy } } }
+	}
+	allow = { always = yes }
+	effect = {
+		add_deposit = gfm_d_firm_energy
+		owner = { set_variable = { which = gfm_firm_account_energy value = @gfm_firm_seed } }
+	}
+	ai_weight = { weight = 0 }
+}
+
+gfm_firm_start_minerals = {
+	icon = decision_resources
+	owned_planets_only = yes
+	resources = {
+		category = decisions
+		cost = {
+			energy = 500
+			minerals = 500
+			trade = 500
+		}
+	}
+	potential = {
+		owner = { NOT = { any_owned_colony = { has_deposit = gfm_d_firm_minerals } } }
+	}
+	allow = { always = yes }
+	effect = {
+		add_deposit = gfm_d_firm_minerals
+		owner = { set_variable = { which = gfm_firm_account_minerals value = @gfm_firm_seed } }
+	}
+	ai_weight = { weight = 0 }
+}
+
+gfm_firm_start_food = {
+	icon = decision_resources
+	owned_planets_only = yes
+	resources = {
+		category = decisions
+		cost = {
+			energy = 500
+			minerals = 500
+			trade = 500
+		}
+	}
+	potential = {
+		owner = { NOT = { any_owned_colony = { has_deposit = gfm_d_firm_food } } }
+	}
+	allow = { always = yes }
+	effect = {
+		add_deposit = gfm_d_firm_food
+		owner = { set_variable = { which = gfm_firm_account_food value = @gfm_firm_seed } }
+	}
+	ai_weight = { weight = 0 }
+}
+
+gfm_firm_start_consumer_goods = {
+	icon = decision_resources
+	owned_planets_only = yes
+	resources = {
+		category = decisions
+		cost = {
+			energy = 500
+			minerals = 500
+			trade = 500
+		}
+	}
+	potential = {
+		owner = { NOT = { any_owned_colony = { has_deposit = gfm_d_firm_consumer_goods } } }
+	}
+	allow = { always = yes }
+	effect = {
+		add_deposit = gfm_d_firm_consumer_goods
+		owner = { set_variable = { which = gfm_firm_account_consumer_goods value = @gfm_firm_seed } }
+	}
+	ai_weight = { weight = 0 }
+}
+
+gfm_firm_start_alloys = {
+	icon = decision_resources
+	owned_planets_only = yes
+	resources = {
+		category = decisions
+		cost = {
+			energy = 500
+			minerals = 500
+			trade = 500
+		}
+	}
+	potential = {
+		owner = { NOT = { any_owned_colony = { has_deposit = gfm_d_firm_alloys } } }
+	}
+	allow = { always = yes }
+	effect = {
+		add_deposit = gfm_d_firm_alloys
+		owner = { set_variable = { which = gfm_firm_account_alloys value = @gfm_firm_seed } }
+	}
+	ai_weight = { weight = 0 }
+}

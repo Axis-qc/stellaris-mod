@@ -1,0 +1,290 @@
+# 银河自由市场 — 客轮：企业自建、殖民地间流转、驻留挂 buff 与入账；用 gfm_civ_liner_$FIRM$ 舰队旗认企业，与货船的 gfm_civ_fleet_$FIRM$ 分开不混统计。
+
+# ============================================================
+# 一、月度入口（作用域 = 国家）
+# ============================================================
+
+# 每月五类依次补造客轮，再逐支客轮派活。由 gfm.4 调用。
+gfm_liner_monthly = {
+	gfm_liner_build_one = { FIRM = energy }
+	gfm_liner_build_one = { FIRM = minerals }
+	gfm_liner_build_one = { FIRM = food }
+	gfm_liner_build_one = { FIRM = consumer_goods }
+	gfm_liner_build_one = { FIRM = alloys }
+	gfm_liner_sweep = yes
+}
+
+# 单类补造：账户扣掉开发储备后还够 @gfm_dev_cost 才造。一企业一支客轮舰队，满 @gfm_fleet_max_ships 艘不再造。
+# 该类在全国没有企业总部（企业未启动）时不造。
+gfm_liner_build_one = {
+	if = {
+		limit = { any_owned_colony = { has_deposit = gfm_d_firm_$FIRM$ } }
+		set_variable = { which = gfm_tmp_fund value = gfm_firm_account_$FIRM$ }
+		subtract_variable = { which = gfm_tmp_fund value = gfm_dev_reserve_$FIRM$ }
+		if = {
+			limit = {
+				check_variable = { which = gfm_tmp_fund value >= @gfm_dev_cost }
+			}
+			if = {
+				limit = {
+					any_owned_fleet = {
+						has_fleet_flag = gfm_civ_liner_$FIRM$
+						num_ships < @gfm_fleet_max_ships
+					}
+				}
+				gfm_liner_add_ship = { FIRM = $FIRM$ }
+			}
+			else_if = {
+				limit = {
+					NOT = {
+						any_owned_fleet = { has_fleet_flag = gfm_civ_liner_$FIRM$ }
+					}
+					exists = capital_scope
+				}
+				capital_scope = { save_event_target_as = gfm_liner_spawn_dest }
+				gfm_liner_spawn = { FIRM = $FIRM$ }
+				set_variable = { which = gfm_tmp_pay value = @gfm_dev_cost }
+				multiply_variable = { which = gfm_tmp_pay value = -1 }
+				change_variable = { which = gfm_firm_account_$FIRM$ value = gfm_tmp_pay }
+			}
+		}
+	}
+}
+
+# 往本类客轮舰队加一艘，扣账户。作用域 = 国家。
+gfm_liner_add_ship = {
+	random_owned_fleet = {
+		limit = {
+			has_fleet_flag = gfm_civ_liner_$FIRM$
+			num_ships < @gfm_fleet_max_ships
+		}
+		create_ship = {
+			name = GFM_LINER_DESIGN
+			random_existing_design = gfm_liner
+		}
+	}
+	set_variable = { which = gfm_tmp_pay value = @gfm_dev_cost }
+	multiply_variable = { which = gfm_tmp_pay value = -1 }
+	change_variable = { which = gfm_firm_account_$FIRM$ value = gfm_tmp_pay }
+}
+
+# 新建一支客轮舰队：一艘 gfm_liner，放在 $DEST$ 天体轨道上。作用域 = 国家。
+gfm_liner_spawn = {
+	create_fleet = {
+		name = GFM_LINER_FLEET_$FIRM$
+		settings = {
+			spawn_debris = no
+			garrison = no
+			can_upgrade = no
+			can_disband = yes
+			can_change_composition = yes
+			can_change_leader = no
+			uses_naval_capacity = no
+			is_boss = no
+			ai_ignore_strength = no
+			is_ultra_boss = no
+		}
+		effect = {
+			set_owner = root
+			set_location = {
+				target = event_target:gfm_liner_spawn_dest
+				distance = 35
+				angle = random
+				direction = in_system
+			}
+			set_fleet_flag = gfm_civ_liner
+			set_fleet_flag = gfm_civ_liner_$FIRM$
+			create_ship = {
+				name = GFM_LINER_DESIGN
+				random_existing_design = gfm_liner
+			}
+		}
+	}
+}
+
+# 逐支客轮派活：驻留中的跳过；停在殖民地轨道上就地开工；其余没有入轨订单的重新派往随机殖民地。
+gfm_liner_sweep = {
+	every_owned_fleet = {
+		limit = {
+			is_ship_size = gfm_liner
+			NOT = { has_fleet_flag = gfm_liner_working }
+		}
+		if = {
+			limit = {
+				exists = orbit
+				orbit = { is_colony = yes }
+			}
+			gfm_liner_stay_start = yes
+		}
+		else_if = {
+			limit = { NOT = { has_fleet_order = orbit_planet_order } }
+			gfm_liner_pick_next = yes
+		}
+	}
+	# 清理孤儿 buff：行星上挂着客轮 buff 却已没有客轮在轨（船被打掉或被解散）。
+	every_owned_colony = {
+		limit = {
+			OR = {
+				has_modifier = gfm_liner_jobs
+				has_modifier = gfm_liner_growth
+				has_modifier = gfm_liner_happy
+				has_modifier = gfm_liner_stab
+			}
+			NOT = { planet = { any_fleet_in_orbit = { is_ship_size = gfm_liner } } }
+		}
+		planet = {
+			gfm_liner_buff_clear = yes
+			remove_planet_flag = gfm_liner_claim
+		}
+	}
+}
+
+# ============================================================
+# 二、驻留与 buff（作用域 = 舰队 / 行星）
+# ============================================================
+
+# 驻留开工：挂驻留 flag、月数清零、抽一条 buff 挂到所在殖民地、起 30 天自循环；已在驻留态则返回。作用域 = 舰队。
+gfm_liner_stay_start = {
+	if = {
+		limit = { NOT = { has_fleet_flag = gfm_liner_working } }
+		set_fleet_flag = gfm_liner_working
+		set_variable = { which = gfm_liner_month value = 0 }
+		export_trigger_value_to_variable = {
+			trigger = num_ships
+			variable = gfm_liner_n_f
+		}
+		if = {
+			limit = { exists = orbit }
+			orbit = {
+				set_variable = { which = gfm_liner_n value = prev.gfm_liner_n_f }
+				set_timed_planet_flag = { flag = gfm_liner_claim days = 420 }
+				gfm_liner_buff_one = yes
+			}
+		}
+		fleet_event = { id = gfm.326 days = 30 }
+	}
+}
+
+# 四条 buff 随机取一，multiplier = 船数。作用域 = 行星，要求 gfm_liner_n 就绪。
+gfm_liner_buff_one = {
+	random_list = {
+		25 = { add_modifier = { modifier = gfm_liner_jobs multiplier = gfm_liner_n days = -1 } }
+		25 = { add_modifier = { modifier = gfm_liner_growth multiplier = gfm_liner_n days = -1 } }
+		25 = { add_modifier = { modifier = gfm_liner_happy multiplier = gfm_liner_n days = -1 } }
+		25 = { add_modifier = { modifier = gfm_liner_stab multiplier = gfm_liner_n days = -1 } }
+	}
+}
+
+# 撤掉本星挂着的客轮 buff，四种都查一遍。作用域 = 行星。
+gfm_liner_buff_clear = {
+	if = { limit = { has_modifier = gfm_liner_jobs } remove_modifier = gfm_liner_jobs }
+	if = { limit = { has_modifier = gfm_liner_growth } remove_modifier = gfm_liner_growth }
+	if = { limit = { has_modifier = gfm_liner_happy } remove_modifier = gfm_liner_happy }
+	if = { limit = { has_modifier = gfm_liner_stab } remove_modifier = gfm_liner_stab }
+}
+
+# 驻留期满：撤 buff、清驻留态、改派下一颗殖民地。作用域 = 舰队。
+gfm_liner_stay_end = {
+	if = {
+		limit = { exists = orbit }
+		orbit = {
+			gfm_liner_buff_clear = yes
+			remove_planet_flag = gfm_liner_claim
+		}
+	}
+	remove_fleet_flag = gfm_liner_working
+	clear_variable = gfm_liner_month
+	gfm_liner_pick_next = yes
+}
+
+# 选下一颗殖民地并下入轨订单：优先挑不是当前脚下这颗的。作用域 = 舰队。
+gfm_liner_pick_next = {
+	if = {
+		limit = { exists = orbit }
+		orbit = {
+			save_event_target_as = gfm_liner_here
+			# 先填自己，没别的殖民地时原地待命，不吃上一次调用留下的旧目标。
+			save_event_target_as = gfm_liner_next
+		}
+	}
+	else = {
+		owner = {
+			capital_scope = {
+				planet = {
+					save_event_target_as = gfm_liner_here
+					save_event_target_as = gfm_liner_next
+				}
+			}
+		}
+	}
+	owner = {
+		random_owned_colony = {
+			limit = {
+				NOT = { planet = { is_same_value = event_target:gfm_liner_here } }
+				NOT = { planet = { has_planet_flag = gfm_liner_claim } }
+			}
+			# 落成 planet 作用域的目标，queue_actions 的 orbit_planet 要行星不是殖民地。
+			planet = { save_event_target_as = gfm_liner_next }
+		}
+	}
+	if = {
+		limit = { exists = event_target:gfm_liner_next }
+		event_target:gfm_liner_next = {
+			set_timed_planet_flag = { flag = gfm_liner_claim days = 420 }
+		}
+		queue_actions = { orbit_planet = event_target:gfm_liner_next }
+	}
+}
+
+# ============================================================
+# 三、驻留入账（作用域 = 舰队）
+# ============================================================
+
+# 按舰队的企业 flag 分派入账，无匹配则清干净不留残余。作用域 = 舰队。
+gfm_liner_income_branch = {
+	if = {
+		limit = { has_fleet_flag = gfm_civ_liner_energy }
+		gfm_liner_income_one = { FIRM = energy }
+	}
+	else_if = {
+		limit = { has_fleet_flag = gfm_civ_liner_minerals }
+		gfm_liner_income_one = { FIRM = minerals }
+	}
+	else_if = {
+		limit = { has_fleet_flag = gfm_civ_liner_food }
+		gfm_liner_income_one = { FIRM = food }
+	}
+	else_if = {
+		limit = { has_fleet_flag = gfm_civ_liner_consumer_goods }
+		gfm_liner_income_one = { FIRM = consumer_goods }
+	}
+	else_if = {
+		limit = { has_fleet_flag = gfm_civ_liner_alloys }
+		gfm_liner_income_one = { FIRM = alloys }
+	}
+	else = {
+		remove_fleet_flag = gfm_liner_working
+		# 只归零不删变量，免得事件里紧接着的 check_variable 读到未定义。
+		set_variable = { which = gfm_liner_month value = 0 }
+	}
+}
+
+# 单类月度入账：船数 × @gfm_liner_yield × 本类货价记进企业账户，船数现读。作用域 = 舰队。
+# 该类在全国没有企业总部（企业未启动）时不入账。
+gfm_liner_income_one = {
+	if = {
+		limit = { owner = { any_owned_colony = { has_deposit = gfm_d_firm_$FIRM$ } } }
+		export_trigger_value_to_variable = {
+			trigger = num_ships
+			variable = gfm_liner_ship_n
+		}
+		set_variable = { which = gfm_liner_pay value = gfm_liner_ship_n }
+		multiply_variable = { which = gfm_liner_pay value = @gfm_liner_yield }
+		multiply_variable = { which = gfm_liner_pay value = owner.gfm_px_player_$FIRM$ }
+		owner = {
+			change_variable = { which = gfm_firm_account_$FIRM$ value = prev.gfm_liner_pay }
+		}
+	}
+	clear_variable = gfm_liner_ship_n
+	clear_variable = gfm_liner_pay
+}

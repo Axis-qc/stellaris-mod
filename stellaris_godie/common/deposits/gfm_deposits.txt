@@ -93,8 +93,105 @@ gfm_d_alloys = {
 	drop_weight = { weight = 0 }
 }
 
-# 民间产业矿藏：殖民地民间企业，提供岗位槽，并把玩家净收入的一成收进民间资源。
-# 槽位 = 100 × gfm_cap_n_*，即该资源的企业家数经民间控制限额折算后的家数，由 gfm.6 每月写入本星。
+# 企业总部：一颗星每类最多一个，不再提供岗位，按本星对应原版岗位的在岗人口给岗位效率加成。
+# 加的修正走 common/static_modifiers/gfm_modifiers.txt 的 gfm_hq_$FIRM$（与原版 jobs 封装同内容，另带 show_only_custom_tooltip 只显示一行）。
+# 倍率 gfm_fhb_$FIRM$ 由 gfm.5 每月算好写成本星变量，此处只读。
+gfm_d_firm_energy = {
+	icon = d_city
+	category = deposit_cat_rare
+	is_for_colonizable = yes
+	potential = { always = no }
+	drop_weight = { weight = 0 }
+	custom_tooltip = gfm_d_firm_energy_tt
+
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			is_variable_set = gfm_fhb_energy
+			check_variable = { which = gfm_fhb_energy value > 0 }
+		}
+		gfm_hq_energy = 1
+		mult = gfm_fhb_energy
+	}
+}
+
+gfm_d_firm_minerals = {
+	icon = d_city
+	category = deposit_cat_rare
+	is_for_colonizable = yes
+	potential = { always = no }
+	drop_weight = { weight = 0 }
+	custom_tooltip = gfm_d_firm_minerals_tt
+
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			is_variable_set = gfm_fhb_minerals
+			check_variable = { which = gfm_fhb_minerals value > 0 }
+		}
+		gfm_hq_minerals = 1
+		mult = gfm_fhb_minerals
+	}
+}
+
+gfm_d_firm_food = {
+	icon = d_city
+	category = deposit_cat_rare
+	is_for_colonizable = yes
+	potential = { always = no }
+	drop_weight = { weight = 0 }
+	custom_tooltip = gfm_d_firm_food_tt
+
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			is_variable_set = gfm_fhb_food
+			check_variable = { which = gfm_fhb_food value > 0 }
+		}
+		gfm_hq_food = 1
+		mult = gfm_fhb_food
+	}
+}
+
+gfm_d_firm_consumer_goods = {
+	icon = d_city
+	category = deposit_cat_rare
+	is_for_colonizable = yes
+	potential = { always = no }
+	drop_weight = { weight = 0 }
+	custom_tooltip = gfm_d_firm_consumer_goods_tt
+
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			is_variable_set = gfm_fhb_consumer_goods
+			check_variable = { which = gfm_fhb_consumer_goods value > 0 }
+		}
+		gfm_hq_consumer_goods = 1
+		mult = gfm_fhb_consumer_goods
+	}
+}
+
+gfm_d_firm_alloys = {
+	icon = d_city
+	category = deposit_cat_rare
+	is_for_colonizable = yes
+	potential = { always = no }
+	drop_weight = { weight = 0 }
+	custom_tooltip = gfm_d_firm_alloys_tt
+
+	triggered_planet_modifier = {
+		potential = {
+			has_owner = yes
+			is_variable_set = gfm_fhb_alloys
+			check_variable = { which = gfm_fhb_alloys value > 0 }
+		}
+		gfm_hq_alloys = 1
+		mult = gfm_fhb_alloys
+	}
+}
+
+# 民间产业矿藏：只负责把玩家净收入的一成收进民间资源，岗位槽改由五类企业矿藏各按层提供。
 # 收储量 = 玩家全国该资源月净收入 × @gfm_seep_rate，由年度事件 gfm.9 写进 gfm_pw_*，此处直读。
 # 每颗星都收同一份，故行星越多民间储备涨得越快，这是设计意图。
 # 净收入为负时 produces 为负即扣储备，不要改成 upkeep。
@@ -121,57 +218,6 @@ gfm_d_industry = {
 		produces = { gfm_pool_sr_dark_matter = 1 mult = gfm_pw_sr_dark_matter }
 		produces = { gfm_pool_nanites = 1 mult = gfm_pw_nanites }
 	}
-
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_cap_n_energy
-			check_variable = { which = gfm_cap_n_energy value > 0 }
-		}
-		job_gfm_firm_energy_add = 100
-		mult = this.gfm_cap_n_energy
-	}
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_cap_n_minerals
-			check_variable = { which = gfm_cap_n_minerals value > 0 }
-		}
-		job_gfm_firm_minerals_add = 100
-		mult = this.gfm_cap_n_minerals
-	}
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_cap_n_food
-			check_variable = { which = gfm_cap_n_food value > 0 }
-		}
-		job_gfm_firm_food_add = 100
-		mult = this.gfm_cap_n_food
-	}
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_cap_n_consumer_goods
-			check_variable = { which = gfm_cap_n_consumer_goods value > 0 }
-		}
-		job_gfm_firm_consumer_goods_add = 100
-		mult = this.gfm_cap_n_consumer_goods
-	}
-	triggered_planet_modifier = {
-		potential = {
-			has_owner = yes
-			owner = { is_ai = no }
-			is_variable_set = gfm_cap_n_alloys
-			check_variable = { which = gfm_cap_n_alloys value > 0 }
-		}
-		job_gfm_firm_alloys_add = 100
-		mult = this.gfm_cap_n_alloys
-	}
 }
 
 # 民生监测矿藏。数值由 gfm.5 写成本行星变量，此处直读；is_for_colonizable = yes 才能挂行星修正。
@@ -192,24 +238,6 @@ gfm_d_livelihood = {
 		upkeep = { energy = 2 multiplier = gfm_liv_house_n }
 		upkeep = { minerals = 2 multiplier = gfm_liv_house_n }
 		upkeep = { consumer_goods = 2 multiplier = gfm_liv_amen_n }
-
-		# 人口层：定额是每人基础量，乘该阶层的供养倍率（档位 × 阶层系数）。
-		# 平民倍率恒为 0，其消费由原版人口维护费承担，这里不重复扣。
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_ruler }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_ruler }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_ruler }
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_spec }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_spec }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_spec }
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_worker }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_worker }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_worker }
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_citizen }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_citizen }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_citizen }
-		upkeep = { food = @gfm_welf_use_food multiplier = gfm_poplv_civ }
-		upkeep = { energy = @gfm_welf_use_energy multiplier = gfm_poplv_civ }
-		upkeep = { consumer_goods = @gfm_welf_use_consumer_goods multiplier = gfm_poplv_civ }
 	}
 
 	# 公共事业层补给的实物：一份 @gfm_liv_unit 点。份数为 0 时整块不显示。
@@ -232,10 +260,6 @@ gfm_d_livelihood = {
 		planet_amenities_add = @gfm_liv_unit
 		mult = gfm_liv_amen_n
 	}
-
-	# 人口层加成不在这里给：triggered_planet_pop_group_modifier_for_species 块内的 mult 实测不生效
-	# （裸名 / planet. / owner. / planet.value: 四种写法全被按 1 处理，且不报错），
-	# 故改由 gfm.6 用 add_modifier 按阶层逐个挂载，修正定义见 gfm_liv_modifiers.txt。
 }
 
 # 	icon = d_mining_station

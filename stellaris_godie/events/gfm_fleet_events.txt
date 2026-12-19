@@ -3,7 +3,7 @@
 
 namespace = gfm
 
-# 手动开发回调：动作完成时触发。this = 行星，from = 开发船队。
+# 手动开发回调：动作完成时触发。this = 行星，from = 货船舰队。
 carrier_event = {
 	id = gfm.320
 	hide_window = yes
@@ -29,7 +29,7 @@ carrier_event = {
 	}
 }
 
-# 自动开发：带派活 flag 的开发船入轨即结算，结算后清 flag。
+# 自动开发：带派活 flag 的货船入轨即结算，结算后清 flag。
 # 无 flag 的入轨（玩家手动移动）不触发开发，只走 gfm.322 驻留。
 # this = 舰队，from = 天体。
 fleet_event = {
@@ -129,5 +129,69 @@ fleet_event = {
 			limit = { check_variable = { which = gfm_fleet_month value < 12 } }
 			fleet_event = { id = gfm.324 days = 30 }
 		}
+	}
+}
+
+# 客轮入轨：落在殖民地轨道上就开工驻留。this = 舰队，from = 行星。
+fleet_event = {
+	id = gfm.325
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ship_size = gfm_liner
+		from = { is_colony = yes }
+	}
+
+	immediate = {
+		gfm_liner_stay_start = yes
+	}
+}
+
+# 客轮驻留月结：每 30 天记一笔入账，满 @gfm_liner_stay_months 个月收工改派；flag 被清掉后 trigger 恒假，循环自然终止。this = 舰队。
+fleet_event = {
+	id = gfm.326
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_fleet_flag = gfm_liner_working
+	}
+
+	immediate = {
+		change_variable = { which = gfm_liner_month value = 1 }
+		gfm_liner_income_branch = yes
+		if = {
+			limit = {
+				has_fleet_flag = gfm_liner_working
+				check_variable = { which = gfm_liner_month value < @gfm_liner_stay_months }
+			}
+			fleet_event = { id = gfm.326 days = 30 }
+		}
+		else_if = {
+			limit = { has_fleet_flag = gfm_liner_working }
+			gfm_liner_stay_end = yes
+		}
+	}
+}
+
+# 客轮离轨：驻留途中被调走，卸 buff 并清驻留态。this = 舰队，from = 行星。
+fleet_event = {
+	id = gfm.327
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ship_size = gfm_liner
+		has_fleet_flag = gfm_liner_working
+	}
+
+	immediate = {
+		from = {
+			gfm_liner_buff_clear = yes
+			remove_planet_flag = gfm_liner_claim
+		}
+		remove_fleet_flag = gfm_liner_working
+		clear_variable = gfm_liner_month
 	}
 }

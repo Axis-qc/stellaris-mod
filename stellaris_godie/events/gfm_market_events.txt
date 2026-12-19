@@ -2,18 +2,6 @@
 
 namespace = gfm
 
-# 民生档位上限，与政策 option 数一致。
-@gfm_liv_tier_max = 5
-
-# 阶层系数：供养档位乘它，得到该阶层每人的扣货与 buff 倍率。
-# 平民不在人口层扣货，故系数为 0；平等档全员取同一系数。
-@gfm_liv_cls_ruler = 1.5
-@gfm_liv_cls_specialist = 1.2
-@gfm_liv_cls_worker = 1.0
-@gfm_liv_cls_citizen = 1.0
-@gfm_liv_cls_civilian = 0
-@gfm_liv_cls_equal = 1.0
-
 # 公共事业层目标值：住房盈余与舒适度盈余，各五档，单位是该资源的点数。
 # 一份补给固定换 @gfm_liv_unit 点，故目标值不必是该数的整数倍。
 @gfm_liv_house_t1 = 1000
@@ -107,8 +95,7 @@ country_event = {
 	immediate = {
 		gfm_ord_ensure = yes
 		# 老存档没有 on_game_start 机会，月度这里补建订单槽变量，否则界面整列空白。
-		# 先同步政策档位：上限比例 gfm_cap_rate 要参与乘法，必须先落成数值；
-		# 读档后若 on_policy_changed 与年度脉冲都还没跑过，这个变量是未定义的。
+		# 读档后若 on_policy_changed 与年度脉冲都还没跑过，先用 gfm.100 同步一次政策目标值。
 		country_event = { id = gfm.100 }
 		# 再清本月的一次性标志位，扩产、关停、审批三处都靠它们限频。
 		gfm_firm_flags_reset = yes
@@ -118,9 +105,17 @@ country_event = {
 		gfm_price_monthly = yes
 		# 订单成交与民间开发都动国库或企业账户，须在快照之前。
 		gfm_settle_orders = yes
+		# 先统计本类船数与企业矿藏月维护，再算通用资金门槛，供下面的开发与造船复用。
+		gfm_ship_sum_all = yes
+		gfm_firm_deposit_upkeep_all = yes
+		gfm_dev_reserve_all = yes
+		# 门槛算完再清两个累加器：本月的厂位与厂房费由 gfm.5 / gfm.6 当日起重新累加。
+		gfm_firm_sum_reset = yes
 		# 先抽签再开发：抽中太空的类刷矿藏，抽中行星的类留到 gfm.6 开厂。
 		gfm_dev_roll = yes
 		gfm_develop = yes
+		# 客轮：各企业补造，再给每支派活。
+		gfm_liner_monthly = yes
 		# 逐星导出人口、岗位、档位与本星厂位，计算推迟到次日。
 		gfm_firm_monthly = yes
 		# 本国 GDP 与占比每月刷新：市场窗口随时打开都是当月数据，不吃 AI 分片的三个月轮转。
@@ -141,91 +136,66 @@ carrier_event = {
 		gfm_star_default = yes
 
 		# 第一步：取值
-		# 五个阶层的本星人口。
+		# 五类企业对应的原版岗位在岗人口：普通岗位与格式塔无人机岗位各导一次再相加。
+		# 用 num_assigned_jobs 而不是 count_owned_workforce：后者把 bonus workforce 也算进来，
+		# 拿到的是 人头×岗位效率，不是人头。
 		export_trigger_value_to_variable = {
-			trigger = count_owned_pop_amount
-			parameters = { limit = { is_pop_category = ruler } }
-			variable = gfm_pop_ruler
-		}
-		export_trigger_value_to_variable = {
-			trigger = count_owned_pop_amount
-			parameters = { limit = { is_pop_category = specialist } }
-			variable = gfm_pop_spec
-		}
-		export_trigger_value_to_variable = {
-			trigger = count_owned_pop_amount
-			parameters = { limit = { is_pop_category = worker } }
-			variable = gfm_pop_worker
-		}
-		export_trigger_value_to_variable = {
-			trigger = count_owned_pop_amount
-			parameters = { limit = { is_pop_category = gfm_citizen } }
-			variable = gfm_pop_citizen
-		}
-		export_trigger_value_to_variable = {
-			trigger = count_owned_pop_amount
-			parameters = { limit = { is_pop_category = civilian } }
-			variable = gfm_pop_civ
-		}
-		# 五类岗位的实际在岗人口。
-		export_trigger_value_to_variable = {
-			trigger = count_owned_workforce
-			parameters = { limit = { has_job_type = gfm_firm_energy } }
+			trigger = num_assigned_jobs
+			parameters = { job = technician }
 			variable = gfm_fw_energy
 		}
 		export_trigger_value_to_variable = {
-			trigger = count_owned_workforce
-			parameters = { limit = { has_job_type = gfm_firm_minerals } }
+			trigger = num_assigned_jobs
+			parameters = { job = technician_drone }
+			variable = gfm_tmp_fw
+		}
+		change_variable = { which = gfm_fw_energy value = gfm_tmp_fw }
+		export_trigger_value_to_variable = {
+			trigger = num_assigned_jobs
+			parameters = { job = miner }
 			variable = gfm_fw_minerals
 		}
 		export_trigger_value_to_variable = {
-			trigger = count_owned_workforce
-			parameters = { limit = { has_job_type = gfm_firm_food } }
+			trigger = num_assigned_jobs
+			parameters = { job = mining_drone }
+			variable = gfm_tmp_fw
+		}
+		change_variable = { which = gfm_fw_minerals value = gfm_tmp_fw }
+		export_trigger_value_to_variable = {
+			trigger = num_assigned_jobs
+			parameters = { job = farmer }
 			variable = gfm_fw_food
 		}
 		export_trigger_value_to_variable = {
-			trigger = count_owned_workforce
-			parameters = { limit = { has_job_type = gfm_firm_consumer_goods } }
+			trigger = num_assigned_jobs
+			parameters = { job = agri_drone }
+			variable = gfm_tmp_fw
+		}
+		change_variable = { which = gfm_fw_food value = gfm_tmp_fw }
+		export_trigger_value_to_variable = {
+			trigger = num_assigned_jobs
+			parameters = { job = artisan }
 			variable = gfm_fw_consumer_goods
 		}
 		export_trigger_value_to_variable = {
-			trigger = count_owned_workforce
-			parameters = { limit = { has_job_type = gfm_firm_alloys } }
+			trigger = num_assigned_jobs
+			parameters = { job = artisan_drone }
+			variable = gfm_tmp_fw
+		}
+		change_variable = { which = gfm_fw_consumer_goods value = gfm_tmp_fw }
+		export_trigger_value_to_variable = {
+			trigger = num_assigned_jobs
+			parameters = { job = foundry }
 			variable = gfm_fw_alloys
 		}
-
-		# 第二步：民生档位与国家层缩放
-		# 档位国家变量由 gfm.100 维护，此处只抄到本星；读档后首月可能尚未同步，缺值按最低档。
-		if = {
-			limit = { owner = { is_variable_set = gfm_liv_pay_tier } }
-			set_variable = { which = gfm_liv_pay_tier value = owner.gfm_liv_pay_tier }
+		export_trigger_value_to_variable = {
+			trigger = num_assigned_jobs
+			parameters = { job = fabricator }
+			variable = gfm_tmp_fw
 		}
-		else = {
-			set_variable = { which = gfm_liv_pay_tier value = 1 }
-		}
-		gfm_clamp = { VAR = gfm_liv_pay_tier MIN = 1 MAX = @gfm_liv_tier_max }
-		if = {
-			limit = { owner = { is_variable_set = gfm_liv_is_equal } }
-			set_variable = { which = gfm_liv_is_equal value = owner.gfm_liv_is_equal }
-		}
-		else = {
-			set_variable = { which = gfm_liv_is_equal value = 0 }
-		}
-
-		# 各阶层供养倍率；平等档全员取同一系数，差距抹平。
-		gfm_poplv_one = { CLS = ruler COEF = @gfm_liv_cls_ruler }
-		gfm_poplv_one = { CLS = spec COEF = @gfm_liv_cls_specialist }
-		gfm_poplv_one = { CLS = worker COEF = @gfm_liv_cls_worker }
-		gfm_poplv_one = { CLS = citizen COEF = @gfm_liv_cls_citizen }
-		gfm_poplv_one = { CLS = civ COEF = @gfm_liv_cls_civilian }
-		if = {
-			limit = { check_variable = { which = gfm_liv_is_equal value = 1 } }
-			gfm_poplv_one = { CLS = ruler COEF = @gfm_liv_cls_equal }
-			gfm_poplv_one = { CLS = spec COEF = @gfm_liv_cls_equal }
-			gfm_poplv_one = { CLS = worker COEF = @gfm_liv_cls_equal }
-			gfm_poplv_one = { CLS = citizen COEF = @gfm_liv_cls_equal }
-			gfm_poplv_one = { CLS = civ COEF = @gfm_liv_cls_equal }
-		}
+		change_variable = { which = gfm_fw_alloys value = gfm_tmp_fw }
+		# 企业总部的岗位效率加成 = 在岗人口 × 每人系数，封顶。
+		gfm_fhb_all = yes
 
 		# 公共事业层：把国家目标值抄到本星，再按本星实际盈余逐月增减补给份数。
 		# 棘轮而非一次算到位：一次算到位会因自己上月买进来的量而反复超调。
@@ -298,9 +268,6 @@ carrier_event = {
 		gfm_clamp = { VAR = gfm_liv_house_n MIN = 0 MAX = @gfm_var_cap }
 		gfm_clamp = { VAR = gfm_liv_amen_n MIN = 0 MAX = @gfm_var_cap }
 
-		# 民间控制配额：读本星人口与五类家数，折算成矿藏要用的槽位倍数。
-		gfm_cap_calc = yes
-
 		# 本星厂位累加到国家合计，供 gfm.7 算全国现金缓冲门槛。
 		gfm_fbuild_sum_all = yes
 
@@ -317,19 +284,14 @@ carrier_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# 第零步：按阶层给本星人口组挂供养加成。倍率已在 gfm.5 算好，此处只挂载。
-		gfm_liv_buff_one = { CAT = ruler MOD = gfm_liv_ruler CLS = ruler }
-		gfm_liv_buff_one = { CAT = specialist MOD = gfm_liv_spec CLS = spec }
-		gfm_liv_buff_one = { CAT = worker MOD = gfm_liv_worker CLS = worker }
-		gfm_liv_buff_one = { CAT = gfm_citizen MOD = gfm_liv_citizen CLS = citizen }
-		gfm_liv_buff_one = { CAT = civilian MOD = gfm_liv_civ CLS = civ }
-
 		# 第一步：各类厂房费，按本类在岗人数折算。
 		gfm_foh_one = { FIRM = energy }
 		gfm_foh_one = { FIRM = minerals }
 		gfm_foh_one = { FIRM = food }
 		gfm_foh_one = { FIRM = consumer_goods }
 		gfm_foh_one = { FIRM = alloys }
+		# 把本星厂房费累加到国家合计，供下月通用资金门槛计入 12 倍储备。
+		gfm_foh_sum_all = yes
 
 		# 第二步：动钱，毛利入账户、厂房费出账户。
 		gfm_firm_settle_one = { FIRM = energy }
@@ -442,7 +404,7 @@ carrier_event = {
 	}
 }
 
-# 民生政策同步：把政策档位落到国家变量，供矿藏与 gfm.5 读取。
+# 政策同步：把公共事业层的目标值落成国家变量，供矿藏与 gfm.5 读取。
 # 政策变更是主触发，年度脉冲兜底读档与漏触发。
 country_event = {
 	id = gfm.100
@@ -454,48 +416,6 @@ country_event = {
 	}
 
 	immediate = {
-		set_variable = { which = gfm_liv_pay_tier value = 1 }
-		if = {
-			limit = { has_policy_flag = gfm_liv_pay_5 }
-			set_variable = { which = gfm_liv_pay_tier value = 5 }
-		}
-		else_if = {
-			limit = { has_policy_flag = gfm_liv_pay_4 }
-			set_variable = { which = gfm_liv_pay_tier value = 4 }
-		}
-		else_if = {
-			limit = { has_policy_flag = gfm_liv_pay_3 }
-			set_variable = { which = gfm_liv_pay_tier value = 3 }
-		}
-		else_if = {
-			limit = { has_policy_flag = gfm_liv_pay_2 }
-			set_variable = { which = gfm_liv_pay_tier value = 2 }
-		}
-		set_variable = { which = gfm_liv_is_equal value = 0 }
-		if = {
-			limit = { has_policy_flag = gfm_liv_dist_equal }
-			set_variable = { which = gfm_liv_is_equal value = 1 }
-		}
-
-		# 民间企业上限比例要参与乘法，只能落成数值；其余三组政策全部直接读 has_policy_flag。
-		set_variable = { which = gfm_cap_rate value = 0 }
-		if = {
-			limit = { has_policy_flag = gfm_firm_cap_20 }
-			set_variable = { which = gfm_cap_rate value = @gfm_cap_rate_20 }
-		}
-		else_if = {
-			limit = { has_policy_flag = gfm_firm_cap_40 }
-			set_variable = { which = gfm_cap_rate value = @gfm_cap_rate_40 }
-		}
-		else_if = {
-			limit = { has_policy_flag = gfm_firm_cap_60 }
-			set_variable = { which = gfm_cap_rate value = @gfm_cap_rate_60 }
-		}
-		else_if = {
-			limit = { has_policy_flag = gfm_firm_cap_80 }
-			set_variable = { which = gfm_cap_rate value = @gfm_cap_rate_80 }
-		}
-
 		# 公共事业层的住房与舒适度目标值。矿藏的 upkeep 与 buff 用乘数，故须落成数值。
 		set_variable = { which = gfm_house_target value = 0 }
 		if = {
