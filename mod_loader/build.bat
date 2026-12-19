@@ -121,7 +121,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM ---- compile br_space_limit plugin (放到 br_map_expand 的 plugins 目录) ----
+REM ---- compile br_space_limit plugin (放到 map_expand 的 plugins 目录) ----
 echo [5/5] Compiling br_space_limit.dll
 if not exist "!ROOT!\plugins\br_space_limit" (
     echo [ERROR] plugins\br_space_limit not found.
