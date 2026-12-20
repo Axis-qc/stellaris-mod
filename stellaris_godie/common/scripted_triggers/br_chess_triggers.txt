@@ -1,0 +1,13 @@
+# 战棋地图判定
+#
+# 两条并列，任一成立即视为战棋地图：
+#   br_chess_map —— 由 br_chess_10x10.txt 里 id = "0" 的格子用 effect 写入
+#   galaxy_size  —— 引擎按场景名判定，不依赖 effect 的执行时机
+#
+# 写两条是因为静态银河的 effect 与 on_game_start_country 谁先执行没有原版先例可对照。
+br_is_chess_map = {
+	OR = {
+		has_global_flag = br_chess_map
+		galaxy_size = br_chess_10x10
+	}
+}

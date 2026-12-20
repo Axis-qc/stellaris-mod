@@ -1,0 +1,436 @@
+namespace = br_chess
+
+# 战棋模式事件
+#
+# 每段的第一个事件用 X001，其余号留空待插。
+#   1000-1999 开局初始化
+#   2000-2999 报名
+#   3000-3999 进场
+#   4000-4999 击杀计分
+#   5000-5999 回合结算
+#   6000-6999 回合奖励
+#   7000-7999 预留
+#
+# 所有事件的第一道条件都是战棋地图判定，非战棋对局在此退出。
+
+# ============================================================
+# br_chess.1001 开局初始化
+# 建敌国、建交、起局势。敌国沿用 br_pve_enemy_country 这个目标名，
+# 让 br_spawn_rift_fleet 与 br_pve_values.txt 里的既有引用不用改。
+# ============================================================
+country_event = {
+	id = br_chess.1001
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		is_ai = no
+		br_is_chess_map = yes
+	}
+	immediate = {
+		set_global_flag = br_mode_chess
+
+		if = {
+			limit = {
+				NOT = { exists = event_target:br_pve_enemy_country }
+			}
+			create_country = {
+				name = "BR_PVE_ENEMY_NAME"
+				type = br_pve_enemy
+				flag = {
+					icon = {
+						category = "ornate"
+						file = "flag_ornate_8.dds"
+					}
+					background = {
+						category = "backgrounds"
+						file = "00_solid.dds"
+					}
+					colors = {
+						"red"
+						"black"
+						"null"
+						"null"
+					}
+				}
+				effect = {
+					save_global_event_target_as = br_pve_enemy_country
+					set_country_flag = br_pve_enemy
+					set_country_flag = br_pve_crisis_country
+					set_graphical_culture = mammalian_01
+					# 裂隙舰的设计只是模板，须实例化进国家设计列表才找得到
+					create_ship_design = { design = "BR_Void_Rift" }
+					add_ship_design = last_created_design
+					# 战棋不走裂隙扩张链，裂隙数恒为 0
+					set_variable = { which = br_rift_count value = 0 }
+					set_variable = { which = br_total_intensity value = 0 }
+				}
+			}
+		}
+
+		# 建交，让玩家在地图上看得见敌国
+		if = {
+			limit = { exists = event_target:br_pve_enemy_country }
+			establish_communications_no_message = event_target:br_pve_enemy_country
+		}
+
+		# 击杀累计分，供回合奖励与强度基准使用
+		set_variable = { which = br_chess_score value = 0 }
+		# 累计到过第几轮
+		set_variable = { which = br_chess_round value = 0 }
+
+		# 每玩家一份强度局势，永久累积
+		start_situation = { type = situation_br_pve_intensity }
+
+		# 本局第一个进场者才刷敌，这里只排队邀请
+		country_event = { id = br_chess.2001 days = 30 }
+	}
+}
+
+# ============================================================
+# br_chess.2001 报名邀请
+# 选参加则下发研究项目，挂在母星系恒星上。
+# 已报名或已在场上时不再弹，避免重复下发项目与重复排程。
+# ============================================================
+country_event = {
+	id = br_chess.2001
+	title = br_chess_2001_title
+	desc = br_chess_2001_desc
+	picture = GFX_evt_signing
+	is_triggered_only = yes
+	trigger = {
+		is_ai = no
+		br_is_chess_map = yes
+		NOT = { has_country_flag = br_chess_in_battle }
+	}
+	option = {
+		name = br_chess_2001_join
+		capital_scope = {
+			solar_system = {
+				enable_special_project = {
+					name = "BR_CHESS_SIGNUP"
+					location = this
+					owner = root
+				}
+			}
+		}
+	}
+}
+
+# ============================================================
+# br_chess.3001 进场
+# 由 BR_CHESS_SIGNUP 的 on_success 触发，this = 玩家，from = 母星系恒星。
+# 第一个进场者刷敌并起 361 天计时，其余玩家只做传送，中途加入。
+# ============================================================
+country_event = {
+	id = br_chess.3001
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		is_ai = no
+		br_is_chess_map = yes
+	}
+	immediate = {
+		# 挑一个棋盘格落脚：母星系必有宜居星球，据此排除
+		random_system = {
+			limit = {
+				NOT = { any_system_planet = { habitable_planet = yes } }
+				NOT = { has_star_flag = br_chess_spawn_used }
+			}
+			save_event_target_as = br_chess_drop_system
+			set_star_flag = br_chess_spawn_used
+		}
+
+		# 军用舰队传进棋盘，舰船设失能阈值防被打没，并禁止撤退
+		# 工程船、科研船、殖民船留在外面，它们进场只会占位没有战力
+		if = {
+			limit = { exists = event_target:br_chess_drop_system }
+			every_owned_fleet = {
+				limit = { is_ship_class = shipclass_military }
+				set_location = { target = event_target:br_chess_drop_system }
+				every_owned_ship = {
+					set_disable_at_health = 0.1
+					add_modifier = {
+						modifier = br_chess_no_retreat
+						days = -1
+					}
+				}
+			}
+		}
+
+		# 第一个进场者刷敌并起一年计时；一年的计时到期后下一批进场者重新开一轮。
+		# 计时存在期间其他人进场只传送，不重复刷。
+		if = {
+			limit = {
+				NOT = { has_global_flag = br_chess_active }
+				exists = event_target:br_pve_enemy_country
+			}
+			set_timed_global_flag = { flag = br_chess_active days = 361 }
+			change_variable = { which = br_chess_round value = 1 }
+
+			# 强度快照：求和全部玩家局势进度，写回敌国并套强度倍率
+			event_target:br_pve_enemy_country = {
+				set_variable = { which = br_total_intensity value = 0 }
+			}
+			every_country = {
+				limit = {
+					is_ai = no
+				}
+				random_situation = {
+					limit = { is_situation_type = situation_br_pve_intensity }
+					export_trigger_value_to_variable = {
+						trigger = situation_progress
+						variable = br_chess_tmp_progress
+					}
+					owner = {
+						set_variable = {
+							which = br_chess_tmp_progress
+							value = prev.br_chess_tmp_progress
+						}
+					}
+				}
+				root = {
+					event_target:br_pve_enemy_country = {
+						change_variable = {
+							which = br_total_intensity
+							value = root.br_chess_tmp_progress
+						}
+					}
+				}
+				clear_variable = br_chess_tmp_progress
+			}
+			event_target:br_pve_enemy_country = {
+				remove_modifier = br_pve_enemy_player_fleet_scaling
+				if = {
+					limit = {
+						check_variable = { which = br_total_intensity value > 0 }
+					}
+					add_modifier = {
+						modifier = br_pve_enemy_player_fleet_scaling
+						days = -1
+						multiplier = value:br_pve_enemy_scaling_multiplier
+					}
+				}
+			}
+
+			# 支数 = 强度/100 × 场上玩家人数，保底 1
+			set_variable = { which = br_chess_player_count value = 0 }
+			every_country = {
+				limit = {
+					is_ai = no
+				}
+				change_variable = { which = br_chess_player_count value = 1 }
+			}
+			set_variable = {
+				which = br_chess_fleet_count
+				value = event_target:br_pve_enemy_country.br_total_intensity
+			}
+			divide_variable = { which = br_chess_fleet_count value = 100 }
+			multiply_variable = { which = br_chess_fleet_count value = br_chess_player_count }
+			if = {
+				limit = { check_variable = { which = br_chess_fleet_count value < 1 } }
+				set_variable = { which = br_chess_fleet_count value = 1 }
+			}
+		}
+
+		# 刷敌：每支一支舰队，刷完在情势日志打标记
+		while = {
+			count = br_chess_fleet_count
+			random_system = {
+				limit = {
+					NOT = { any_system_planet = { habitable_planet = yes } }
+					NOT = { has_star_flag = br_chess_spawn_used }
+				}
+				set_star_flag = br_chess_spawn_used
+				# 在星系作用域直接建队，effect 内 prev 即本星系
+				# 用杂兵链而非裂隙链：杂兵链强度/100 有保底 1 艘，开局强度低也刷得出船
+				create_fleet = {
+					name = "BR_CHESS_ENEMY_FLEET"
+					effect = {
+						set_owner = event_target:br_pve_enemy_country
+						set_location = { target = prev }
+						set_fleet_stance = passive
+						br_crisis_create_grunt_fleet = yes
+					}
+				}
+				# 情势日志标记要国家作用域
+				root = {
+					create_point_of_interest = {
+						id = br_chess_poi
+						name = br_chess_poi_name
+						desc = br_chess_poi_desc
+						event_chain = br_chess_chain
+						location = prev
+					}
+				}
+			}
+		}
+		clear_variable = br_chess_fleet_count
+		clear_variable = br_chess_player_count
+
+		# 进场即打标记，本轮内不再收到报名邀请；本轮结算时统一清掉
+		set_country_flag = br_chess_in_battle
+	}
+}
+
+# ============================================================
+# br_chess.4001 击杀计分
+# on_ship_destroyed_perp：this = 击杀方国家，from = 被击杀方国家，
+# fromfrom = 击杀方舰船，fromfromfrom = 被击杀舰船。
+# 只认战棋敌国的舰船，分数取船体上限 ÷ 100 向上取整。
+# ============================================================
+country_event = {
+	id = br_chess.4001
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		is_ai = no
+		br_is_chess_map = yes
+		from = { is_country_type = br_pve_enemy }
+		exists = fromfromfrom
+	}
+	immediate = {
+		fromfromfrom = {
+			export_trigger_value_to_variable = {
+				trigger = has_max_hp
+				variable = br_chess_tmp_kill
+			}
+		}
+		set_variable = { which = br_chess_tmp_kill value = fromfromfrom.br_chess_tmp_kill }
+		divide_variable = { which = br_chess_tmp_kill value = 100 }
+		ceiling_variable = br_chess_tmp_kill
+		change_variable = { which = br_chess_score value = br_chess_tmp_kill }
+		clear_variable = br_chess_tmp_kill
+	}
+}
+
+# ============================================================
+# br_chess.5001 回合结算
+#
+# 挂在 on_space_battle_over，作用域 = 国家（this / from 是交战双方）。
+# 照冠军之铸 nomads.275 的范式：trigger 只做最粗过滤，实质判断放 immediate。
+# ============================================================
+country_event = {
+	id = br_chess.5001
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		br_is_chess_map = yes
+		exists = event_target:br_pve_enemy_country
+		# 这一场战斗的一方必须是玩家
+		OR = {
+			is_ai = no
+			from = { is_ai = no }
+		}
+		# 整轮收场的两个条件：敌人清空，或所有玩家都打光了。
+		# 单个玩家被打光不算战败，其他人还在打这一轮就没结束。
+		# is_disabled = no 必须有：玩家舰船设了 10% 血失能，失能的船还在、
+		# 仍被 count_owned_ship 统计，不加这条就永远判不出「打光」。
+		OR = {
+			event_target:br_pve_enemy_country = {
+				count_owned_ship = { count = 0 }
+			}
+			NOT = {
+				any_country = {
+					is_ai = no
+					count_owned_ship = {
+						count >= 1
+						limit = {
+							is_ship_class = shipclass_military
+							is_disabled = no
+						}
+					}
+				}
+			}
+		}
+	}
+	immediate = {
+		# 胜负记账：敌人全灭才有奖励
+		set_variable = { which = br_chess_tmp_win value = 0 }
+		if = {
+			limit = {
+				event_target:br_pve_enemy_country = {
+					count_owned_ship = { count = 0 }
+				}
+			}
+			set_variable = { which = br_chess_tmp_win value = 1 }
+		}
+
+		# 参战玩家收场：军用舰队回各自母星系、解失能、关阈值
+		every_country = {
+			limit = {
+				is_ai = no
+				has_country_flag = br_chess_in_battle
+			}
+			if = {
+				limit = { exists = capital_scope.solar_system }
+				every_owned_fleet = {
+					limit = { is_ship_class = shipclass_military }
+					set_location = { target = prev.capital_scope.solar_system }
+					every_owned_ship = {
+						set_disabled = no
+						set_disable_at_health = no
+						remove_modifier = br_chess_no_retreat
+					}
+				}
+			}
+		}
+
+		# 清掉本轮的情势日志标记与格子占用
+		remove_point_of_interest = br_chess_poi
+		every_system = {
+			limit = { has_star_flag = br_chess_spawn_used }
+			remove_star_flag = br_chess_spawn_used
+		}
+
+		remove_global_flag = br_chess_active
+
+		# 胜利时给参战玩家发奖励
+		if = {
+			limit = { check_variable = { which = br_chess_tmp_win value = 1 } }
+			every_country = {
+				limit = {
+					is_ai = no
+					has_country_flag = br_chess_in_battle
+				}
+				country_event = { id = br_chess.6001 }
+			}
+		}
+		clear_variable = br_chess_tmp_win
+
+		# 本轮结束：清参战玩家的入场标记，再发下一轮邀请
+		every_country = {
+			limit = {
+				is_ai = no
+			}
+			remove_country_flag = br_chess_in_battle
+			country_event = { id = br_chess.2001 days = 30 }
+		}
+	}
+}
+
+# ============================================================
+# br_chess.6001 回合奖励入口
+# 由 br_chess.5001 在胜利时按玩家各发一次。
+# 池子内容待定，先建入口与三选一骨架，具体奖励项后续填进 6002-6999。
+# ============================================================
+country_event = {
+	id = br_chess.6001
+	title = br_chess_6001_title
+	desc = br_chess_6001_desc
+	picture = GFX_evt_signing
+	is_triggered_only = yes
+	trigger = {
+		is_ai = no
+		br_is_chess_map = yes
+	}
+	# 三项占位，等池子定下来替换成具体的资源、BUFF 与舰船奖励
+	option = {
+		name = br_chess_6001_opt_res
+	}
+	option = {
+		name = br_chess_6001_opt_buff
+	}
+	option = {
+		name = br_chess_6001_opt_ship
+	}
+}

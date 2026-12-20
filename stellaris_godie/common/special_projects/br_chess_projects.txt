@@ -1,0 +1,31 @@
+# 战棋模式报名研究项目
+#
+# 玩家在邀请事件里选「参加」后下发，挂在母星系恒星上。
+# 研究 10 天，超时 360 天：一年内没研究完就自动撤销，需要重新报名。
+# 完成时把 from（项目所在天体）传给 br_chess.3001，由那边负责传送进场。
+special_project = {
+	key = "BR_CHESS_SIGNUP"
+	days_to_research = 10
+	timelimit = 360
+	tech_department = society_technology
+	picture = GFX_evt_signing
+	icon = "gfx/interface/icons/situation_log/situation_log_main_quest.dds"
+	location = yes
+	remove_when_completed = yes
+
+	event_scope = country_event
+
+	desc = {
+		text = BR_CHESS_SIGNUP_DESC
+		trigger = { always = yes }
+	}
+
+	on_success = {
+		country_event = {
+			id = br_chess.3001
+			scopes = {
+				from = from
+			}
+		}
+	}
+}
